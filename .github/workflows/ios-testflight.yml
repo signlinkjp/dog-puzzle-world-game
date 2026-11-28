@@ -1,0 +1,378 @@
+# DOG PUZZLE WORLD iOS TestFlight（Build 1）
+# ============================================================
+# DOG PUZZLE WORLD v1.0.0（Build 1）を TestFlight へ配信するワークフロー。
+# リポジトリ: https://github.com/signlinkjp/dog-puzzle-world-game
+#
+# 置き場所:
+#   .github/workflows/ios-testflight.yml
+#
+# ★ GitHub 連携の権限では .github/workflows/ へ直接 push できないため、
+#   このファイル（docs/ios-testflight.yml）の中身をそのままコピーして
+#   GitHub の画面で .github/workflows/ios-testflight.yml を作成してください。
+#   1行目は必ず「# 」で始まる YAML コメントのままにしてください。
+#
+# 使い方:
+#   Actions →「DOG PUZZLE WORLD iOS TestFlight」→ Run workflow
+#     - confirm_bundle_id に `jp.signlink.DogPuzzleWorld`
+#     - upload_to_testflight は true（TestFlight へ配信）
+#
+# ★ ビルド番号はこのファイルに書きません。
+#   ios/DogPuzzleWorld.xcodeproj/project.pbxproj の
+#   CURRENT_PROJECT_VERSION / MARKETING_VERSION を読み取って使います。
+#   番号を上げるときは project.pbxproj（Debug / Release 両方）を直してください。
+#
+# 必要な Secrets（既存リポジトリと同じ値）:
+#   APPLE_TEAM_ID                   … TGBNH8WJV6（未設定でも既定値で動きます）
+#   APPSTORE_CONNECT_KEY_ID         … App Store Connect API キーの Key ID
+#   APPSTORE_CONNECT_ISSUER_ID      … Issuer ID
+#   APPSTORE_CONNECT_PRIVATE_KEY    … AuthKey_*.p8 の中身
+# ============================================================
+
+name: DOG PUZZLE WORLD iOS TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_bundle_id:
+        description: "確認のため bundle ID を入力: jp.signlink.DogPuzzleWorld"
+        required: true
+        type: string
+        default: "jp.signlink.DogPuzzleWorld"
+      upload_to_testflight:
+        description: "TestFlight へアップロードする（false = 署名済みIPAの作成まで）"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dog-puzzle-world-ios-testflight
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: jp.signlink.DogPuzzleWorld
+  APP_NAME: DOG PUZZLE WORLD
+  PBXPROJ: ios/DogPuzzleWorld.xcodeproj/project.pbxproj
+  XCODEPROJ: ios/DogPuzzleWorld.xcodeproj
+  SCHEME: DogPuzzleWorld
+
+jobs:
+  preflight:
+    name: Web preflight（テスト・12言語・図鑑・iOSの契約）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Confirm run intent
+        env:
+          CONFIRM: ${{ inputs.confirm_bundle_id }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRM" = "$BUNDLE_ID" || { echo "::error::confirm_bundle_id が $BUNDLE_ID と一致しません"; exit 1; }
+
+      - name: Read the build number and the Apple contract from the iOS project
+        run: |
+          set -euo pipefail
+          BUILD_NUMBER=$(grep -m1 -E 'CURRENT_PROJECT_VERSION = [0-9]+;' "$PBXPROJ" | sed -E 's/.*CURRENT_PROJECT_VERSION = ([0-9]+);.*/\1/')
+          MARKETING_VERSION=$(grep -m1 -E 'MARKETING_VERSION = [0-9.]+;' "$PBXPROJ" | sed -E 's/.*MARKETING_VERSION = ([0-9.]+);.*/\1/')
+          test -n "$BUILD_NUMBER" || { echo "::error::pbxproj に CURRENT_PROJECT_VERSION がありません"; exit 1; }
+          test -n "$MARKETING_VERSION" || { echo "::error::pbxproj に MARKETING_VERSION がありません"; exit 1; }
+          test "$(grep -c "PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;" "$PBXPROJ")" = "2" \
+            || { echo "::error::pbxproj の PRODUCT_BUNDLE_IDENTIFIER が $BUNDLE_ID ではありません"; exit 1; }
+          test "$(grep -c 'DEVELOPMENT_TEAM = TGBNH8WJV6;' "$PBXPROJ")" = "2" \
+            || { echo "::error::pbxproj の DEVELOPMENT_TEAM が TGBNH8WJV6 ではありません"; exit 1; }
+          test "$(grep -c 'CODE_SIGN_STYLE = Automatic;' "$PBXPROJ")" = "2" \
+            || { echo "::error::pbxproj が自動署名（CODE_SIGN_STYLE = Automatic）ではありません"; exit 1; }
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          echo "MARKETING_VERSION=$MARKETING_VERSION" >> "$GITHUB_ENV"
+          echo "ビルド番号: $BUILD_NUMBER / 表示バージョン: $MARKETING_VERSION / Bundle ID: $BUNDLE_ID"
+
+      - name: Guard that no signing material is committed
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -qiE '(^|/)(AuthKey|.*\.p8|.*\.p12|.*\.mobileprovision|.*\.cer|.*\.provisionprofile)$'; then
+            echo "::error::署名素材（.p8 / .p12 / .mobileprovision など）がリポジトリに入っています"
+            git ls-files | grep -iE '(^|/)(AuthKey|.*\.p8|.*\.p12|.*\.mobileprovision|.*\.cer|.*\.provisionprofile)$'
+            exit 1
+          fi
+          echo "署名素材の混入なし"
+
+      - name: Run the unit tests
+        run: node test.cjs
+
+      - name: Locale audit (12 languages, strict)
+        run: node scripts/locale-audit.cjs --strict
+
+      - name: Syntax check every shipped web module
+        run: |
+          set -euo pipefail
+          for file in dist/stages.js dist/breeds.js dist/i18n.js dist/locales.js dist/engine.js \
+                      dist/world.js dist/native.js dist/explore.js dist/game.js; do
+            node --check "$file"
+          done
+          echo "syntax OK"
+
+      - name: Guard the puzzle data (153 stages / 16 pentomino / 19 breeds / 12 languages)
+        run: |
+          set -euo pipefail
+          node - <<'JS'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const context = vm.createContext({ window: {}, navigator: { language: 'ja-JP' } });
+          for (const file of ['stages.js', 'breeds.js', 'i18n.js', 'locales.js']) {
+            vm.runInContext(fs.readFileSync('dist/' + file, 'utf8'), context);
+          }
+          const all = context.window.STAGES;
+          const stages = all.filter((s) => !s.challenge);
+          const challenges = all.filter((s) => s.challenge);
+          const breeds = context.window.BREEDS;
+          if (all.length !== 169) throw new Error('boards: ' + all.length);
+          if (stages.length !== 153) throw new Error('stages: ' + stages.length);
+          if (challenges.length !== 16) throw new Error('pentomino boards: ' + challenges.length);
+          if (new Set(all.map((s) => s.id)).size !== all.length) throw new Error('duplicate stage id');
+          if (!Array.isArray(breeds) || breeds.length !== 19) throw new Error('breeds: ' + (breeds && breeds.length));
+          for (const stage of all) {
+            if (!stage.pixels.length || !stage.solution.length) throw new Error('empty stage ' + stage.id);
+            for (const piece of stage.solution) {
+              if (piece[0] !== '+' && piece[1].length !== 5) throw new Error('invalid pentomino in ' + stage.id);
+              if (piece[0] === '+' && (piece[1].length < 1 || piece[1].length > 4)) throw new Error('invalid support piece in ' + stage.id);
+            }
+          }
+          const i18n = fs.readFileSync('dist/i18n.js', 'utf8');
+          const codes = i18n.match(/const languageCodes=\[([^\]]*)\]/);
+          if (!codes || codes[1].split(',').length !== 12) throw new Error('language table');
+          for (const code of ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'fr', 'de', 'es', 'it', 'pt', 'th', 'id']) {
+            if (!codes[1].includes("'" + code + "'")) throw new Error('missing language ' + code);
+          }
+          console.log('data OK: ' + stages.length + ' dog stages + ' + challenges.length + ' pentomino boards (169 total), 19 breeds, 12 languages');
+          JS
+
+      - name: Guard the iOS contract (Info.plist, privacy, icon, pbxproj, Web parity)
+        run: |
+          set -euo pipefail
+          python3 scripts/check-delivery.py
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          plist = plistlib.loads(Path('ios/DogPuzzleWorld/Info.plist').read_bytes())
+          assert plist['CFBundleDisplayName'] == 'DOG PUZZLE WORLD', plist['CFBundleDisplayName']
+          assert plist['CFBundleIdentifier'] == '$(PRODUCT_BUNDLE_IDENTIFIER)'
+          assert plist['CFBundleShortVersionString'] == '$(MARKETING_VERSION)'
+          assert plist['CFBundleVersion'] == '$(CURRENT_PROJECT_VERSION)'
+          assert plist['UISupportedInterfaceOrientations'] == ['UIInterfaceOrientationPortrait']
+          assert plist['ITSAppUsesNonExemptEncryption'] is False
+          print('Info.plist OK')
+          PY
+
+      - name: Build the distributable web bundle (dist == iOS Web)
+        run: |
+          set -euo pipefail
+          python3 scripts/sync-ios.py
+          python3 scripts/check-delivery.py
+          grep -q 'DOG PUZZLE WORLD' dist/index.html
+          test -f ios/DogPuzzleWorld/Web/index.html
+          test -f ios/DogPuzzleWorld/Web/game.js
+          echo "web assets OK"
+
+  testflight:
+    name: Xcode で署名 → IPA → TestFlight
+    needs: preflight
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID || 'TGBNH8WJV6' }}
+      ASC_KEY_ID: ${{ secrets.ASC_ADMIN_AB_KEY_ID || secrets.APPSTORE_CONNECT_KEY_ID || secrets.ASC_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ADMIN_AB_ISSUER_ID || secrets.APPSTORE_CONNECT_ISSUER_ID || secrets.ASC_API_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.ASC_ADMIN_AB_KEY_P8_BASE64 || secrets.APPSTORE_CONNECT_PRIVATE_KEY || secrets.ASC_API_KEY_P8 }}
+      UPLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_to_testflight || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the build number and the Apple contract from the iOS project
+        run: |
+          set -euo pipefail
+          BUILD_NUMBER=$(grep -m1 -E 'CURRENT_PROJECT_VERSION = [0-9]+;' "$PBXPROJ" | sed -E 's/.*CURRENT_PROJECT_VERSION = ([0-9]+);.*/\1/')
+          MARKETING_VERSION=$(grep -m1 -E 'MARKETING_VERSION = [0-9.]+;' "$PBXPROJ" | sed -E 's/.*MARKETING_VERSION = ([0-9.]+);.*/\1/')
+          test -n "$BUILD_NUMBER"
+          test -n "$MARKETING_VERSION"
+          test "$(grep -c "PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;" "$PBXPROJ")" = "2"
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          echo "MARKETING_VERSION=$MARKETING_VERSION" >> "$GITHUB_ENV"
+
+      - name: Verify the Apple secret contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$TEAM_ID" || { echo "::error::APPLE_TEAM_ID が未設定です"; exit 1; }
+          test "$TEAM_ID" = "TGBNH8WJV6" || { echo "::error::APPLE_TEAM_ID が TGBNH8WJV6 ではありません"; exit 1; }
+          test -n "$ASC_KEY_ID" || { echo "::error::APPSTORE_CONNECT_KEY_ID が未設定です"; exit 1; }
+          test -n "$ASC_ISSUER_ID" || { echo "::error::APPSTORE_CONNECT_ISSUER_ID が未設定です"; exit 1; }
+          test -n "$ASC_PRIVATE_KEY" || { echo "::error::APPSTORE_CONNECT_PRIVATE_KEY が未設定です"; exit 1; }
+          echo "Secrets present."
+
+      - name: Xcode environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Write the App Store Connect key
+        shell: bash
+        run: |
+          set -euo pipefail
+          AUTH_KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          export AUTH_KEY_PATH
+          python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          value = os.environ["ASC_PRIVATE_KEY"]
+          value = value.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").strip()
+          if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+              value = value[1:-1].strip()
+          if "\\n" in value and "\n" not in value:
+              value = value.replace("\\n", "\n")
+          if "-----BEGIN" not in value:
+              try:
+                  decoded = base64.b64decode("".join(value.split()), validate=True).decode("utf-8")
+                  if "-----BEGIN" in decoded:
+                      value = decoded.strip()
+              except Exception:
+                  pass
+          Path(os.environ["AUTH_KEY_PATH"]).write_text(value + "\n", encoding="utf-8")
+          PY
+          chmod 600 "$AUTH_KEY_PATH"
+          if ! openssl pkey -in "$AUTH_KEY_PATH" -noout >/dev/null 2>&1; then
+            echo "::error::ASC_PRIVATE_KEY が正しい .p8（PEM秘密鍵）ではありません。AuthKey_*.p8 の中身を丸ごとコピーしてください。"
+            exit 1
+          fi
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          cp "$AUTH_KEY_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "AUTH_KEY_PATH=$AUTH_KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Sync the web bundle into the iOS target
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/sync-ios.py
+          python3 scripts/check-delivery.py
+          test -f ios/DogPuzzleWorld/Web/index.html
+          test -f ios/DogPuzzleWorld/Web/game.js
+          test -f ios/DogPuzzleWorld/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          echo "iOS web bundle OK"
+
+      - name: Archive (automatic signing with the App Store Connect key)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/release
+          set -o pipefail
+          xcodebuild \
+            -project "$XCODEPROJ" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -archivePath "$PWD/build/release/DogPuzzleWorld.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$AUTH_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            clean archive | tee build/release/archive.log
+
+      - name: Prove the archived app carries the confirmed identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$PWD/build/release/DogPuzzleWorld.xcarchive/Products/Applications/DogPuzzleWorld.app"
+          test -d "$APP"
+          test -f "$APP/DogPuzzleWorld"
+          ACTUAL_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          ACTUAL_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          ACTUAL_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          ACTUAL_NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")
+          test "$ACTUAL_ID" = "$BUNDLE_ID" || { echo "::error::bundle id $ACTUAL_ID != $BUNDLE_ID"; exit 1; }
+          test "$ACTUAL_VERSION" = "$MARKETING_VERSION" || { echo "::error::version $ACTUAL_VERSION != $MARKETING_VERSION"; exit 1; }
+          test "$ACTUAL_BUILD" = "$BUILD_NUMBER" || { echo "::error::build $ACTUAL_BUILD != $BUILD_NUMBER"; exit 1; }
+          test "$ACTUAL_NAME" = "$APP_NAME" || { echo "::error::display name $ACTUAL_NAME != $APP_NAME"; exit 1; }
+          test -f "$APP/Web/index.html"
+          strings "$APP/DogPuzzleWorld" | grep -q "DogPuzzleWorld.xcodeproj" || true
+          echo "identity OK: $ACTUAL_ID / $ACTUAL_VERSION ($ACTUAL_BUILD) / $ACTUAL_NAME"
+
+      - name: Export App Store Connect IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>$TEAM_ID</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          PLIST
+          set -o pipefail
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$PWD/build/release/DogPuzzleWorld.xcarchive" \
+            -exportPath "$PWD/build/release/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$AUTH_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tee build/release/export.log
+          IPA_PATH=$(find "$PWD/build/release/export" -maxdepth 1 -name "*.ipa" -print -quit)
+          test -n "$IPA_PATH"
+          echo "IPA_PATH=$IPA_PATH" >> "$GITHUB_ENV"
+          shasum -a 256 "$IPA_PATH" | tee build/release/IPA_SHA256.txt
+
+      - name: Validate the IPA with App Store Connect
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun altool --validate-app -f "$IPA_PATH" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
+            --output-format json | tee build/release/altool-validate.json
+
+      - name: Upload to TestFlight
+        if: ${{ env.UPLOAD == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun altool --upload-app -f "$IPA_PATH" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
+            --output-format json | tee build/release/altool-upload.json
+
+      - name: Keep the build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dog-puzzle-world-testflight-build1-evidence
+          path: |
+            build/release/*.log
+            build/release/*.json
+            build/release/IPA_SHA256.txt
+          if-no-files-found: warn
+          retention-days: 30
