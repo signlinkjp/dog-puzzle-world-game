@@ -174,8 +174,10 @@ function collectionExtras(owned){
   const grid=document.createElement('div');grid.className='grid';panel.append(grid);
   for(const i of favorites){
     const dogStages=owned.filter(s=>s.dog===i);
-    const chosen=dogStages.find(s=>s.coat===save.park['coat-'+i])||dogStages[0];
-    card(grid,chosen,false,parkName(i),coatName(chosen),()=>show('book-dog',i));
+    const preferredCoat=save.park['coat-'+i];
+    const chosen=dogStages.find(s=>s.coat===preferredCoat&&portraitFor(s))||
+      dogStages.find(s=>s.coat===preferredCoat)||dogStages.find(portraitFor)||dogStages[0];
+    card(grid,chosen,false,parkName(i),coatName(chosen),()=>portraitFor(chosen)?showPortrait(chosen):show('book-dog',i));
   }
   const last=Array.isArray(save.park.recent)?owned.find(s=>s.id===save.park.recent[0]):null;
   if(last)button(tr('最近の獲得','Latest discovery')+' · '+name(last.dog)+' · '+pose(last.pose),()=>show('book-dog',last.dog),panel,'secondary');

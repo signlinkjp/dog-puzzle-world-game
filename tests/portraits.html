@@ -1,0 +1,133 @@
+<!doctype html><meta charset="utf-8"><title>Photo reward QA</title>
+<style>body{margin:0;background:#e9e6dd}iframe{display:block;width:390px;height:844px;margin:auto;border:none}output{display:block;text-align:center;white-space:pre-wrap}</style>
+<iframe title="Mobile game" src="./"></iframe><output id="result">Checking…</output>
+<script>
+const frame=document.querySelector('iframe'), result=document.querySelector('output');
+const params=new URLSearchParams(location.search);
+const scenario=params.get('shot')||'test';
+const must=(ok,message)=>{if(!ok)throw new Error(message);};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+frame.onload=async()=>{
+ try{
+  const w=frame.contentWindow,d=w.document,run=code=>w.eval(code);
+  d.querySelector('.opening button')?.click();
+  if(scenario==='restore'){
+    must(run('save.clears["0-0"]'),'Clear restored on a new page load');
+    run('show("collection-dog",0)');
+    d.querySelector('.card[data-stage-id="0-0"]').click();
+    const restored=d.querySelector('.portrait-viewer[open] img');
+    await restored.decode();
+    must(restored.naturalWidth===1024,'Restored portrait');
+    result.value='PASS: clear restored after reopening with full portrait';return;
+  }
+  if(scenario==='batch'){
+    run('save.settings.motion=true;save.settings.lang=0;');
+    for(const [id,asset] of Object.entries(w.DOG_PORTRAITS)){
+      must(run(`(()=>{
+        const s=stages.find(s=>s.id===${JSON.stringify(id)});
+        start(s);
+        for(let i=0;i<game.stage.solution.length;i++){
+          const cells=game.stage.solution[i][1];
+          applyOrientation(game.stage,game.pieces[i],i,0);
+          if(!place(i,[Math.min(...cells.map(p=>p[0])),Math.min(...cells.map(p=>p[1]))]))return false;
+        }
+        return save.clears[s.id]===true;
+      })()`),'Valid placements and clear for '+id);
+      const photo=d.querySelector('#celebrate[open] img');
+      must(photo?.getAttribute('src')===asset.full,'Stage photo match '+id);
+      await photo.decode();
+      must(photo.naturalWidth===1024,'Decoded full photo '+id);
+      d.querySelector('#celebrate').close();
+      const dog=w.STAGES.find(s=>s.id===id).dog;
+      for(const section of ['book-dog','collection-dog']){
+        run(`show(${JSON.stringify(section)},${dog})`);
+        const target=d.querySelector(`[data-stage-id="${id}"] img`)||d.querySelector('.detail .portrait-feature img');
+        must(target?.getAttribute('src')===(target.closest('button')?asset.thumb:asset.full),section+' match '+id);
+      }
+    }
+    result.value='PASS: '+Object.keys(w.DOG_PORTRAITS).length+' matched photo rewards solved and decoded';return;
+  }
+  const id=params.get('stage')||'0-0';
+  const animated=['test','transition'].includes(scenario);
+  run('save.settings.lang=0;save.settings.motion='+!animated);
+  const stage=w.STAGES.find(s=>s.id===id);
+  const asset=w.DOG_PORTRAITS[id];
+  must(stage&&asset&&asset.dog===stage.dog&&asset.coat===stage.coat&&asset.pose===stage.pose,'Stage metadata');
+  const preload=new w.Image();preload.src=asset.full;await preload.decode();
+  if(scenario==='legacy')delete w.DOG_PORTRAITS[id];
+  const solve=last=>run(`(()=>{
+    const finish=game.stage.solution.length;
+    for(let i=${last?'finish-1':'0'};i<${last?'finish':'finish-1'};i++){
+      const cells=game.stage.solution[i][1];applyOrientation(game.stage,game.pieces[i],i,0);
+      if(!place(i,[Math.min(...cells.map(p=>p[0])),Math.min(...cells.map(p=>p[1]))]))return false;
+    }return true;
+  })()`);
+  run(`start(stages.find(s=>s.id===${JSON.stringify(id)}))`);
+  must(solve(false),'Initial placements');
+  if(scenario==='board'){result.value='Before the final piece';return;}
+  const requestFrame=w.requestAnimationFrame, cancelFrame=w.cancelAnimationFrame;
+  const realMatch=w.matchMedia;
+  let tick;
+  if(animated){
+    w.matchMedia=()=>({matches:false});
+    w.requestAnimationFrame=callback=>{tick=callback;return 1;};
+    w.cancelAnimationFrame=()=>{tick=null;};
+  }
+  const animationStart=w.performance.now();
+  try{
+    must(solve(true),'Final placement');
+    if(animated){
+      must(tick,'Animation scheduled');
+      tick(animationStart+240);
+      must(run('game.completing>0 && game.completing<1'),'Board boundary fade');
+      await d.querySelector('.reward-reveal').decode();
+      tick(animationStart+760);
+      must(Number(d.querySelector('.reward-reveal')?.style.opacity)>0,'Crossfade overlay');
+      if(scenario==='transition'){result.value='Pixel-to-photo crossfade';return;}
+      tick(animationStart+1060);
+    }
+  }finally{
+    w.requestAnimationFrame=requestFrame;
+    w.cancelAnimationFrame=cancelFrame;
+    w.matchMedia=realMatch;
+  }
+  if(scenario==='legacy'){
+    must(d.querySelector('#celebrate[open] canvas'),'Pixel-art fallback');
+    result.value='Previous pixel-art reward';return;
+  }
+  must(d.querySelector('#celebrate[open] .dog-portrait'),'Portrait in reward dialog');
+  if(scenario==='finish'){result.value='Photo reward';return;}
+  d.querySelector('#celebrate .portrait-feature button').click();
+  must(d.querySelector('.portrait-viewer[open]'),'Fullscreen viewer');
+  d.querySelector('.portrait-viewer .row button:last-child').click();
+  must(d.querySelector('.portrait-viewport.zoomed'),'Zoom');
+  d.querySelector('.portrait-viewer .row button:first-child').click();
+  d.querySelector('#celebrate .row .primary').click();
+  must(d.querySelector('.detail img'),'Dog Book photo');
+  if(scenario==='book'){result.value='Dog Book';return;}
+  run('show("collection-dog",'+stage.dog+')');
+  const collected=d.querySelector('.card[data-stage-id="'+id+'"]');
+  must(collected?.querySelector('img'),'Collection thumbnail');
+  collected.click();
+  const viewed=d.querySelector('.portrait-viewer[open] img');
+  must(viewed?.getAttribute('src')===asset.full,'Exact portrait in Collection viewer');
+  d.querySelector('.portrait-viewer .row button:first-child').click();
+  run(`save.park['fav-'+${stage.dog}]=true;save.park['coat-'+${stage.dog}]=${JSON.stringify(stage.coat)};show('collection')`);
+  const favorite=d.querySelector('.collection-extra .card img');
+  must(favorite,'Favorite thumbnail');
+  favorite.closest('button').click();
+  must(d.querySelector('.portrait-viewer[open] img'),'Favorite portrait viewer');
+  const persisted=JSON.parse(w.localStorage.getItem('dog-puzzle-world-v1'));
+  must(persisted.clears[id],'Persistent clear');
+  must(!run('portraitFor({...stages[0],id:"missing-portrait-test"})'),'Unassigned fallback');
+  const ready=await Promise.race([w.navigator.serviceWorker.ready,wait(8000).then(()=>null)]);
+  must(ready,'Offline worker');
+  const cache=await w.caches.open('dog-world-v050-fix002-expanded-portraits');
+  for(const item of Object.values(w.DOG_PORTRAITS))for(const src of [item.thumb,item.full]){
+    const cached=await cache.match(new URL(src,w.location.href));
+    must(cached?.ok,'Offline photo '+src);
+  }
+  result.value='PASS: board completion, transition, photo, zoom, Dog Book, collection, persistent clear and all portrait assets cached';
+ }catch(error){result.value='FAIL: '+error.message;console.error(error);}
+};
+</script>

@@ -50,7 +50,7 @@ function makeTrayTools(parent,tray){
     ['sort',tr('並べ方','Sort'),[['original',tr('初期順','Original')],['size',tr('大きい順','Largest first')]]],
     ['shape',tr('形','Shape'),[['',tr('すべて','All')],...[...new Set(game.pieces.map(p=>p.label))].sort().map(label=>[label,label==='+'?tr('補助','Support'):label])]]
   ];
-  if(!game.stage.challenge){
+  if(!game.stage.challenge&&!neutralDifficulty(game.stage)){
     const pigments=[...new Set(game.pieces.map((_,i)=>pieceCoat(game.stage,i)))];
     options.push(['color',tr('毛色','Coat'),[['',tr('すべて','All')],...pigments.map((color,i)=>[color,tr('毛色 ','Coat ')+(i+1)])]]);
     const chips=document.createElement('div');chips.className='chips';
@@ -111,18 +111,22 @@ function finishAnimation(stage,first,newPose,saved){
   const board=$('board').parentElement;
   board.classList.add('board-glow');
   const skip=button(tr('演出をスキップ','Skip animation'),finish,board,'skip');
+  const photo=portraitImage(stage,'full');
+  if(photo){photo.classList.add('reward-reveal');photo.alt='';board.append(photo);}
   const startTime=performance.now();
   let frame=0;
   current.completing=.001;
   function finish(){
     if(game!==current||!current.completing)return;
-    cancelAnimationFrame(frame);current.completing=0;skip.remove();drawBoard();celebrate(stage,first,newPose,saved);
+    cancelAnimationFrame(frame);current.completing=0;skip.remove();photo?.remove();drawBoard();celebrate(stage,first,newPose,saved);
   }
   function animate(now){
     if(game!==current)return;
-    const progress=(now-startTime)/680;
+    const progress=(now-startTime)/(photo?950:680);
     if(progress>=1){finish();return;}
-    current.completing=Math.max(.001,progress);drawBoard();frame=requestAnimationFrame(animate);
+    current.completing=Math.min(1,Math.max(.001,progress*(photo?1.55:1)));
+    if(photo?.naturalWidth)photo.style.opacity=String(Math.max(0,(progress-.58)/.42));
+    drawBoard();frame=requestAnimationFrame(animate);
   }
   frame=requestAnimationFrame(animate);
 }
@@ -132,7 +136,7 @@ function celebrate(stage,first,newPose,saved){
   const title=document.createElement('h2');
   title.textContent=stage.challenge?tr('長方形完成！','Rectangle complete!'):first?tr('新しい犬を発見！','New dog discovered!'):newPose?tr('コレクションに追加！','Added to your collection!'):tr('パズル完成！','Puzzle complete!');
   dialog.append(title);
-  if(!stage.challenge||stage.dogChallenge){
+  if((!stage.challenge||stage.dogChallenge)&&!portraitFeature(dialog,stage)){
     const visual=document.createElement('canvas');visual.setAttribute('aria-hidden','true');art(visual,stage);dialog.append(visual);
   }
   const info=document.createElement('p');

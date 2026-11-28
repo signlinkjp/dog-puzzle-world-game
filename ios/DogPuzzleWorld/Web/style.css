@@ -15,3 +15,40 @@
 .pet-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.pet-controls input{min-height:44px;min-width:120px;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font:inherit;flex:1}.collection-extra .secondary{margin:5px 4px 0 0}
 .sheet label{overflow-wrap:anywhere;min-width:0}.sheet label select{flex:0 1 auto;min-width:0;max-width:52%}.sheet label input[type=checkbox]{flex:0 0 auto}
 .quiz-tiers,.park-bar{justify-content:flex-start;margin:0 0 12px}.quiz-tiers button[aria-pressed=true],.park-bar button[aria-pressed=true]{outline:2px solid #3a806a}.park-interaction button,.answer button{margin:4px 5px 0 0}.park-dog:nth-of-type(2n) canvas{animation-direction:alternate-reverse}
+
+/* The photographs are loaded only on reward and collection surfaces. */
+.card .dog-portrait{display:block;width:100%;height:clamp(100px,26vw,170px);object-fit:contain;border-radius:12px;background:#f6ede3}
+.card canvas[hidden]{display:none}
+.portrait-feature{margin:8px auto 16px;max-width:550px;text-align:center}
+.portrait-feature .dog-portrait{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;background:#f6ede3;border-radius:16px}
+.portrait-feature figcaption,.portrait-viewer small{display:block;margin:6px 0;color:#534761}
+.portrait-viewer{box-sizing:border-box;width:min(100%,740px);max-width:100%;max-height:calc(100dvh - 16px);padding:16px;background:#fffaf4;color:#281d38}
+.portrait-viewer::backdrop{background:#211832d9}
+.portrait-viewer h2{margin:0;font-size:1.1rem}
+.portrait-viewport{overflow:auto;max-height:68dvh;background:#f6ede3;border-radius:12px}
+.portrait-viewport img{display:block;max-width:none;width:100%;height:auto;max-height:68dvh;object-fit:contain}
+.portrait-viewport.zoomed img{width:200%;max-height:none}
+.reward-reveal{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f6ede3;border-radius:inherit;pointer-events:none;opacity:0}
+.board-glow .skip{z-index:1}
+
+/* No.004: a calmer board, larger touch targets, and the earned portrait as the focal point. */
+.board-wrap{background:#f6f8f0;border:1px solid #cad9cc;border-radius:20px;box-shadow:0 2px 8px #243d2810}
+.board-wrap canvas{height:clamp(235px,40dvh,405px)}
+.zoom button{border-color:#d6e2d4;background:#fff;box-shadow:0 1px 3px #243d2810}
+.board-progress{display:block;width:100%;height:6px;margin:9px 0 5px;accent-color:#326d60;border:0;border-radius:8px;overflow:hidden;background:#e1e9dc}
+.board-progress::-webkit-progress-bar{background:#e1e9dc;border-radius:8px}.board-progress::-webkit-progress-value{background:#326d60;border-radius:8px}
+.game .guide{font-size:.83rem;line-height:1.4;margin:5px 0 8px}
+.tray{padding:7px;gap:7px;border:1px solid #dce5d6;background:#eaf0e3}
+.tray .piece{flex-basis:70px;min-height:65px;border:1px solid #dce5d6;border-radius:12px;box-shadow:0 1px 2px #263a3812}
+.tray .piece canvas{width:60px;height:47px}.tray .piece[aria-pressed=true]{background:#fff4d0;outline:2px solid #326d60;outline-offset:-2px}
+.tray.expanded .piece{min-width:0}.tray.expanded .piece canvas{max-width:100%;height:auto;aspect-ratio:100/78}
+.controls{gap:6px}.controls button{border-color:#dddccd;min-height:48px;background:#fffdf8}.controls button:disabled{opacity:.46}
+.detail{background:#fffdf8;padding:13px}.detail p{margin:10px 0;line-height:1.6}.detail p strong{color:#2f6556}
+.portrait-feature{margin:0 auto 16px;width:100%;max-width:560px}.portrait-media{display:grid;place-items:center;min-height:150px;overflow:hidden;border-radius:15px;background:#f4ede1;border:1px solid #e9dfcd}
+.portrait-media .dog-portrait{display:block;max-height:48dvh;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:0}
+.portrait-media canvas{width:min(240px,78%);animation:none;margin:12px auto}.portrait-feature figcaption{margin:8px 4px;color:#263a38;line-height:1.4;overflow-wrap:anywhere}
+.portrait-feature figcaption strong{display:block;font-size:.9rem}.portrait-feature figcaption small{display:block;color:#616b63;font-size:.73rem;margin-top:4px}.portrait-open{width:100%;min-height:44px;background:#e0efdc}
+.portrait-gallery{margin:10px 0 16px}.portrait-gallery .card{padding:8px}.card .dog-portrait{border:1px solid #e8decd}
+#celebrate{max-height:calc(100dvh - 28px);overflow:auto;padding:16px;width:min(94vw,460px)}#celebrate h2{margin:0 0 10px}#celebrate .portrait-media .dog-portrait{max-height:39dvh}#celebrate .row button{flex:1 1 120px}
+.portrait-viewer .row{margin-top:10px;gap:8px}.portrait-viewer .row button{flex:1 1 100px}
+@media(max-width:355px){.tray .piece{flex-basis:64px}.tray .piece canvas{width:54px;height:43px}.detail{padding:10px}.controls button{min-height:46px}}

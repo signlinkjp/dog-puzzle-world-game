@@ -23,7 +23,7 @@ private final class LocalGameScheme: NSObject, WKURLSchemeHandler {
     private let fileTypes = [
         "html": "text/html", "css": "text/css", "js": "text/javascript",
         "json": "application/json", "webmanifest": "application/manifest+json",
-        "png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"
+        "png": "image/png", "webp": "image/webp", "svg": "image/svg+xml", "pdf": "application/pdf"
     ]
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {

@@ -137,7 +137,7 @@ frame.onload=async()=>{
     }
     must(w.fallbacks.size===0,'Runtime translation fallback '+[...w.fallbacks].join(' | '));
     const registration=await w.navigator.serviceWorker.ready;
-    const cacheName=(await w.caches.keys()).find(k=>k.startsWith('dog-world-v050-fix001'));
+    const cacheName=(await w.caches.keys()).find(k=>k==='dog-world-v050-fix002-expanded-portraits');
     const cache=await w.caches.open(cacheName);
     must((await cache.keys()).length>=12&&registration.active,'Offline cache installed');
     output.textContent='PASS: revision 0 resume, revision 1 hint, synthetic touch drag/pinch/zoomed tap, dog coat unlock, park name and favorite persistence, challenge album, 11 quiz types, MASTER filtering, '+widths.join('/')+' px × 12 locales × 3 text sizes, world map, badges, dog pentomino album and offline cache installed.';

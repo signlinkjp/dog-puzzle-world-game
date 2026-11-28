@@ -12,7 +12,7 @@ function createRuntime() {
     localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)}
   });
   const run = code => vm.runInContext(code,context);
-  for (const file of ['stages.js','breeds.js','i18n.js','locales.js','engine.js','world.js','native.js','explore.js']) run(fs.readFileSync('dist/'+file,'utf8'));
+  for (const file of ['stages.js','breeds.js','i18n.js','locales.js','engine.js','world.js','native.js','explore.js','portraits.js','portrait-view.js']) run(fs.readFileSync('dist/'+file,'utf8'));
   const source = fs.readFileSync('dist/game.js','utf8').split("$('brand').onclick")[0];
   run(source);
   return run;
@@ -266,3 +266,11 @@ assert.equal(run(`(()=>{
   return restored.restored&&restored.stage.revision===2&&restored.pieces[0].at!==null&&
     save.boards[latest.id].revision===2;
 })()`),true);
+
+assert.equal(run(`Object.values(portraitWords).every(words=>words.length===12&&words.every(Boolean))`),true);
+assert.equal(run(`Object.entries(globalThis.DOG_PORTRAITS).every(([id,entry])=>{
+  const stage=stages.find(s=>s.id===id);
+  return portraitFor(stage)===entry && !portraitFor({...stage,pose:-1}) &&
+    !portraitFor({...stage,dog:-1}) && !portraitFor({...stage,coat:'invalid'});
+})`),true);
+assert.equal(run(`portraitFor({...stages[0],id:'missing-portrait-test'})`),null);
