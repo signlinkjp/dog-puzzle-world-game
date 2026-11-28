@@ -1,0 +1,133 @@
+<!doctype html><meta charset="utf-8"><title>Dog Puzzle World mobile QA</title>
+<style>body{margin:0;background:#eee8dd}iframe{display:block;width:390px;height:850px;border:0;margin:auto}output{display:block;white-space:pre-wrap}</style>
+<iframe title="Mobile game" src="./?mobileqa=050"></iframe><output id="verification"></output>
+<script>
+const frame=document.querySelector('iframe'), output=document.querySelector('output');
+const scenario=new URLSearchParams(location.search).get('shot')||'home';
+const must=(condition,message)=>{if(!condition)throw new Error(message);};
+frame.onload=async()=>{
+  try{
+    const w=frame.contentWindow, d=w.document;
+    const run=source=>w.eval(source);
+    const render=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const finish=s=>run(`(()=>{
+      save.settings.motion=true;
+      start(${s});
+      const stage=game.stage;
+      stage.solution.forEach(([,p],i)=>{
+        applyOrientation(stage,game.pieces[i],i,0);
+        place(i,[Math.min(...p.map(c=>c[0])),Math.min(...p.map(c=>c[1]))]);
+      });
+    })()`);
+    d.querySelector('.opening button')?.click();
+    run('save.settings.lang=0; save.settings.size=0; save.settings.motion=true; show("home");');
+    if(scenario==='home')return;
+    if(scenario==='play'){run('start(stageFor(0,0)); hint();');return;}
+    if(scenario==='book'){run('save.clears["0-0"]=true; show("book-dog",0)');return;}
+    if(scenario==='park'){run('save.clears["0-0"]=true; save.clears["8-0"]=true; save.clears["15-0"]=true; save.park["name-15"]="ゆき"; save.park["fav-15"]=true; save.park["decor-tree"]="left"; show("park");');return;}
+    if(scenario==='pent'){run('start(challenges.find(s=>s.dogChallenge)); hint()');return;}
+    if(scenario==='map'){run('show("map")');return;}
+    if(scenario==='extra'){run('delete save.clears["15-0"]');finish('stageFor(15,0)');return;}
+    if(scenario==='finish'){run('delete save.clears["8-0"]');finish('stageFor(8,0)');return;}
+    run('delete save.clears["0-0"]; delete save.boards["0-0"]; start(stageFor(0,0)); hint();');
+    await render();
+    run(`(()=>{
+      const tile=$('tray').querySelector('[data-piece="'+game.selected+'"]');
+      const r=$('board').getBoundingClientRect(), tileRect=tile.getBoundingClientRect();
+      const {cell,x0,y0}=game.geom;
+      const p=game.pieces[game.selected], point=game.hint;
+      const x=Math.min(...point.map(p=>p[0])),y=Math.min(...point.map(p=>p[1]));
+      const width=1+Math.max(...p.cells.map(c=>c[0])),height=1+Math.max(...p.cells.map(c=>c[1]));
+      const ev=(clientX,clientY)=>({isPrimary:true,button:0,pointerId:1,pointerType:'touch',clientX,clientY});
+      tile.setPointerCapture=()=>{};
+      tile.onpointerdown(ev(tileRect.x+tileRect.width/2,tileRect.y+tileRect.height/2));
+      tile.onpointermove(ev(r.x+x0+(x+width/2)*cell,r.y+y0+(y+height)*cell+18));
+      tile.onpointerup(ev(r.x+x0+(x+width/2)*cell,r.y+y0+(y+height)*cell+18));
+    })()`);
+    must(run('game.pieces.filter(p=>p.at).length')===1,'Synthetic touch drag');
+    run(`(()=>{
+      const c=$('board'),r=c.getBoundingClientRect();
+      c.setPointerCapture=()=>{};
+      const p=(pointerId,x)=>({button:0,pointerId,clientX:r.left+x,clientY:r.top+20});
+      c.onpointerdown(p(1,70));c.onpointerdown(p(2,150));
+      c.onpointermove(p(2,205));c.onpointerup(p(2,205));c.onpointerup(p(1,70));
+      setZoom(1.7);
+      hint();
+      const {cell,x0,y0}=game.geom;
+      const x=Math.min(...game.hint.map(c=>c[0])), y=Math.min(...game.hint.map(c=>c[1]));
+      const tap={...p(3,0),clientX:r.x+x0+(x+.5)*cell,clientY:r.y+y0+(y+.5)*cell};
+      c.onpointerdown(tap);c.onpointerup(tap);
+    })()`);
+    must(run('game.zoom>1&&game.pieces.filter(p=>p.at).length===2'), 'Pinch and zoomed tap');
+    finish('stages.find(s=>s.id==="0-0-black")');
+    must(d.querySelector('dialog').open&&run('save.clears["0-0-black"]&&unlocked(0)'), 'Coat completion');
+    d.querySelector('dialog').close();
+    run('show("map")');must(d.querySelectorAll('.tile').length===8,'World regions');run('show("map-region",0)');must(d.querySelectorAll('.card').length===3,'Japan and East Asia map');
+    run('show("badges")');must(d.querySelector('.stat').textContent.includes('✓'),'Badge unlock');
+    run('show("park")');must(d.querySelector('.park-dog'),'Park acquired dog');
+    const nick=d.querySelector('.pet-controls input');nick.value='マロン';nick.dispatchEvent(new w.Event('change'));
+    d.querySelector('.pet-controls button').click();
+    must(d.querySelector('.park-dog').textContent.includes('マロン'),'Park rename');
+    run('show("collection")');must(d.querySelector('.collection-extra .card').textContent.includes('マロン'),'Favorite collection');
+    run('show("park")');
+    d.querySelector('.park-dog').click();must(d.querySelector('.park-3'),'Park interaction');
+    run('save.clears["18-0"]=true; show("park")');
+    d.querySelectorAll('.park-bar button')[1].click();
+    must(d.querySelectorAll('.park-dog.park-4').length>=2,'Group run');
+    d.querySelectorAll('.park-bar button')[0].click();
+    must(d.querySelectorAll('.park-dog').length===1,'Favorites filter');
+    finish('challenges[0]');
+    must(d.querySelector('dialog').open&&run('save.solutions[challenges[0].id].length===1'),'Pure solution album');
+    d.querySelector('dialog').close();
+    finish('challenges.find(s=>s.dogChallenge)');
+    must(d.querySelector('dialog').open,'Dog pentomino clear');
+    d.querySelector('dialog').close();
+    run('show("pent-album",challenges.findIndex(s=>s.dogChallenge))');must(d.querySelector('.solution-album canvas'),'Dog pentomino album');
+    run('show("quiz")');
+    for(let i=0;i<11;i++){
+      if(i===5)d.querySelectorAll('.quiz-tiers button')[1].click();
+      must(d.querySelectorAll('.quiz-options button').length===4,'Quiz four options '+i);
+      d.querySelector('.quiz-options button').click();must(d.querySelector('.answer'),'Quiz explanation '+i);
+      d.querySelector('.answer button:last-child').click();
+    }
+    run('start(stageFor(8,4));');
+    must(run('game.pieces.length>=53'),'Master tray');
+    d.querySelector('.traybar button').click();
+    must(d.querySelector('.tray.expanded'),'Expand master tray');
+    const shape=d.querySelector('[data-filter="shape"]');shape.selectedIndex=1;shape.dispatchEvent(new w.Event('change'));
+    must(d.querySelectorAll('.piece').length<run('game.pieces.length'),'Shape filter');
+    run(`window.fallbacks=new Set(); const baseTranslate=translate;
+      translate=(language,ja,en)=>{if(language>1&&(!translations[en.trim()]||!translations[en.trim()][language-2]))window.fallbacks.add(en);return baseTranslate(language,ja,en);};`);
+    const widths=[320,390,430];
+    for(const width of widths){
+      frame.style.width=width+'px';await render();
+      for(let lang=0;lang<12;lang++)for(let size=0;size<3;size++){
+        run('save.settings.lang='+lang+'; save.settings.size='+size+'; show("home")');
+        must(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'Home overflow at '+width+'/'+lang+'/'+size);
+        for(const route of ['map','map-region','map-country','book','book-dog','collection','park','pent','daily','quiz','settings','badges','challenge']){
+          run('show('+JSON.stringify(route)+','+(route==='map-country'?'"JP"':'0')+')');
+          must(d.documentElement.scrollWidth<=d.documentElement.clientWidth,route+' overflow at '+width+'/'+lang+'/'+size);
+        }
+        if(width===390&&size===0){
+          run('show("quiz");');
+          d.querySelectorAll('.quiz-tiers button')[0].click();
+          for(let j=0;j<11;j++){
+            if(j===5)d.querySelectorAll('.quiz-tiers button')[1].click();
+            d.querySelector('.quiz-options button').click();
+            must(d.querySelector('.answer'),'Localized answer '+lang+'/'+j);
+            d.querySelector('.answer button:last-child').click();
+          }
+        }
+        run('start(stageFor(8,4));');
+        must(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'Board overflow at '+width+'/'+lang+'/'+size);
+      }
+    }
+    must(w.fallbacks.size===0,'Runtime translation fallback '+[...w.fallbacks].join(' | '));
+    const registration=await w.navigator.serviceWorker.ready;
+    const cacheName=(await w.caches.keys()).find(k=>k.startsWith('dog-world-v050'));
+    const cache=await w.caches.open(cacheName);
+    must((await cache.keys()).length>=12&&registration.active,'Offline cache installed');
+    output.textContent='PASS: synthetic touch drag/pinch/zoomed tap, dog coat unlock, park name and favorite persistence, challenge album, 11 quiz types, MASTER filtering, '+widths.join('/')+' px × 12 locales × 3 text sizes, world map, badges, dog pentomino album and offline cache installed.';
+  }catch(error){output.textContent='FAIL: '+error.stack;}
+};
+</script>

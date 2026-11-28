@@ -1,0 +1,30 @@
+# DOG PUZZLE WORLD 署名なしiOSプリフライト（貼り付け用）
+# ============================================================
+# macOS ランナーで scripts/ios-preflight.sh を回すだけの軽い確認ワークフロー。
+# GitHub 連携の権限では .github/workflows/ へ直接 push できないため、ここに置いています。
+# 使うときは中身をコピーして GitHub の画面で
+#   .github/workflows/ios-unsigned-preflight.yml
+# として作成してください（1行目は「# 」で始まるコメントのまま）。
+# ============================================================
+
+name: DOG PUZZLE WORLD unsigned iOS preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dog-puzzle-world-ios-preflight
+  cancel-in-progress: false
+jobs:
+  unsigned:
+    runs-on: macos-26
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static tests, simulator build and unsigned archive
+        env:
+          DPW_SIMULATOR_UDID: ""
+        run: |
+          simulator=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next((d["udid"] for r in reversed(sorted(devices)) for d in devices[r] if d["name"].startswith("iPhone")), ""))')
+          if [[ -n "$simulator" ]]; then xcrun simctl boot "$simulator" || true; fi
+          DPW_SIMULATOR_UDID="$simulator" scripts/ios-preflight.sh

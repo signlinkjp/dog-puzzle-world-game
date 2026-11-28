@@ -1,0 +1,644 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const app = $('app');
+const stages = window.STAGES.filter(s=>!s.challenge);
+const challenges=window.STAGES.filter(s=>s.challenge);
+const breeds = window.BREEDS;
+const poseNames = [['おすわり','Sit'],['立つ','Stand'],['伏せる','Lie down'],['歩く','Walk'],['走る','Run'],['寝る','Sleep'],['ジャンプ','Jump'],['遊ぼうのポーズ','Play bow'],['振り返る','Look back'],['伸びる','Stretch']];
+const levels = ['EASY','NORMAL','HARD','EXPERT','MASTER'];
+const difficulty=s=>s.difficulty??s.pose;
+const defaults = { lift:1,snap:1,lang:navigator.language.startsWith('ja') ? 0 : 1, size:0, motion:false, sound:false, music:false, vibration:false};
+let save = {clears:{}, boards:{}, settings:{...defaults}};
+try {
+  const stored = window.DOG_NATIVE?.saveBase64 ? decodeNativeSave(window.DOG_NATIVE.saveBase64) : JSON.parse(localStorage.getItem('dog-puzzle-world-v1'));
+  if(stored) save = {clears:stored.clears||{},boards:stored.boards||{},solutions:stored.solutions||{},park:stored.park||{},lastStage:stored.lastStage,trained:stored.trained,records:stored.records||{},settings:{...defaults,...stored.settings}};
+} catch {}
+function persist(){
+  const json=JSON.stringify(save);
+  if(window.DOG_NATIVE){nativeMessage('save',{json});return true;}
+  try {localStorage.setItem('dog-puzzle-world-v1',json); return true;}
+  catch {return false;}
+}
+const tr = (ja,en) => translate(save.settings.lang,ja,en);
+const l = pair => tr(pair[0],pair[1]);
+const name = dog => l(breeds[dog].name);
+const pose = index => l(poseNames[index]);
+const stageFor = (dog,poseId) => stages.find(s=>s.dog===dog && s.pose===poseId);
+const unlocked = dog => stages.some(s=>s.dog===dog && save.clears[s.id]);
+const percent = (n,total) => total?Math.floor(100*n/total):0;
+save.solutions ||= {};
+save.park ||= {};
+const sections = [
+  ['play','◆','あそぶ','Play','犬とポーズを選ぼう','Choose a dog and pose'],
+  ['map','◎','世界地図','World Map','地域から犬を探す','Find dogs by region'],
+  ['book','▤','犬図鑑','Dog Book','犬たちのことを知ろう','Get to know the breeds'],
+  ['collection','★','コレクション','Collection','集めたポーズを見よう','See your collected poses'],
+  ['park','✿','わんこパーク','My Dog Park','集めた犬と遊ぼう','Visit your collected dogs'],
+  ['pent','⬡','ペントミノ','Pentomino','12ピースで長方形を埋めよう','Fill a rectangle with 12 pieces'],
+  ['challenge','⚑','チャレンジ','Challenge','ノーヒントで記録に挑戦','Set a record without hints'],
+  ['badges','✦','実績','Achievements','獲得したバッジを見る','See your badges'],
+  ['daily','☼','日替わり','Daily','今日のパズルに挑戦','Try today’s puzzle'],
+  ['quiz','?','クイズ','Quiz','犬のことをどれだけ知ってる？','What do you know about dogs?'],
+  ['settings','⚙','設定','Settings','言語・文字・サウンド','Language, text and sound']
+];
+let page='home', pageDog=0, game=null, observer=null, quizIndex=0;
+let audio, musicTimer;
+function note(freq, delay=0, volume=.045) {
+  if(!audio || audio.state!=='running') return;
+  const osc=audio.createOscillator(), gain=audio.createGain(), start=audio.currentTime+delay;
+  osc.type='sine'; osc.frequency.value=freq;
+  gain.gain.setValueAtTime(volume,start);
+  gain.gain.exponentialRampToValueAtTime(.001,start+.24);
+  osc.connect(gain).connect(audio.destination); osc.start(start); osc.stop(start+.25);
+}
+function audioSettings() {
+  clearInterval(musicTimer);
+  if(!save.settings.music && !save.settings.sound) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if(!Audio) return;
+  audio ||= new Audio();
+  audio.resume().catch(()=>{});
+  if(save.settings.music) {
+    const melody=[392,523,659,523,440,587,659,587];
+    let index=0;
+    musicTimer=setInterval(()=>{if(!document.hidden)note(melody[index++%melody.length],0,.023);},480);
+  }
+}
+document.addEventListener('pointerdown',()=>{if(!audio && (save.settings.sound||save.settings.music)) audioSettings();});
+function feedback(complete=false) {
+  if(save.settings.sound) (complete?[523,659,784,1047]:[520]).forEach((n,i)=>note(n,i*.12));
+  if(save.settings.vibration){if(window.DOG_NATIVE)nativeMessage('haptic',{type:complete?'complete':'place'});else navigator.vibrate?.(complete?[32,35,45]:14);}
+}
+function settingsStyle() {
+  document.documentElement.lang=languageCodes[save.settings.lang]||'en';
+  document.documentElement.style.fontSize=[16,18,21][save.settings.size]+'px';
+  document.body.classList.toggle('reduce',save.settings.motion);
+  $('top-settings').setAttribute('aria-label',tr('設定','Settings'));
+}
+function button(label,handler,parent,cls='') {
+  const el=document.createElement('button'); el.type='button'; el.textContent=label; el.className=cls;
+  el.addEventListener('click',handler); parent.append(el); return el;
+}
+function setNav() {
+  const nav=$('nav');
+  nav.setAttribute('aria-label',tr('メニュー','Menu'));
+  nav.replaceChildren();
+  for (const [id,icon,ja,en] of sections.filter(s=>['play','book','collection','park'].includes(s[0]))) {
+    const item=button('',()=>show(id),nav);
+    item.innerHTML='<span aria-hidden="true">'+icon+'</span>'+tr(ja,en);
+    if(page===id || page.startsWith(id+'-')) item.setAttribute('aria-current','page');
+  }
+}
+function art(canvas,stage,locked=false) {
+  canvas.width=240; canvas.height=190;
+  const ctx=canvas.getContext('2d');
+  const rows=stage.image, w=rows[0].length, h=rows.length;
+  const cell=Math.min(210/w,151/h);
+  ctx.translate(Math.round((240-cell*w)/2),Math.round((174-cell*h)/2+4));
+  ctx.fillStyle='#29204d25';
+  ctx.beginPath();ctx.ellipse(cell*w*.52,cell*h+5,cell*w*.39,5,0,0,Math.PI*2);ctx.fill();
+  rows.forEach((row,y)=>Array.from(row).forEach((symbol,x)=>{
+    if(symbol==='.')return;
+    const left=Math.round(x*cell),top=Math.round(y*cell);
+    ctx.fillStyle=locked?'#b8abd1':stage.imagePalette[parseInt(symbol,36)];
+    ctx.fillRect(left,top,Math.round((x+1)*cell)-left,Math.round((y+1)*cell)-top);
+  }));
+}
+function drawCoat(ctx,x,y,cell,pattern,palette) {
+  for(let i=0;i<16;i++){
+    const xx=i%4, yy=i>>2;
+    const left=Math.round(x+xx*cell/4), top=Math.round(y+yy*cell/4);
+    ctx.fillStyle=palette[parseInt(pattern[i],16)];
+    ctx.fillRect(left,top,Math.round(x+(xx+1)*cell/4)-left,Math.round(y+(yy+1)*cell/4)-top);
+  }
+}
+function header(title,back='home') {
+  button(tr('‹ 戻る','‹ Back'),()=>show(back),app,'back');
+  const heading=document.createElement('h1');heading.textContent=title;app.append(heading);
+}
+function stats(parent,label,n,total) {
+  const el=document.createElement('div');el.className='stat';
+  el.innerHTML='<strong>'+label+'　'+n+' / '+total+' · '+percent(n,total)+'%</strong><progress max="'+total+'" value="'+n+'" aria-label="'+label+'"></progress>';
+  parent.append(el);
+}
+function card(parent,stage,locked,title,sub,callback){
+  const el=button('',callback,parent,'card');
+  el.innerHTML='<canvas aria-hidden="true"></canvas><span></span><small></small>';
+  el.querySelector('span').textContent=title;
+  el.querySelector('small').textContent=sub;
+  art(el.querySelector('canvas'),stage,locked);
+}
+function show(next,dog=pageDog) {
+  if(observer) observer.disconnect();
+  if(game?.drag) game.drag.ghost?.remove();
+  game=null; page=next; pageDog=dog;
+  document.body.classList.toggle('playing',next==='game');
+  app.replaceChildren();setNav();settingsStyle();window.scrollTo(0,0);
+  if(next==='map-country'){renderCountry(dog);} else if(next==='pent-album'){solutionAlbum(challenges[dog]);} else if(next==='map'||next==='map-region'){renderMap(next==='map-region'?dog:null);} else if(next==='badges'){renderBadges();} else if(next==='challenge'){renderNoHint();} else if(next==='park'){ renderPark(); } else if(next==='pent'){renderChallenge();} else if(next==='home') {
+    app.innerHTML='<section class="hero"><div><h1>'+tr('パズルで<br>犬に会おう！','Piece by piece,<br>meet the dogs!')+'</h1><p>'+(tr('犬種','Dogs')+' '+breeds.length+' · '+tr('犬パズル','Dog puzzles')+' '+stages.length)+'</p></div><div class="hero-art"><canvas aria-hidden="true"></canvas></div></section><div class="grid tiles section"></div>';
+    art(app.querySelector('canvas'),stageFor(0,0));
+    const actions=app.querySelector('.hero > div');
+    const last=window.STAGES.find(s=>s.id===save.lastStage);
+    button(last?tr('前回のステージ','Resume last stage'):tr('柴犬であそぶ','Play Shiba Inu'),()=>last||save.trained?start(last||stageFor(0,0)):start(trainingStage,'onboarding'),actions,'primary');
+    button(tr('操作を練習','Practice controls'),()=>start(trainingStage),actions,'secondary practice');
+    for(const [id,icon,ja,en,sja,sen] of sections){
+      const tile=button('',()=>show(id),app.querySelector('.tiles'),'tile');
+      tile.innerHTML='<span class="symbol" aria-hidden="true">'+icon+'</span><strong>'+tr(ja,en)+'</strong><small>'+tr(sja,sen)+'</small>';
+    }
+  } else if(['play','book','collection'].includes(next)) {
+    const [, ,ja,en]=sections.find(s=>s[0]===next);
+    header(tr(ja,en));
+    if(next==='book')stats(app,tr('発見した犬種','Breeds discovered'),breeds.filter((_,i)=>unlocked(i)).length,breeds.length);
+    if(next==='collection'){
+      const owned=stages.filter(s=>save.clears[s.id]);
+      const count=(list,property)=>new Set(list.map(s=>s.dog+'-'+s[property])).size;
+      stats(app,tr('獲得したポーズ','Poses collected'),count(owned,'pose'),count(stages,'pose'));
+      stats(app,tr('獲得した毛色','Coats collected'),count(owned,'coat'),count(stages,'coat'));
+      stats(app,tr('犬ステージのクリア率','Dog stage completion'),owned.length,stages.length);
+      collectionExtras(owned);
+      const block=document.createElement('div');block.className='sheet';app.append(block);
+      levels.forEach((level,i)=>{const list=stages.filter(s=>difficulty(s)===i);const p=document.createElement('p');p.textContent=level+'　'+list.filter(s=>save.clears[s.id]).length+' / '+list.length;block.append(p);});
+    }
+    const grid=document.createElement('div');grid.className='grid';app.append(grid);
+    if(next==='book')bookSearch(grid);
+    breeds.forEach((b,i)=>{
+      const owned=stages.filter(s=>s.dog===i && save.clears[s.id]);
+      const locked=next!=='play'&&!owned.length;
+      card(grid,owned[0]||stageFor(i,0),locked,name(i),next==='play'?b.flag+' '+l(b.country):owned.length+' / '+stages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i));
+      grid.lastElementChild.dataset.breed=i;
+    });
+  } else if(next==='play-dog'||next==='collection-dog') {
+    const collecting=next==='collection-dog';
+    header(name(dog),collecting?'collection':'play');
+    const grid=document.createElement('div');grid.className=collecting?'grid':'list';app.append(grid);
+    stages.filter(s=>s.dog===dog).forEach(s=>{
+      const owned=Boolean(save.clears[s.id]);
+      const sub=(s.coat==='classic'?'':coatName(s)+' · ')+levels[difficulty(s)]+' · '+s.solution.length+tr(' ピース',' pieces')+(owned?' ✓':'');
+      if(collecting)card(grid,s,!owned,pose(s.pose),sub,()=>start(s));
+      else button(pose(s.pose)+'　'+sub,()=>start(s),grid);
+    });
+  } else if(next==='book-dog') {
+    header(name(dog),'book');const b=breeds[dog], owned=stages.filter(s=>s.dog===dog&&save.clears[s.id]);
+    const sheet=document.createElement('section');sheet.className='sheet detail';app.append(sheet);
+    sheet.innerHTML='<canvas aria-hidden="true"></canvas>';
+    art(sheet.firstElementChild,owned[0]||stageFor(dog,0),!owned.length);
+    if(owned.length){
+      const rows=[['犬種の英語名','English name',b.name[1]],['原産国・地域','Origin',b.flag+' '+l(b.country)],['大きさ','Size',l(b.size)],['毛色','Coat',l(b.coat)],['特徴','Features',l(b.trait)],['歴史','History',l(b.history)],['豆知識','Did you know?',l(b.fact)],['獲得ポーズ','Collected poses',[...new Set(owned.map(s=>pose(s.pose)))].join(save.settings.lang===0?'、':', ')],['獲得した毛色','Collected coats',[...new Set(owned.map(coatName))].join(save.settings.lang===0?'、':', ')],['犬の仕事','Traditional work',l(b.work)],['犬種グループ','Breed group','FCI '+breedGroups[dog]],['毛並み','Coat texture',l(b.hair)],['耳','Ears',l(b.ears)],['しっぽ','Tail',l(b.tail)]];
+      for(const [ja,en,value] of rows){const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=tr(ja,en)+'　';p.append(strong,value);sheet.append(p);}
+      if(b.metrics){for(const [ja,en,val] of [['体高','Height',b.metrics[0]],['体重','Weight',b.metrics[1]]]){if(!val)continue;const p=document.createElement('p');p.textContent=tr(ja,en)+'　'+val;sheet.append(p);}const reference=document.createElement('a');reference.href=b.metrics[2];reference.target='_blank';reference.rel='noopener';reference.textContent=b.metricSource==='FCI'?tr('寸法の出典（FCI）','Measurements (FCI)'):tr('寸法の出典（AKC）','Measurements (AKC)');sheet.append(reference,document.createElement('br'));}
+      const anchor=document.createElement('a');anchor.href=b.source;anchor.target='_blank';anchor.rel='noopener';anchor.textContent=tr('出典：FCI 犬種標準','Source: FCI breed standard');sheet.append(anchor);
+      if(b.checked){const stamp=document.createElement('p');stamp.className='guide muted';stamp.textContent=tr('出典確認日','Source checked')+' · '+b.checked;sheet.append(stamp);}
+      if(dog===0){const colors=document.createElement('p');colors.textContent=tr('クリームは実在する毛色です。FCI犬種標準の公認毛色とは区別しています。','Cream occurs in the breed and is shown separately from FCI standard colors.');sheet.append(colors);}
+      stats(sheet,tr('ステージクリア率','Stage completion'),owned.length,stages.filter(s=>s.dog===dog).length);
+    } else {
+      const p=document.createElement('p');p.textContent=tr('パズルをクリアすると図鑑が開きます。','Complete a puzzle to unlock this entry.');sheet.append(p);
+    }
+    button(tr('この犬であそぶ','Play this breed'),()=>show('play-dog',dog),sheet,'secondary');
+  } else if(next==='daily') {
+    header(tr('日替わりパズル','Daily puzzle'));
+    const today=new Date(), day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
+    const s=stageFor(Math.floor(day/2)%breeds.length,day%2);
+    const panel=document.createElement('section');panel.className='sheet detail';app.append(panel);
+    panel.innerHTML='<p>'+today.toLocaleDateString(languageCodes[save.settings.lang])+'</p><canvas aria-hidden="true"></canvas><h2>'+name(s.dog)+' · '+pose(s.pose)+'</h2><p>'+levels[difficulty(s)]+'</p>';
+    art(panel.querySelector('canvas'),s);button(tr('今日のパズルを遊ぶ','Play today’s puzzle'),()=>start(s),panel,'primary');
+  } else if(next==='quiz') {
+    header(tr('犬クイズ','Dog quiz')); renderQuiz();
+  } else if(next==='settings') {
+    header(tr('設定','Settings'));
+    const sheet=document.createElement('section');sheet.className='sheet';app.append(sheet);
+    const fields=[
+      ['lang',tr('言語','Language'),languageNames],
+      ['lift',tr('ピースの高さ','Piece lift'),[tr('低め','Low'),tr('標準','Standard'),tr('高め','High')]],
+      ['snap',tr('吸着感度','Snap sensitivity'),[tr('弱め','Low'),tr('標準','Standard'),tr('強め','High')]],
+      ['size',tr('文字サイズ','Text size'),[tr('標準','Standard'),tr('大','Large'),tr('特大','Extra large')]],
+      ['vibration',tr('振動（対応端末）','Vibration (supported devices)')],
+      ['music','BGM'],['sound',tr('効果音','Sound effects')],['motion',tr('アニメーションを軽減','Reduce motion')]
+    ];
+    for(const [id,label,options] of fields){
+      const row=document.createElement('label');row.textContent=label;
+      const input=document.createElement(options?'select':'input');
+      if(options){ options.forEach((s,i)=>input.add(new Option(s,i)));input.value=save.settings[id];}
+      else {input.type='checkbox';input.checked=save.settings[id];}
+      input.onchange=()=>{
+        save.settings[id]=options?Number(input.value):input.checked;
+        if(!persist()) alert(tr('設定を端末に保存できませんでした。','Could not save settings on this device.'));
+        if(id==='music'||id==='sound') audioSettings();
+        if(id==='lang'){show('settings');app.querySelector('select')?.focus();}
+        else settingsStyle();
+      };
+      row.append(input);sheet.append(row);
+    }
+    renderTransfer(sheet);
+    const privacy=document.createElement('p');privacy.className='guide';privacy.textContent=tr('進捗は端末に保存されます。ゲームは広告、トラッキング、アカウント登録を利用しません。','Progress stays on your device. The game uses no ads, tracking or account registration.');sheet.append(privacy);
+  }
+}
+let quizTier='beginner';
+function renderQuiz(){
+  const owned=breeds.map((_,i)=>i).filter(unlocked);
+  const panel=document.createElement('section');panel.className='sheet detail';app.append(panel);
+  if(!owned.length){
+    const p=document.createElement('p');p.textContent=tr('最初のパズルをクリアするとクイズが開きます。','Complete your first puzzle to unlock quizzes.');panel.append(p);
+    button(tr('柴犬であそぶ','Play Shiba Inu'),()=>start(stageFor(0,0)),panel,'primary');return;
+  }
+  const tierBar=document.createElement('div');tierBar.className='row quiz-tiers';panel.append(tierBar);
+  const tiers=[['beginner',tr('入門','Beginner'),[0,1,3,4,5]],['advanced',tr('上級','Advanced'),[2,6,7,8,9,10]]];
+  for(const [id,title] of tiers){
+    const choice=button(title,()=>{quizTier=id;quizIndex=0;show('quiz');},tierBar,'secondary');
+    choice.setAttribute('aria-pressed',String(id===quizTier));
+  }
+  const types=tiers.find(t=>t[0]===quizTier)[2];
+  const dog=owned[Math.floor(quizIndex/types.length)%owned.length], variant=types[quizIndex%types.length];
+  const b=breeds[dog], acquired=stages.find(s=>s.dog===dog&&save.clears[s.id]);
+  const values=[i=>name(i),i=>l(breeds[i].country),i=>l(breeds[i].trait),i=>breeds[i].flag,i=>name(i),
+    i=>i===dog?coatName(acquired):l(classicCoats[i]),i=>l(breeds[i].work),i=>l(breeds[i].ears),i=>l(breeds[i].tail),i=>l(breeds[i].history),i=>l(breeds[i].size)];
+  const correct=values[variant](dog);
+  const others=breeds.map((_,i)=>values[variant](i));
+  const distractors=[...new Set(others.filter(value=>value!==correct))];
+  const offset=(quizIndex+dog)%distractors.length;
+  const options=[correct,...distractors.slice(offset).concat(distractors.slice(0,offset)).slice(0,3)];
+  for(let i=0;i<(quizIndex+dog+2)%4;i++)options.push(options.shift());
+  const heading=document.createElement('h2');
+  heading.textContent=[tr('この犬の名前は？','What is the name of this breed?'),tr('この犬の原産国・地域は？','Where did this breed originate?'),tr('この犬の体の特徴は？','Which feature describes this dog?'),tr('この犬の国旗は？','Which flag belongs to this dog?'),tr('シルエットの犬は？','Which dog has this silhouette?'),tr('イラストの毛色は？','What coat is shown?'),tr('この犬がしてきた仕事は？','What work did this dog do?'),tr('耳の特徴は？','What shape are the ears?'),tr('しっぽの特徴は？','What shape is the tail?'),tr('この犬種の歴史は？','Which statement describes this breed’s history?'),tr('図鑑での体格区分は？','What is this breed’s size category?')][variant];
+  const illustration=document.createElement('canvas');illustration.setAttribute('aria-hidden','true');
+  panel.append(heading,illustration);art(illustration,acquired,variant===4);
+  if(variant!==0&&variant!==4){const p=document.createElement('p');p.textContent=name(dog);panel.append(p);}
+  const list=document.createElement('div');list.className='quiz-options';panel.append(list);
+  for(const option of options)button(option,()=>{
+    for(const candidate of list.children){candidate.disabled=true;if(candidate.textContent===correct){candidate.classList.add('correct');candidate.textContent='✓ '+correct;}}
+    const result=document.createElement('div');result.className='answer';result.setAttribute('role','status');
+    const p=document.createElement('p');
+    p.textContent=(option===correct?tr('正解！ ','Correct! '):tr('正解は「','The answer is “')+correct+tr('」。 ','.” '))+l(b.fact);
+    button(tr('図鑑で見る','View in Dog Book'),()=>show('book-dog',dog),result,'secondary');
+    result.append(p);panel.append(result);
+    button(tr('次の問題','Next question'),()=>{quizIndex++;show('quiz');},result,'secondary').focus();
+  },list);
+}
+
+const colors=['#7955dd','#d47e29','#378774','#c75882','#4267b8','#8a4ba2','#91692d','#376d8b','#be6647','#6675bf','#526547','#af495f'];
+function applyOrientation(stage,piece,i,orientation){
+  const points=normalize(stage.solution[i][1]);
+  const source=points.map((_,j)=>pieceInk(stage,i,j));
+  const tiles=orientTiles(points,source,orientation);
+  piece.orientation=orientation;piece.cells=tiles.map(p=>p.slice(0,2));piece.inks=tiles.map(p=>p[2]);
+  return piece;
+}
+function initialPieces(stage){
+  return stage.solution.map(([label],i)=>applyOrientation(stage,{label,at:null,color:colors[i%colors.length]},i,(i%2===0&&stage.pose>0?4:0)|((i+1)%4)));
+}
+function restorePieces(stage,mask){
+  const fresh=initialPieces(stage), previous=save.boards[stage.id];
+  if(!Array.isArray(previous)||previous.length!==fresh.length)return fresh;
+  const resumed=initialPieces(stage);
+  for(let i=0;i<fresh.length;i++){
+    const saved=previous[i], canonical=normalize(stage.solution[i][1]);
+    const variants=[];
+    for(let cells of [canonical,flip(canonical,false)]){
+      for(let j=0;j<4;j++,cells=rotate(cells))variants.push(JSON.stringify(cells));
+    }
+    if(!saved||!variants.includes(JSON.stringify(saved.cells)))return fresh;
+    const at=saved.at;
+    if(at!==null&&(!Array.isArray(at)||at.length!==2||!at.every(Number.isInteger)||!valid(saved.cells,...at,mask,occupancy(resumed))))return fresh;
+    const expected=JSON.stringify(saved.cells);
+    const fit=o=>Number.isInteger(o)&&o>=0&&o<=7&&JSON.stringify(orientTiles(canonical,canonical.map(()=>'0'.repeat(16)),o).map(p=>p.slice(0,2)))===expected;
+    const orientation=fit(saved.orientation)?saved.orientation:[0,1,2,3,4,5,6,7].find(fit);
+    applyOrientation(stage,resumed[i],i,orientation);
+    resumed[i].at=at;
+  }
+  return resumed;
+}
+function start(stage, mode='normal') {
+  show('game',stage.dog??0);
+  if(!stage.training){save.lastStage=stage.id;persist();}
+  const mask=new Map(stage.pixels.map(([x,y,data])=>[key(x,y),data]));
+  game={stage,mask,mode,moves:0,pieces:mode==='nohint'||stage.training?initialPieces(stage):restorePieces(stage,mask),selected:-1,history:[], tray:{unused:true,sort:'original',shape:'',color:'',expanded:false}, zoom:1, pan:[0,0], pointers:new Map(),hint:null,hover:null};
+  const wrapper=document.createElement('div');wrapper.className='game';app.append(wrapper);
+  const head=document.createElement('div');head.className='row stage-head';wrapper.append(head);
+  button(tr('‹ ステージ','‹ Stages'),()=>stage.challenge?show('pent'):show('play-dog',stage.dog),head,'back');
+  const title=document.createElement('h1');
+  title.textContent=(stage.dogChallenge?tr('犬型ペントミノ','Dog pentomino'):stage.challenge)||name(stage.dog)+' · '+pose(stage.pose)+(stage.coat==='classic'?'':' · '+coatName(stage));head.append(title);
+  const tag=document.createElement('span');tag.className='badge';tag.textContent=stage.challenge?'PENTOMINO':levels[difficulty(stage)];head.append(tag);
+  const wrap=document.createElement('div');wrap.className='board-wrap';
+  const canvas=document.createElement('canvas');canvas.id='board';canvas.tabIndex=0;
+  canvas.setAttribute('aria-label',tr('犬のパズル盤面。矢印で移動し、Enterで配置。','Dog puzzle board. Use arrow keys and Enter to place.'));
+  const zoom=document.createElement('div');zoom.className='zoom';
+  for (const [label,f,aria] of [['−',()=>setZoom(game.zoom/1.35),tr('縮小','Zoom out')],['+',()=>setZoom(game.zoom*1.35),tr('拡大','Zoom in')],['⤢',()=>{game.pan=[0,0];setZoom(1);},tr('表示をリセット','Reset view')]])button(label,f,zoom).setAttribute('aria-label',aria);
+  wrap.append(canvas,zoom);wrapper.append(wrap);
+  const guide=document.createElement('p');guide.className='guide';guide.id='guide';guide.setAttribute('role','status');wrapper.append(guide);
+  const tray=document.createElement('div');tray.className='tray';tray.id='tray';tray.setAttribute('aria-label',tr('ピース置き場','Piece tray'));makeTrayTools(wrapper,tray);wrapper.append(tray);
+  const controls=document.createElement('div');controls.className='controls';wrapper.append(controls);
+  const actions=[
+    ['rotate','⟳',tr('回転','Rotate'),()=>transform('rotate')],
+    ['flip-x','⇆',tr('左右反転','Flip L/R'),()=>transform('flip-x')],
+    ['flip-y','⇅',tr('上下反転','Flip U/D'),()=>transform('flip-y')],
+    ['undo','↶',tr('取り消し','Undo'),undo],
+    ['remove','⊖',tr('取り外す','Remove'),remove],
+    ['hint','✦',tr('ヒント','Hint'),hint],
+    ['reset','⟲',tr('やり直し','Restart'),restart]
+  ];
+  for(const [id,icon,label,fn] of actions){const control=button('',fn,controls);control.id=id;control.innerHTML='<strong aria-hidden="true">'+icon+'</strong>'+label;}
+  wrapper.append(document.createElement('p'));
+  wrapper.lastChild.className='guide muted';
+  wrapper.lastChild.textContent=tr('ピンチで拡大。拡大中は空白をドラッグして移動。','Pinch to zoom. Drag empty space to pan when zoomed.');
+  if(stage.training){
+    const tutorial=button(tr('練習をスキップ','Skip practice'),()=>{save.trained=true;persist();if(mode==='onboarding')start(stageFor(0,0));else show('home');},head,'secondary');tutorial.className='secondary practice';
+  }
+  bindBoard(canvas);
+  observer=new ResizeObserver(drawBoard);observer.observe(canvas);
+  renderTray();drawBoard();status();
+}
+function status(message=''){
+  const placed=game.pieces.filter(p=>p.at).length;
+  $('guide').textContent=placed+'/'+game.pieces.length+' · '+(message||(game.stage.training?tr('ピースを動かして置いてみよう。','Move a piece onto the shape.'):null)||tr('ピースをドラッグ、または選んで盤面をタップ。','Drag a piece, or select one and tap the board.'));
+  const selected=game.selected>=0?game.pieces[game.selected]:null;
+  for(const id of ['rotate','flip-x','flip-y'])$(id).disabled=!selected||Boolean(selected.at);
+  $('remove').disabled=!selected?.at;
+  $('undo').disabled=!game.history.length;
+  $('hint').disabled=game.mode==='nohint';
+}
+function saveBoard(){
+  if(game.stage.training||game.mode==='nohint')return;
+  save.boards[game.stage.id]=game.pieces.map(({cells,at,orientation})=>({cells,at,orientation}));
+  if(!persist())status(tr('この端末では進捗を保存できません。','Progress could not be saved on this device.'));
+}
+function checkpoint(){
+  game.history.push({pieces:game.pieces.map(p=>({...p})),selected:game.selected});
+  if(game.history.length>100)game.history.shift();
+  game.hint=null;
+}
+function refresh(message){renderTray();drawBoard();status(message);}
+function selectPiece(i){
+  if(game.selected!==i) game.hint=null;
+  game.selected=i;game.hover=null;
+  for(const tile of $('tray').children)tile.setAttribute('aria-pressed',String(i===Number(tile.dataset.piece)));
+  previewPiece();
+  drawBoard();status();
+}
+function transform(operation){
+  const p=game.pieces[game.selected];if(!p||p.at)return;
+  checkpoint();applyOrientation(game.stage,p,game.selected,nextOrientation(p.orientation,operation));game.moves++;saveBoard();refresh();
+  $('tray').querySelector('[data-piece="'+game.selected+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function undo(){
+  const operation=game.history.pop();if(!operation)return;
+  Object.assign(game,operation,{hint:null,hover:null});saveBoard();refresh();
+}
+function remove(){
+  const p=game.pieces[game.selected];if(!p?.at)return;
+  checkpoint();p.at=null;saveBoard();refresh();
+  $('tray').querySelector('[data-piece="'+game.selected+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function restart(){
+  if(!confirm(tr('この盤面を最初からやり直しますか？','Restart this board?')))return;
+  checkpoint();game.pieces=initialPieces(game.stage);game.selected=-1;game.hover=null;saveBoard();refresh();
+}
+function hint(){
+  if(game.mode==='nohint')return;
+  const taken=occupancy(game.pieces);
+  const preferred=[game.selected,...game.pieces.map((_,i)=>i)].filter(i=>i>=0&&!game.pieces[i].at);
+  const match=preferred.find(i=>{const points=game.stage.solution[i][1];return points.every(([x,y])=>!taken.has(key(x,y)));});
+  if(match===undefined){
+    status(tr('ヒントの場所が埋まっています。ピースをいくつか取り外してみましょう。','Hint spots are occupied. Try removing some placed pieces.'));
+    return;
+  }
+  const points=game.stage.solution[match][1];
+  checkpoint();game.selected=match;applyOrientation(game.stage,game.pieces[match],match,0);game.hint=points;
+  saveBoard();refresh(tr('点線の場所に、選んだピースを置こう。','Place the selected piece on the dashed outline.'));
+  $('tray').querySelector('[data-piece="'+match+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function place(i,target){
+  if(!game||game.completing||i<0||!target)return false;
+  const p=game.pieces[i];
+  if(!valid(p.cells,...target,game.mask,occupancy(game.pieces,i))){
+    status(tr('ここには置けません。枠の内側を探そう。','This piece cannot go here. Find a spot inside the outline.'));
+    $('board').parentElement.classList.add('invalid-drop');
+    setTimeout(()=>$('board')?.parentElement.classList.remove('invalid-drop'),520);
+    if(save.settings.vibration){if(window.DOG_NATIVE)nativeMessage('haptic',{type:'invalid'});else navigator.vibrate?.(18);}
+    return false;
+  }
+  if(p.at&&p.at[0]===target[0]&&p.at[1]===target[1])return true;
+  checkpoint();game.moves++;p.at=target;game.selected=i;game.hover=null;
+  if(solved(game.pieces,game.mask)){
+    const s=game.stage;
+    if(s.training){save.trained=true;persist();refresh(tr('練習完了！','Practice complete!'));button(tr('次へ','Next'),()=>game.mode==='onboarding'?start(stageFor(0,0)):show('home'),$('guide').parentElement,'primary');return true;}
+    if(game.mode==='nohint'){
+      save.records ||= {};
+      save.records[s.id]=Math.min(save.records[s.id]||Infinity,game.moves);
+    }
+    const first=s.challenge?!save.clears[s.id]:!unlocked(s.dog);
+    const newPose=!save.clears[s.id];
+    if(s.challenge)recordSolution(s,game.pieces);
+    save.clears[s.id]=true;if(!s.challenge&&!s.training){save.park.recent=[s.id,...(Array.isArray(save.park.recent)?save.park.recent.filter(id=>id!==s.id):[])].slice(0,5);}if(game.mode!=='nohint')delete save.boards[s.id];
+    const saved=persist();
+    game.completing=.001;refresh(tr('パズル完成！','Puzzle complete!'));feedback(true); finishAnimation(s,first,newPose,saved);
+  } else {saveBoard();refresh();feedback();}
+  return true;
+}
+function renderTray(){
+  const tray=$('tray'),scroll=tray.scrollLeft;tray.replaceChildren();
+  for(const [i,p] of trayEntries()){
+    const tile=button('',()=>selectPiece(i),tray,'piece'+(p.at?' used':''));
+    tile.dataset.piece=i;
+    tile.setAttribute('aria-pressed',String(i===game.selected));
+    tile.setAttribute('aria-label',tr('ピース ','Piece ')+(i+1)+(p.at?tr('、配置済み',', placed'):'')+' '+p.label);
+    tile.innerHTML='<canvas width="100" height="78" aria-hidden="true"></canvas><small>'+(p.at?'✓':p.label)+'</small>';
+    const c=tile.firstElementChild,ctx=c.getContext('2d');
+    const w=1+Math.max(...p.cells.map(([x])=>x)),h=1+Math.max(...p.cells.map(([,y])=>y));
+    const cell=Math.min(80/w,60/h);
+    drawPiece(ctx,p,cell,(100-w*cell)/2,(78-h*cell)/2);
+    tile.onpointerdown=e=>{
+      if(!game||!e.isPrimary||e.button!==0)return;
+      selectPiece(i);
+      tile.setPointerCapture(e.pointerId);
+      game.drag={id:e.pointerId,i,start:[e.clientX,e.clientY],fromTray:true};
+    };
+    tile.onpointermove=dragMove;tile.onpointerup=dragEnd;tile.onpointercancel=cancelDrag;
+  }
+  tray.scrollLeft=scroll;
+  previewPiece();
+}
+function drawPiece(ctx,p,cell,ox,oy){
+  ctx.fillStyle=p.color;ctx.strokeStyle='#2c1b537c';ctx.lineWidth=Math.min(2,cell/5);
+  for(const [x,y] of p.cells){
+    const i=game?.pieces.indexOf(p);
+    if(i>=0&&!game.stage.challenge){drawCoat(ctx,ox+x*cell,oy+y*cell,cell,p.inks[p.cells.findIndex(([a,b])=>a===x&&b===y)],game.stage.palette);}
+    else ctx.fillRect(ox+x*cell,oy+y*cell,cell,cell);
+    ctx.strokeRect(ox+x*cell+.5,oy+y*cell+.5,Math.max(0,cell-1),Math.max(0,cell-1));
+  }
+}
+function drawBoard(){
+  if(!game)return;
+  const c=$('board'),ctx=c.getContext('2d'),{width,height}=c.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(width*ratio),h=Math.round(height*ratio);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
+  const {stage,zoom,pan}=game;
+  const base=Math.min((width-22)/stage.w,(height-60)/stage.h,41);
+  const cell=base*zoom,x0=(width-stage.w*cell)/2+pan[0],y0=(height-stage.h*cell)/2+pan[1]+9;
+  game.geom={cell,x0,y0,width,height};
+  const taken=occupancy(game.pieces), finished=solved(game.pieces,game.mask);
+  for(let y=9;y<height;y+=15)for(let x=9;x<width;x+=15){ctx.fillStyle='#d9ccf1';ctx.fillRect(x,y,1.5,1.5);}
+  for(const [x,y,pattern] of stage.pixels){
+    const left=x0+x*cell,top=y0+y*cell;
+    if(taken.has(key(x,y))){
+      const i=taken.get(key(x,y)), piece=game.pieces[i];
+      if(stage.challenge){ctx.fillStyle=piece.color;ctx.fillRect(left,top,cell,cell);}
+      else {
+        const index=piece.cells.findIndex(([dx,dy])=>piece.at[0]+dx===x&&piece.at[1]+dy===y);
+        const ink=(!finished||game.completing)?piece.inks[index]:pattern;
+        drawCoat(ctx,left,top,cell,ink,stage.palette);
+        if(finished&&game.completing){ctx.globalAlpha=game.completing;drawCoat(ctx,left,top,cell,pattern,stage.palette);ctx.globalAlpha=1;}
+      }
+    }
+    else {
+      ctx.fillStyle=(x+y)%2?'#d8caef':'#d3c4eb';ctx.fillRect(left,top,cell+.5,cell+.5);
+      ctx.strokeStyle='#b4a1d7';ctx.lineWidth=.55;ctx.strokeRect(left+.4,top+.4,cell-.8,cell-.8);
+    }
+    if((!finished||stage.challenge||game.completing)&&taken.has(key(x,y))){
+      const i=taken.get(key(x,y));ctx.strokeStyle=i===game.selected?'#5535a8':'#40284699';ctx.lineWidth=i===game.selected?2:1; if(finished&&game.completing)ctx.globalAlpha=Math.max(0,1-game.completing);
+      ctx.beginPath();
+      for(const [dx,dy,a,b,u,v] of [[-1,0,0,0,0,1],[1,0,1,0,1,1],[0,-1,0,0,1,0],[0,1,0,1,1,1]])
+        if(taken.get(key(x+dx,y+dy))!==i){ctx.moveTo(left+a*cell,top+b*cell);ctx.lineTo(left+u*cell,top+v*cell);}
+      ctx.stroke();ctx.globalAlpha=1;
+    }
+  }
+  if(game.hint)overlay(ctx,game.hint,true,true);
+  if(game.hover&&game.selected>=0){
+    const [x,y]=game.hover;
+    const p=game.pieces[game.selected];
+    overlay(ctx,p.cells.map(([a,b])=>[x+a,y+b]),valid(p.cells,x,y,game.mask,occupancy(game.pieces,game.selected)),false);
+  }
+}
+function overlay(ctx,cells,ok,dashed){
+  const {cell,x0,y0}=game.geom;
+  ctx.save();ctx.setLineDash(dashed?[4,3]:[]);ctx.lineWidth=2.3;
+  ctx.fillStyle=ok?'#b6f1d7a0':'#ef947d88';ctx.strokeStyle=ok?'#17634e':'#7d2531';
+  for(const [x,y] of cells){
+    const l=x0+x*cell,t=y0+y*cell;ctx.fillRect(l,t,cell,cell);ctx.strokeRect(l+1,t+1,cell-2,cell-2);
+    if(!ok){ctx.beginPath();ctx.moveTo(l+3,t+3);ctx.lineTo(l+cell-3,t+cell-3);ctx.moveTo(l+cell-3,t+3);ctx.lineTo(l+3,t+cell-3);ctx.stroke();}
+  }
+  ctx.restore();
+}
+function local(clientX,clientY){
+  const r=$('board').getBoundingClientRect();return [clientX-r.x,clientY-r.y];
+}
+function coord(clientX,clientY){
+  const [x,y]=local(clientX,clientY),{x0,y0,cell}=game.geom;
+  return [Math.floor((x-x0)/cell),Math.floor((y-y0)/cell)];
+}
+function setZoom(value,anchor){
+  const g=game.geom, next=Math.max(1,Math.min(4.5,value)), factor=next/game.zoom;
+  if(anchor&&g){
+    const origin=[g.width/2,g.height/2+9];
+    game.pan=game.pan.map((p,i)=>(p+origin[i]-anchor[i])*factor+anchor[i]-origin[i]);
+  }
+  game.zoom=next;limitPan();drawBoard();
+}
+function limitPan(){
+  const {width,height}=game.geom;
+  game.pan=game.zoom===1?[0,0]:game.pan.map((p,i)=>{
+    const max=(i?height:width)*game.zoom*.55;
+    return Math.min(max,Math.max(-max,p));
+  });
+}
+function snap(i,x,y){
+  const p=game.pieces[i],x1=Math.round(x),y1=Math.round(y),taken=occupancy(game.pieces,i);
+  let best=Math.min([.64,.83,1.10][save.settings.snap],Math.hypot(x1-x,y1-y)+[.07,.28,.48][save.settings.snap]),result=[x1,y1];
+  for(let a=x1-1;a<=x1+1;a++)for(let b=y1-1;b<=y1+1;b++){
+    const distance=Math.hypot(a-x,b-y);
+    if(distance<best&&valid(p.cells,a,b,game.mask,taken)){result=[a,b];best=distance;}
+  }
+  return result;
+}
+function dragMove(e){
+  const drag=game?.drag;
+  if(!drag||e.pointerId!==drag.id||!game.geom)return;
+  if(!drag.active && Math.hypot(e.clientX-drag.start[0],e.clientY-drag.start[1])<6)return;
+  drag.active=true;
+  const p=game.pieces[drag.i], {x0,y0,cell}=game.geom;
+  const width=1+Math.max(...p.cells.map(c=>c[0])),height=1+Math.max(...p.cells.map(c=>c[1]));
+  const ox=drag.fromTray?width*cell/2:(drag.grab?.[0]+.5)*cell;
+  const oy=drag.fromTray?height*cell+(e.pointerType==='touch'?[9,18,31][save.settings.lift]:10):(drag.grab?.[1]+.5)*cell+(e.pointerType==='touch'?[9,18,31][save.settings.lift]:0);
+  const [x,y]=local(e.clientX,e.clientY);
+  if(drag.fromTray){
+    const ghost=drag.ghost||document.createElement('canvas');
+    if(!drag.ghost){ghost.className='ghost';ghost.setAttribute('aria-hidden','true');document.body.append(ghost);drag.ghost=ghost;}
+    ghost.width=Math.ceil(width*cell);ghost.height=Math.ceil(height*cell);
+    drawPiece(ghost.getContext('2d'),p,cell,0,0);
+    ghost.style.left=e.clientX-ox+'px';ghost.style.top=e.clientY-oy+'px';
+    ghost.hidden=x>=0&&y>=0&&x<=game.geom.width&&y<=game.geom.height+12;
+  }
+  game.hover=snap(drag.i,(x-ox-x0)/cell,(y-oy-y0)/cell);drawBoard();
+}
+function cancelDrag(){
+  if(!game)return;
+  game.drag?.ghost?.remove();game.drag=null;game.hover=null;drawBoard();
+}
+function dragEnd(e){
+  const drag=game?.drag;
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.active)dragMove(e);
+  const target=game.hover;
+  cancelDrag();
+  if(drag.active&&target){
+    const [x,y]=local(e.clientX,e.clientY), {width,height,cell}=game.geom;
+    if(x>=0&&x<=width&&y>=0&&y<=height+cell*5+12)place(drag.i,target);
+  }
+}
+function pinchInfo(){
+  const [[a,b],[x,y]]=[...game.pointers.values()];
+  return {center:[(a+x)/2,(b+y)/2],distance:Math.max(1,Math.hypot(a-x,b-y))};
+}
+function bindBoard(canvas){
+  canvas.onpointerdown=e=>{
+    if(e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    game.pointers.set(e.pointerId,local(e.clientX,e.clientY));
+    if(game.pointers.size===2){cancelDrag();game.panDrag=null;game.pinch=pinchInfo();return;}
+    if(game.pointers.size!==1)return;
+    const pos=coord(e.clientX,e.clientY), i=occupancy(game.pieces).get(key(...pos));
+    if(i!==undefined){
+      selectPiece(i);const at=game.pieces[i].at;
+      game.drag={id:e.pointerId,i,start:[e.clientX,e.clientY],grab:[pos[0]-at[0],pos[1]-at[1]]};
+    } else game.panDrag={start:local(e.clientX,e.clientY),pan:[...game.pan]};
+  };
+  canvas.onpointermove=e=>{
+    if(!game.pointers.has(e.pointerId))return;
+    game.pointers.set(e.pointerId,local(e.clientX,e.clientY));
+    if(game.pointers.size===2&&game.pinch){
+      const next=pinchInfo(), previous=game.pinch;game.pinch=next;
+      setZoom(game.zoom*next.distance/previous.distance,previous.center);
+      game.pan=game.pan.map((p,i)=>p+next.center[i]-previous.center[i]);limitPan();drawBoard();
+    } else if(game.drag)dragMove(e);
+    else if(game.panDrag){
+      const delta=local(e.clientX,e.clientY).map((p,i)=>p-game.panDrag.start[i]);
+      if(Math.hypot(...delta)>5)game.panDrag.moved=true;
+      if(game.zoom>1&&game.panDrag.moved){game.pan=game.panDrag.pan.map((p,i)=>p+delta[i]);limitPan();drawBoard();}
+    }
+  };
+  canvas.onpointerup=e=>{
+    game.pointers.delete(e.pointerId);
+    if(game.pinch){if(!game.pointers.size)game.pinch=null;return;}
+    if(game.drag){dragEnd(e);return;}
+    if(game.panDrag&&!game.panDrag.moved&&game.selected>=0){
+      const [x,y]=coord(e.clientX,e.clientY);place(game.selected,[x,y]);
+    }
+    game.panDrag=null;
+  };
+  canvas.onpointercancel=e=>{
+    game.pointers.delete(e.pointerId);if(!game.pointers.size)game.pinch=null;
+    game.panDrag=null;cancelDrag();
+  };
+  canvas.onkeydown=e=>{
+    const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(game.selected<0||(!moves[e.key]&&e.key!=='Enter'))return;
+    e.preventDefault();
+    const pos=game.hover||game.pieces[game.selected].at||[0,0];
+    if(e.key==='Enter'){place(game.selected,pos);return;}
+    game.hover=pos.map((p,i)=>p+moves[e.key][i]);drawBoard();
+  };
+}
+$('brand').onclick=()=>show('home');
+$('top-settings').onclick=()=>show('settings');
+show('home');
+try {opening();} catch {}
+if('serviceWorker' in navigator && ['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
