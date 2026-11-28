@@ -1,6 +1,6 @@
 # DOG PUZZLE WORLD v0.5.0
 
-`python3 -m http.server 8000 --directory dist` を実行し、`http://localhost:8000/` を開きます。v0.5.0のWebゲームと同梱資産を含む復元用ソースです。iOSプロジェクトは本番設定（`jp.signlink.DogPuzzleWorld` / Team `TGBNH8WJV6` / Version 1.0.0 / Build 1 / 自動署名）に切り替え済みで、TestFlight配信用ワークフローは `docs/ios-testflight.yml` にあります（`.github/workflows/` へはGitHub画面で貼り付け）。
+`python3 -m http.server 8000 --directory dist` を実行し、`http://localhost:8000/` を開きます。v0.5.0のWebゲームと同梱資産を含む復元用ソースです。iOSプロジェクトは本番設定（`jp.signlink.DogPuzzleWorld` / Team `TGBNH8WJV6` / Version 1.0.0 / Build 2 / 自動署名）で、TestFlight配信用ワークフローは `docs/ios-testflight.yml` にあります（`.github/workflows/` へはGitHub画面で貼り付け）。
 
 ## 追加内容
 
@@ -12,17 +12,29 @@
 
 別URLへ進捗を移す場合は前の版の設定からJSONを書き出し、新URLの設定で読み込みます。キャッシュ済みのWebゲームはオフラインでもプレイできます。現行のドラッグ、吸着、回転、反転、ピンチの方式は維持しました。
 
+## 修正 No.001（Build 2）— 分割の多様化と犬種への割り当て
+
+`DogPuzzleWorld-No001-allocation` の成果を反映しました。詳細は `docs/fix-001.md`、`docs/fix-001-allocation.md`、`docs/fix-001-audit.json`、`docs/fix-001-allocation.csv` にあります。
+
+- 犬153ステージの11,628ペアを比較し、121ステージの分割を改訂（改訂1が68、改訂2が53。v0.5.0の分割を残すのは32ステージ）。初回No.001から数えて101ステージが変更。
+- 回転・反転・平行移動で同一の解答は7ペア→0ペア、形状の組み合わせが同一の解答は8ペア→0ペア、形状・面積・隣接関係の加重類似度0.60以上の組は25ペア→0ペア。日替わり候補38ステージ内の該当は3ペア→0ペア。
+- 同じポーズ・ピース数で犬種の代表を先に割り当て、追加毛色をその後に割り当てました（全65グループ）。候補数と採用パターンは `docs/fix-001-allocation.md`、全153ステージの割り当ては `docs/fix-001-allocation.csv`。
+- 犬の描画データ、盤面マスク、ステージID、純ペントミノ16盤面は変更していません。旧形式（改訂0）と初回No.001（改訂1）の途中盤面はそれぞれの分割で再開でき、復元できない盤面だけをそのステージでリセットします。クリア記録・図鑑・パーク・実績・設定は引き継ぎます。
+
 ## 再生成と自動検証
 
 ```sh
 python3 generate-v5.py
+python3 scripts/puzzle-diversity.py --report docs/fix-001-audit.json
 node test.cjs
 node scripts/locale-audit.cjs --strict
 python3 scripts/sync-ios.py
 python3 scripts/check-delivery.py
 ```
 
-`python3 scripts/prepare-project.py` でXcodeプロジェクトを作り直しても、識別子・Team・署名方式は本番設定（`jp.signlink.DogPuzzleWorld` / `TGBNH8WJV6` / 自動署名）のまま出力されます。ビルド番号を上げるときは `project.pbxproj` の `CURRENT_PROJECT_VERSION`（Debug / Release 両方）を直します。
+`v050-stages.js` は修正前のv0.5.0ステージ（互換テストの基準）、`no001-first-partitions.json` は初回No.001の分割（改訂2の比較元）です。`scripts/puzzle-diversity.py` はこの2つから `dist/stages.js` と監査JSONを決定的に再生成します。
+
+`python3 scripts/prepare-project.py` でXcodeプロジェクトを作り直しても、識別子・Team・署名方式は本番設定（`jp.signlink.DogPuzzleWorld` / `TGBNH8WJV6` / 自動署名）のまま出力されます。ビルド番号を上げるときは `project.pbxproj` の `CURRENT_PROJECT_VERSION`（Debug / Release 両方）と `scripts/check-delivery.py` の期待値を直します。
 
 ブラウザQA用フィクスチャは `tests/mobile.html` です。開発用環境にのみ一時コピーして使用します。v0.5.0ではブラウザを使った全言語の折り返しの再検証とiPhone実機での検証は未実施です。
 

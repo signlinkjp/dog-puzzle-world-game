@@ -283,34 +283,58 @@ function applyOrientation(stage,piece,i,orientation){
   return piece;
 }
 function initialPieces(stage){
-  return stage.solution.map(([label],i)=>applyOrientation(stage,{label,at:null,color:colors[i%colors.length]},i,(i%2===0&&stage.pose>0?4:0)|((i+1)%4)));
+  return stage.solution.map(([label],i)=>applyOrientation(stage,{label,at:null,color:colors[i%colors.length]},i,stage.initialOrientations?.[i]??((i%2===0&&stage.pose>0?4:0)|((i+1)%4))));
 }
-function restorePieces(stage,mask){
-  const fresh=initialPieces(stage), previous=save.boards[stage.id];
-  if(!Array.isArray(previous)||previous.length!==fresh.length)return fresh;
+function readBoardPieces(stage,mask,stored){
   const resumed=initialPieces(stage);
-  for(let i=0;i<fresh.length;i++){
-    const saved=previous[i], canonical=normalize(stage.solution[i][1]);
-    const variants=[];
-    for(let cells of [canonical,flip(canonical,false)]){
-      for(let j=0;j<4;j++,cells=rotate(cells))variants.push(JSON.stringify(cells));
-    }
-    if(!saved||!variants.includes(JSON.stringify(saved.cells)))return fresh;
-    const at=saved.at;
-    if(at!==null&&(!Array.isArray(at)||at.length!==2||!at.every(Number.isInteger)||!valid(saved.cells,...at,mask,occupancy(resumed))))return fresh;
+  if(!Array.isArray(stored)||stored.length!==resumed.length)return null;
+  for(let i=0;i<resumed.length;i++){
+    const saved=stored[i];
+    if(!saved)return null;
+    const canonical=normalize(stage.solution[i][1]);
     const expected=JSON.stringify(saved.cells);
-    const fit=o=>Number.isInteger(o)&&o>=0&&o<=7&&JSON.stringify(orientTiles(canonical,canonical.map(()=>'0'.repeat(16)),o).map(p=>p.slice(0,2)))===expected;
+    const ink=canonical.map(()=>'0'.repeat(16));
+    const fit=o=>Number.isInteger(o)&&o>=0&&o<=7&&JSON.stringify(orientTiles(canonical,ink,o).map(p=>p.slice(0,2)))===expected;
     const orientation=fit(saved.orientation)?saved.orientation:[0,1,2,3,4,5,6,7].find(fit);
+    if(orientation===undefined)return null;
+    const at=saved.at;
+    if(at!==null&&(!Array.isArray(at)||at.length!==2||!at.every(Number.isInteger)||!valid(saved.cells,...at,mask,occupancy(resumed))))return null;
     applyOrientation(stage,resumed[i],i,orientation);
     resumed[i].at=at;
   }
   return resumed;
 }
+function restoreBoard(stage,mask,stored){
+  if(stored!==undefined){
+    const revision=Array.isArray(stored)?0:stored?.revision;
+    let source=stage;
+    if(revision===0&&stage.legacySolution){
+      source={...stage,solution:stage.legacySolution,revision:0,initialOrientations:undefined,ink:undefined};
+    }
+    if(revision===1&&stage.previousPartition){
+      source={...stage,...stage.previousPartition,revision:1,ink:undefined};
+    }
+    if(revision===(source.revision??0)){
+      const pieces=readBoardPieces(source,mask,Array.isArray(stored)?stored:stored?.pieces);
+      if(pieces)return {stage:source,pieces,restored:true};
+    }
+  }
+  return {stage,pieces:initialPieces(stage),restored:false};
+}
+function encodeBoard(stage,pieces){
+  const placements=pieces.map(({cells,at,orientation})=>({cells,at,orientation}));
+  return stage.revision===undefined?placements:{revision:stage.revision,pieces:placements};
+}
 function start(stage, mode='normal') {
   show('game',stage.dog??0);
-  if(!stage.training){save.lastStage=stage.id;persist();}
   const mask=new Map(stage.pixels.map(([x,y,data])=>[key(x,y),data]));
-  game={stage,mask,mode,moves:0,pieces:mode==='nohint'||stage.training?initialPieces(stage):restorePieces(stage,mask),selected:-1,history:[], tray:{unused:true,sort:'original',shape:'',color:'',expanded:false}, zoom:1, pan:[0,0], pointers:new Map(),hint:null,hover:null};
+  const resumable=mode!=='nohint'&&!stage.training;
+  const stored=resumable?save.boards[stage.id]:undefined;
+  const board=restoreBoard(stage,mask,stored);
+  if(stored!==undefined&&!board.restored)delete save.boards[stage.id];
+  stage=board.stage;
+  if(!stage.training){save.lastStage=stage.id;persist();}
+  game={stage,mask,mode,moves:0,pieces:board.pieces,selected:-1,history:[], tray:{unused:true,sort:'original',shape:'',color:'',expanded:false}, zoom:1, pan:[0,0], pointers:new Map(),hint:null,hover:null};
   const wrapper=document.createElement('div');wrapper.className='game';app.append(wrapper);
   const head=document.createElement('div');head.className='row stage-head';wrapper.append(head);
   button(tr('‹ ステージ','‹ Stages'),()=>stage.challenge?show('pent'):show('play-dog',stage.dog),head,'back');
@@ -357,7 +381,7 @@ function status(message=''){
 }
 function saveBoard(){
   if(game.stage.training||game.mode==='nohint')return;
-  save.boards[game.stage.id]=game.pieces.map(({cells,at,orientation})=>({cells,at,orientation}));
+  save.boards[game.stage.id]=encodeBoard(game.stage,game.pieces);
   if(!persist())status(tr('この端末では進捗を保存できません。','Progress could not be saved on this device.'));
 }
 function checkpoint(){

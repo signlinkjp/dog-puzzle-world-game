@@ -1,4 +1,4 @@
-# DOG PUZZLE WORLD · v0.3.0固定 TestFlight Build 1
+# DOG PUZZLE WORLD · TestFlight（Build 1 → Build 2）
 
 確認日　2026-11-28
 
@@ -60,3 +60,12 @@ https://developer.apple.com/documentation/bundleresources/describing-use-of-requ
 - Bundle ID `jp.signlink.DogPuzzleWorld`、Development Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、Version 1.0.0 / Build 1。検証用の `local.preview.dogpuzzleworld` と `CODE_SIGNING_ALLOWED = NO` は削除しました（署名なし確認は `scripts/ios-preflight.sh` がコマンドラインで指定します）。
 - 収録内容はv0.5.0です（犬19種・犬ステージ153・純ペントミノ16盤面）。`docs/STORE-DRAFTS.md` はv0.3.0時点の15犬種で書かれているため、App Store提出前に説明文の数字をv0.5.0へ合わせる必要があります。
 - TestFlight配信は `docs/ios-testflight.yml` を `.github/workflows/ios-testflight.yml` に貼り付けて実行します。
+
+## Build 2（2026-11-28）— 修正 No.001-allocation の反映
+
+- `DogPuzzleWorld-No001-allocation` の分割改訂をv0.5.0へ統合しました。犬153ステージのうち121ステージのピース分割を差し替え、犬種の代表→追加毛色の順に割り当て直しています。犬の描画、盤面マスク、ステージID、純ペントミノ16盤面は変更していません。
+- 同一解答7ペア・同一ピース構成8ペア・類似度0.60以上の25ペアをすべて0にし、旧形式（改訂0）と初回No.001（改訂1）の途中盤面はそれぞれの分割で再開できます。詳細は `docs/fix-001.md`、`docs/fix-001-allocation.md`、`docs/fix-001-audit.json`、`docs/fix-001-allocation.csv`。
+- `CURRENT_PROJECT_VERSION` を 1 → 2（Debug / Release 両方）へ更新。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は維持しています。
+- `dist/` と `ios/DogPuzzleWorld/Web/` はSHA-256で一致。`node test.cjs`（169盤面・改訂0/1/2の復元・割り当て監査）、`node scripts/locale-audit.cjs --strict`、`python3 scripts/check-delivery.py` が合格しています。
+- 配信ワークフローはビルド番号を `project.pbxproj` から読むため、ワークフロー側の数値変更はありません（`confirm_bundle_id` は `jp.signlink.DogPuzzleWorld`、`upload_to_testflight` は true）。
+- iPhone実機での分割・ヒント・旧盤面再開の確認は未実施です。

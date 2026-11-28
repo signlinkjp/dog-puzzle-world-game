@@ -303,14 +303,20 @@ function applyImportedSave(data){
   if(settings&&typeof settings==='object'){
     if(Number.isInteger(settings.lang)&&settings.lang>=0&&settings.lang<languageCodes.length)save.settings.lang=settings.lang;
     if(Number.isInteger(settings.size)&&settings.size>=0&&settings.size<=2)save.settings.size=settings.size;
+    for(const id of ['lift','snap'])if(Number.isInteger(settings[id])&&settings[id]>=0&&settings[id]<=2)save.settings[id]=settings[id];
     for(const id of ['motion','sound','music','vibration'])if(typeof settings[id]==='boolean')save.settings[id]=settings[id];
   }
   for(const stage of [...stages,...challenges]){
     if(data.clears[stage.id]===true)save.clears[stage.id]=true;
-    if(!save.boards[stage.id]&&Array.isArray(data.boards[stage.id])){
-      save.boards[stage.id]=data.boards[stage.id];
-      const restored=restorePieces(stage,new Set(stage.pixels.map(([x,y])=>key(x,y))));
-      save.boards[stage.id]=restored.map(({at,cells})=>({at,cells}));
+    const moves=data.records?.[stage.id];
+    if(Number.isSafeInteger(moves)&&moves>0){
+      save.records ||= {};
+      save.records[stage.id]=Math.min(save.records[stage.id]??Infinity,moves);
+    }
+    if(!save.boards[stage.id]&&data.boards[stage.id]!==undefined){
+      const mask=new Set(stage.pixels.map(([x,y])=>key(x,y)));
+      const imported=restoreBoard(stage,mask,data.boards[stage.id]);
+      if(imported.restored)save.boards[stage.id]=encodeBoard(imported.stage,imported.pieces);
     }
   }
   for(const stage of challenges){
