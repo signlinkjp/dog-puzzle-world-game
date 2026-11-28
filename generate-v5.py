@@ -1,5 +1,5 @@
 """Keep the v0.4 data unchanged and append solved stages."""
-import importlib.util, json
+import importlib.util, json, runpy
 from pathlib import Path
 from generate import art
 spec=importlib.util.spec_from_file_location('v4',Path('generate-v4.py'))
@@ -65,5 +65,6 @@ def pent_dogs():
         if total==6:return
 if __name__=='__main__':
     stages=previous+list(dog_Puzzles())+list(pent_dogs())
+    stages, _ = runpy.run_path('scripts/puzzle-diversity.py')['generate_catalog'](stages)
     Path('dist/stages.js').write_text('window.STAGES='+json.dumps(stages,separators=(',',':'))+';\n')
     print('Verified',len(stages),'boards')

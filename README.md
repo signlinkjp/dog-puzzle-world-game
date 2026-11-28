@@ -1,6 +1,6 @@
 # DOG PUZZLE WORLD v0.5.0
 
-`python3 -m http.server 8000 --directory dist` を実行し、`http://localhost:8000/` を開きます。v0.5.0のWebゲームと同梱資産を含む復元用ソースです。iOSプロジェクトは本番設定（`jp.signlink.DogPuzzleWorld` / Team `TGBNH8WJV6` / Version 1.0.0 / Build 2 / 自動署名）で、TestFlight配信用ワークフローは `docs/ios-testflight.yml` にあります（`.github/workflows/` へはGitHub画面で貼り付け）。
+`python3 -m http.server 8000 --directory dist` を実行し、`http://localhost:8000/` を開きます。v0.5.0のWebゲームと同梱資産を含む復元用ソースです。iOSプロジェクトは本番設定（`jp.signlink.DogPuzzleWorld` / Team `TGBNH8WJV6` / Version 1.0.0 / Build 3 / 自動署名）で、TestFlight配信用ワークフローは `docs/ios-testflight.yml` にあります（`.github/workflows/` へはGitHub画面で貼り付け）。
 
 ## 追加内容
 
@@ -20,6 +20,17 @@
 - 回転・反転・平行移動で同一の解答は7ペア→0ペア、形状の組み合わせが同一の解答は8ペア→0ペア、形状・面積・隣接関係の加重類似度0.60以上の組は25ペア→0ペア。日替わり候補38ステージ内の該当は3ペア→0ペア。
 - 同じポーズ・ピース数で犬種の代表を先に割り当て、追加毛色をその後に割り当てました（全65グループ）。候補数と採用パターンは `docs/fix-001-allocation.md`、全153ステージの割り当ては `docs/fix-001-allocation.csv`。
 - 犬の描画データ、盤面マスク、ステージID、純ペントミノ16盤面は変更していません。旧形式（改訂0）と初回No.001（改訂1）の途中盤面はそれぞれの分割で再開でき、復元できない盤面だけをそのステージでリセットします。クリア記録・図鑑・パーク・実績・設定は引き継ぎます。
+
+## 修正 No.001 最終仕上げ（Build 3）— 4ピースのおすわりの再調整
+
+`DogPuzzleWorld-No001-final` の仕上げを反映しました。詳細は `docs/fix-001.md` の「最終仕上げ」、`docs/fix-001-allocation.md`、`docs/fix-001-audit.json`、`docs/fix-001-allocation.csv` にあります。
+
+- 4ピースのおすわり6盤面・既存43候補を再評価し、チワワのおすわり（`2-0`、改訂0→1）と柴犬のおすわり・胡麻（`0-0-sesame`、改訂2→3）の2盤面の分割を差し替えました。柴犬のおすわり（classic）を含む残り4盤面は据え置きです。
+- 4ピース全体の最大類似度は0.513→0.409、異なる犬種間は0.349→0.319。隣接2ピースの置き合わせの最大一致度は0.167→0.000（輪郭を使わずに比較）。
+- 改訂前の分割（`0-0-sesame` の改訂2）の途中盤面も再開できるよう、`archivedPartitions` に分割を保存し、`game.js` の復元処理がその分割を開くようにしました。復元できない途中盤面は対象ステージのみリセットします。
+- 犬の描画データ、盤面マスク、ステージID、純ペントミノ16盤面、獲得・クリア記録・図鑑・パーク・実績・設定の引き継ぎは変更していません。
+- `CURRENT_PROJECT_VERSION` を 2 → 3（Debug / Release 両方）へ更新。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は維持しています。
+- `node test.cjs`（169盤面・改訂0/1/2/3の復元・割り当て監査）、`node scripts/locale-audit.cjs --strict`、`python3 scripts/check-delivery.py` が合格しています。iPhone実機での分割・ヒント・旧盤面再開の確認は未実施です。
 
 ## 再生成と自動検証
 

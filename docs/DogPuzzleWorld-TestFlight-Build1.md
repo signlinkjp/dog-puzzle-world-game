@@ -1,4 +1,4 @@
-# DOG PUZZLE WORLD · TestFlight（Build 1 → Build 2）
+# DOG PUZZLE WORLD · TestFlight（Build 1 → Build 3）
 
 確認日　2026-11-28
 
@@ -69,3 +69,12 @@ https://developer.apple.com/documentation/bundleresources/describing-use-of-requ
 - `dist/` と `ios/DogPuzzleWorld/Web/` はSHA-256で一致。`node test.cjs`（169盤面・改訂0/1/2の復元・割り当て監査）、`node scripts/locale-audit.cjs --strict`、`python3 scripts/check-delivery.py` が合格しています。
 - 配信ワークフローはビルド番号を `project.pbxproj` から読むため、ワークフロー側の数値変更はありません（`confirm_bundle_id` は `jp.signlink.DogPuzzleWorld`、`upload_to_testflight` は true）。
 - iPhone実機での分割・ヒント・旧盤面再開の確認は未実施です。
+
+## Build 3（2026-11-29）— 修正 No.001 最終仕上げの反映
+
+- `DogPuzzleWorld-No001-final` の仕上げを統合しました。4ピースのおすわり6盤面で既存43候補を再評価し、チワワのおすわり（`2-0`、改訂0→1）と柴犬のおすわり・胡麻（`0-0-sesame`、改訂2→3）の2盤面の分割を差し替えました。他4盤面は据え置きです。
+- 4ピース全体の最大類似度は0.513→0.409、異なる犬種間は0.349→0.319。隣接2ピースの置き合わせの最大一致度は0.167→0.000（輪郭なしで比較）。犬の描画、盤面マスク、ステージID、純ペントミノ16盤面は変更していません。
+- 改訂前の分割（`0-0-sesame` の改訂2）の途中盤面も再開できるよう `archivedPartitions` に分割を保存し、`game.js` の復元処理がその分割を開きます。旧形式（改訂0）・初回No.001（改訂1）の途中盤面も引き続き再開できます。
+- `CURRENT_PROJECT_VERSION` を 2 → 3（Debug / Release 両方）へ更新。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は維持しています。
+- `dist/` と `ios/DogPuzzleWorld/Web/` はSHA-256で一致。`node test.cjs`（169盤面・改訂0/1/2/3の復元・割り当て監査）、`node scripts/locale-audit.cjs --strict`、`python3 scripts/check-delivery.py`、`bash scripts/ios-preflight.sh`（macOS以外ではテストとチェックのみ）が合格しています。
+- 配信ワークフローはビルド番号を `project.pbxproj` から読むため、ワークフロー側の数値変更はありません。iPhone実機での確認は未実施です。

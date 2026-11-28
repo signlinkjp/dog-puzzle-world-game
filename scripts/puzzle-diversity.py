@@ -202,7 +202,46 @@ def priority(a, b, count_a, count_b):
     return 4
 
 
-def revise(source, previous):
+def placements(parts):
+    """Compare how touching pieces fit without using the whole dog's outline."""
+    return Counter(layout((parts[i], parts[j])) for i, j in adjacency(parts))
+
+
+def refine_four_piece(selected, pools, catalog):
+    """Use the verified minimum-change allocation, only if it still improves the catalog."""
+    preferred = {'2-0': 'a20f6361e8cf', '0-0-sesame': 'd20d3674a498'}
+    updated = dict(selected)
+    for sid, pattern in preferred.items():
+        entry = next((entry for entry in pools.get(sid, []) if pattern_id(entry[1]) == pattern), None)
+        if not entry:
+            return {}
+        updated[sid] = entry
+    ids = [sid for sid, entry in selected.items() if len(entry[0]) == 4]
+    pairs = list(itertools.combinations(ids, 2))
+
+    def maxima(state):
+        contact = {sid: placements(state[sid][0]) for sid in ids}
+        cross = [(a, b) for a, b in pairs if catalog[a]['dog'] != catalog[b]['dog']]
+        return (
+            max(similarity(state[a][2], state[b][2]) for a, b in pairs),
+            max(similarity(state[a][2], state[b][2]) for a, b in cross),
+            max(jaccard(contact[a], contact[b]) for a, b in pairs),
+            max(jaccard(contact[a], contact[b]) for a, b in cross),
+        )
+
+    for sid in preferred:
+        _, canonical, feature = updated[sid]
+        for other, (_, other_layout, other_feature) in updated.items():
+            if other != sid and (canonical == other_layout or inventory(feature) == inventory(other_feature)
+                                 or similarity(feature, other_feature) >= THRESHOLD):
+                return {}
+    before, after = maxima(selected), maxima(updated)
+    return {sid: updated[sid] for sid in preferred if updated[sid][1] != selected[sid][1]} if (
+        after[0] < before[0] and all(a <= b for a, b in zip(after, before))) else {}
+
+
+def revise(source, previous, locked=None):
+    locked = locked or {}
     stages = [dict(s) for s in source]
     catalog = {s['id']: s for s in stages if not s.get('challenge')}
     originals = {sid: original_parts(s) for sid, s in catalog.items()}
@@ -232,7 +271,8 @@ def revise(source, previous):
     order_key = lambda sid: (len(originals[sid]) not in (4, 5, 6, 10), len(pools[sid]), sid)
     first_wave.sort(key=order_key)
     second_wave.sort(key=order_key)
-    selected = {}
+    selected = {sid: (parts, layout(parts), features(parts))
+                for sid in locked if sid in catalog for parts in [original_parts(locked[sid])] }
 
     def rank(entry, peers):
         parts, canonical, feature = entry
@@ -257,50 +297,44 @@ def revise(source, previous):
                 for other, entry in selected.items() if other != sid]
 
     for sid in first_wave + second_wave:
+        if sid in locked:
+            continue
         peers = peers_for(sid)
         selected[sid] = min(pools[sid], key=lambda entry: rank(entry, peers))
     # Revisit the representative stages with the full catalog visible. Only accept improvements.
     for sid in first_wave:
+        if sid in locked:
+            continue
         peers = peers_for(sid)
         current = selected[sid]
         alternative = min(pools[sid], key=lambda entry: rank(entry, peers))
         if rank(alternative, peers) < rank(current, peers):
             selected[sid] = alternative
 
+    refined = {} if locked else refine_four_piece(selected, pools, catalog)
     for sid, stage in catalog.items():
+        if sid in locked:
+            stage.update(locked[sid])
+            continue
         base = originals[sid]
         parts, canonical, _ = selected[sid]
         prior = previous.get(sid)
         if prior and canonical == layout(original_parts(prior)):
             stage.update(prior)
-            continue
-        if not prior and canonical == layout(base):
-            continue
-        mask = {tuple(cell[:2]) for cell in stage['pixels']}
-        assert set().union(*parts) == mask and sum(map(len, parts)) == len(mask)
-        assert len(parts) == len(base) and all(0 < len(p) <= 5 and connected(p) for p in parts)
-        rng = random.Random(seed_for(sid))
-        pieces = list(parts)
-        rng.shuffle(pieces)
-        stage['legacySolution'] = stage['solution']
-        stage['revision'] = 2 if prior else 1
-        if prior:
-            stage['previousPartition'] = {k: prior[k] for k in ('solution', 'initialOrientations')}
-        stage['solution'] = [[PENTOMINO.get(normal(p), '+'), sorted(p)] for p in pieces]
-        assert all(label != '+' or len(cells) < 5 for label, cells in stage['solution'])
-        tier = stage.get('difficulty', stage['pose'])
-        # Keep the easiest boards manageable; later tiers can start with more mirrored pieces.
-        angles = [rng.randrange(4)+(4 if tier and rng.random() < (.22+.09*tier) else 0)
-                  for _ in pieces]
-        if tier == 0:
-            angles = [0]*len(pieces)
-            movable = [i for i,p in enumerate(pieces) if len(variants(normal(p))) > 1]
-            rng.shuffle(movable)
-            for i in movable[:min(rng.choice((1, 2)), len(movable))]:
-                base_shape = normal(pieces[i])
-                choices = [o for o in (1,2,3) if normalized_turn(base_shape, o) != base_shape]
-                angles[i] = rng.choice(choices)
-        stage['initialOrientations'] = angles
+        elif canonical != layout(base) or prior:
+            apply_partition(stage, parts, 2 if prior else 1)
+            if prior:
+                stage['previousPartition'] = {k: prior[k] for k in ('solution', 'initialOrientations')}
+        if sid in refined:
+            old_revision = stage.get('revision', 0)
+            if old_revision >= 2:
+                stage['archivedPartitions'] = {
+                    str(old_revision): {k: stage[k] for k in ('solution', 'initialOrientations')}
+                }
+            elif old_revision == 1:
+                stage['previousPartition'] = {k: stage[k] for k in ('solution', 'initialOrientations')}
+            apply_partition(stage, refined[sid][0], old_revision + 1)
+    selected.update(refined)
     allocation = []
     for count, pose in group_order:
         dogs = groups[count, pose]
@@ -320,22 +354,64 @@ def revise(source, previous):
     return stages, allocation
 
 
+def apply_partition(stage, parts, revision):
+    sid = stage['id']
+    mask = {tuple(cell[:2]) for cell in stage['pixels']}
+    assert set().union(*parts) == mask and sum(map(len, parts)) == len(mask)
+    assert len(parts) == len(stage['solution']) and all(0 < len(p) <= 5 and connected(p) for p in parts)
+    rng = random.Random(seed_for(sid))
+    pieces = list(parts)
+    rng.shuffle(pieces)
+    stage.setdefault('legacySolution', stage['solution'])
+    stage['revision'] = revision
+    stage['solution'] = [[PENTOMINO.get(normal(p), '+'), sorted(p)] for p in pieces]
+    assert all(label != '+' or len(cells) < 5 for label, cells in stage['solution'])
+    tier = stage.get('difficulty', stage['pose'])
+    # Keep the easiest boards manageable; later tiers can start with more mirrored pieces.
+    angles = [rng.randrange(4)+(4 if tier and rng.random() < (.22+.09*tier) else 0)
+              for _ in pieces]
+    if tier == 0:
+        angles = [0]*len(pieces)
+        movable = [i for i,p in enumerate(pieces) if len(variants(normal(p))) > 1]
+        rng.shuffle(movable)
+        for i in movable[:min(rng.choice((1, 2)), len(movable))]:
+            base_shape = normal(pieces[i])
+            choices = [o for o in (1,2,3) if normalized_turn(base_shape, o) != base_shape]
+            angles[i] = rng.choice(choices)
+    stage['initialOrientations'] = angles
+
+
 def normalized_turn(cells, orientation):
     for _ in range(orientation):
         cells = [(y, -x) for x,y in cells]
     return normal(cells)
 
 
+def generate_catalog(before):
+    history = json.loads((ROOT/'no001-first-partitions.json').read_text())
+    previous = {s['id']: {**s, **history[s['id']]} for s in before if s['id'] in history}
+    base_ids = {s['id'] for s in load(ROOT/'v050-stages.js')}
+    if any(s['id'] not in base_ids for s in before):
+        # Keep issued layouts and their saves when incrementally extending the catalog.
+        issued = {s['id']: s for s in load(ROOT/'dist/stages.js') if not s.get('challenge')}
+        locked = {s['id']: issued[s['id']] for s in before if s['id'] in issued
+                  and s['pixels'] == issued[s['id']]['pixels']
+                  and s['solution'] == issued[s['id']].get('legacySolution', issued[s['id']]['solution'])}
+        return revise(before, previous, locked)
+    return revise(before, previous)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--audit-only', action='store_true')
     parser.add_argument('--report', type=Path)
+    parser.add_argument('--source', type=Path, default=ROOT/'v050-stages.js')
     args = parser.parse_args()
-    before = load(ROOT/'v050-stages.js')
+    before = load(args.source)
     history = json.loads((ROOT/'no001-first-partitions.json').read_text())
     previous = {s['id']: {**s, **history[s['id']]} for s in before if s['id'] in history}
     prior = [previous.get(s['id'], s) for s in before]
-    after, allocation = (before, []) if args.audit_only else revise(before, previous)
+    after, allocation = (before, []) if args.audit_only else generate_catalog(before)
     if not args.audit_only:
         data = 'window.STAGES='+json.dumps(after, separators=(',', ':'))+';\n'
         (ROOT/'dist/stages.js').write_text(data)

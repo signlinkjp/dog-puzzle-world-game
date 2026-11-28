@@ -18,7 +18,7 @@ function createRuntime() {
   return run;
 }
 const run=createRuntime();
-run(`globalThis.legacyStageData=({legacySolution,previousPartition,revision,initialOrientations,ink,...stage})=>{
+run(`globalThis.legacyStageData=({legacySolution,previousPartition,archivedPartitions,revision,initialOrientations,ink,...stage})=>{
   if(legacySolution)stage.solution=legacySolution;
   return stage;
 };`);
@@ -145,7 +145,7 @@ assert.equal(run(`(()=>{
 })()`),true);
 assert.equal(run(`new Set(regions.flatMap(r=>r[2])).size===breeds.length&&stages.filter(s=>s.dog===16&&s.coat==='classic').length===10`),true);
 
-function originalStage({legacySolution,previousPartition,revision,initialOrientations,...stage}){
+function originalStage({legacySolution,previousPartition,archivedPartitions,revision,initialOrientations,...stage}){
   if(legacySolution)stage.solution=legacySolution;
   return stage;
 }
@@ -227,7 +227,7 @@ for(const s of revised.filter(stage=>stage.revision===2)){
     return restored.restored&&restored.stage.revision===1&&restored.pieces[0].at!==null&&save.boards[latest.id].revision===1;
   })()`),true,s.id);
 }
-console.log('PASS: 169 valid tilings; all 16 pure challenges identical; artwork, mask and stage IDs preserved; revision 0/1/2 and corrupted-save fallback; `'+revised.length+'` revised dog stages.');
+console.log('PASS: 169 valid tilings; all 16 pure challenges identical; artwork, mask and stage IDs preserved; revision 0/1/2/3 and corrupted-save fallback; `'+revised.length+'` revised dog stages.');
 const allocation=JSON.parse(fs.readFileSync('docs/fix-001-audit.json'));
 assert.equal(allocation.groups.flatMap(group=>group.assignments).length,153);
 const boardsById=new Map(stageFile.map(stage=>[stage.id,stage]));
@@ -244,3 +244,25 @@ for(const group of allocation.groups){
     assert.equal(row.coat,board.coat);
   }
 }
+const sesame=boardsById.get('0-0-sesame');
+assert.equal(sesame.revision,3);
+assert.equal(boardsById.get('2-0').revision,1);
+for(const [id,pattern] of [['0-0-sesame','d20d3674a498'],['2-0','a20f6361e8cf']]){
+  const entry=allocation.groups.find(g=>g.pieces===4).assignments.find(r=>r.stage===id);
+  assert.equal(entry.pattern,pattern);
+}
+assert.equal(run(`(()=>{
+  const latest=stages.find(s=>s.id==='0-0-sesame');
+  const mask=new Set(latest.pixels.map(([x,y])=>key(x,y)));
+  const archived={...latest,...latest.archivedPartitions[2],revision:2,ink:undefined};
+  const pieces=initialPieces(archived);
+  const cells=archived.solution[0][1];
+  applyOrientation(archived,pieces[0],0,0);
+  pieces[0].at=[Math.min(...cells.map(p=>p[0])),Math.min(...cells.map(p=>p[1]))];
+  const stored=encodeBoard(archived,pieces);
+  const restored=restoreBoard(latest,mask,stored);
+  delete save.boards[latest.id];
+  applyImportedSave({boards:{[latest.id]:stored},clears:{}});
+  return restored.restored&&restored.stage.revision===2&&restored.pieces[0].at!==null&&
+    save.boards[latest.id].revision===2;
+})()`),true);

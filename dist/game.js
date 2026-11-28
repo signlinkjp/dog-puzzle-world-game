@@ -314,6 +314,9 @@ function restoreBoard(stage,mask,stored){
     if(revision===1&&stage.previousPartition){
       source={...stage,...stage.previousPartition,revision:1,ink:undefined};
     }
+    if(Number.isInteger(revision)&&stage.archivedPartitions?.[revision]){
+      source={...stage,...stage.archivedPartitions[revision],revision,ink:undefined};
+    }
     if(revision===(source.revision??0)){
       const pieces=readBoardPieces(source,mask,Array.isArray(stored)?stored:stored?.pieces);
       if(pieces)return {stage:source,pieces,restored:true};
