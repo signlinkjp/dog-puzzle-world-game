@@ -1,8 +1,8 @@
-# DOG PUZZLE WORLD — 現行 Build 7（No.019）
+# DOG PUZZLE WORLD — 現行 Build 8（No.020）
 
-出荷対象は Version `1.0.0` / Build `7`（`CURRENT_PROJECT_VERSION = 7`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。`.github/workflows/` は変更していません。
+出荷対象は Version `1.0.0` / Build `8`（`CURRENT_PROJECT_VERSION = 8`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。`.github/workflows/` は変更していません。
 
-## 内容（No.014〜No.019 の積み上げ）
+## 内容（No.014〜No.020 の積み上げ）
 
 - 犬種100（無料19＋Pro 81）。犬ステージ定義396（現行カタログ346＋履歴50）と純ペントミノ16で、盤面定義は合計412。無料19犬種の153ステージは従来どおり。
 - 写真234枚（100犬種それぞれの代表写真を含む）・WebP 468（フル＋サムネイル）・Pro用アイコン風ポーズ243。
@@ -10,6 +10,7 @@
 - Proは買い切り（`jp.signlink.DogPuzzleWorld.pro`）。権限はStoreKitの検証済み非消耗型取引だけを根拠にし、セーブデータからの付与はできません。共有シート（`shareApp`）と問い合わせ `mailto:` に対応。
 - 起動オープニングは T-maks / 犬 / ロゴ（No.008）に柴犬の写真を重ねる形（No.017）。1ドキュメント1回・3.8秒・スキップ可、視差効果を減らす設定では静止。
 - No.019はNo.018監査の指摘に対し、複数頭が写っていた13枚（`40-1` `41-1` `42-1` `49-1` `50-1` `53-1` `61-1` `62-1` `63-1` `65-1` `68-1` `87-1` `88-1`）を既存パネルの切り出しで単独立ち姿に変更。原画像の犬は生成・再描画せず、写真風AI生成の表記は維持しています。座標と新旧ハッシュは `docs/no019/crop-manifest.json`。
+- No.020は犬図鑑の一覧と詳細で、犬種の代表写真（各犬種のクラシック立ち姿）を未クリア・未購入でも公開。詳細では代表写真の全画面・拡大も可能にしました。あそぶ・コレクション・クリア記録・Pro利用権・図鑑の詳しい情報は従来どおりクリアで解放され、獲得した別ポーズはギャラリーに残ります。サムネイルは遅延読み込みで、読み込みに失敗したときだけ従来のイラストへ戻ります。キャッシュ世代は `fix020`。
 
 ## 検証
 
@@ -23,6 +24,7 @@ python3 tests/no015-browser.py                   # 576画面・オフライン46
 python3 tests/release-browser.py                 # 468画面・Pro購入/復元・色判定
 python3 tests/no019-browser.py                   # ヒント切替・576画面
 python3 tests/no019-inline.py                    # 同じ検査のインライン版（模擬storage）
+python3 tests/no020-book-browser.py              # 図鑑代表写真100枚・未購入状態・72レイアウト
 ```
 
 ブラウザ系テストのChromiumは `CHROMIUM_PATH` で指定します（既定は `/usr/bin/chromium`）。Chromiumで実画面を撮るため、iPhone実機・StoreKit実購入・実機オフライン起動の代用にはなりません。

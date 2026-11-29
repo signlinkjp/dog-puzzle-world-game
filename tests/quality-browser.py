@@ -36,11 +36,11 @@ with sync_playwright() as p:
  # Confirm acquired portraits appear in collection and book cards, and missing assets fall back visibly.
  page.evaluate("show('collection-dog',0)")
  page.wait_for_function("document.querySelector('.card[data-stage-id=\"0-0\"] img')?.naturalWidth>0 && !document.querySelector('.card[data-stage-id=\"0-0\"] img').hidden")
- page.evaluate("(()=>{let f=portraitFor(stages[0]).full;assets[f]='data:image/webp;base64,AAAA';show('book-dog',0)})()")
+ page.evaluate("(()=>{let f=portraitFor(bookRepresentative(0)).full;window.__repAsset=f;window.__repOriginal=assets[f];assets[f]='data:image/webp;base64,AAAA';show('book-dog',0)})()")
  page.wait_for_function("document.querySelector('.portrait-feature figcaption small')?.textContent.includes('読み込めません')")
  assert page.locator('.detail .portrait-open').is_disabled()
  # All 153 portraits via file integrity checks; representative portraits via browser image decoding.
- page.evaluate("assets[portraitFor(stages[0]).full]=window.__originalPhoto")
+ page.evaluate("assets[window.__repAsset]=window.__repOriginal")
  result=page.evaluate('''async()=>{let count=0;for(const s of stages.filter((s,i)=>i===0||s.id==="18-1-sable-gray"||s.pose===1&&s.coat==="classic")){if(!portraitFor(s))throw Error(s.id);for(const size of ['thumb','full']){const im=portraitImage(s,size);im.loading="eager";await im.decode();if(!im.naturalWidth)throw Error(s.id);count++;}}return count}''')
  print("Browser image decodes:",result,flush=True)
  # Smoke layout at phone widths and all language and font settings on representative book & board.

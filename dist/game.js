@@ -181,7 +181,10 @@ function stats(parent,label,n,total) {
   el.innerHTML='<strong>'+label+'　'+n+' / '+total+' · '+percent(n,total)+'%</strong><progress max="'+total+'" value="'+n+'" aria-label="'+label+'"></progress>';
   parent.append(el);
 }
-function card(parent,stage,locked,title,sub,callback){
+function bookRepresentative(dog){
+  return catalogStages.find(s=>s.dog===dog&&s.pose===1&&s.coat==='classic'&&portraitFor(s))||catalogStages.find(s=>s.dog===dog&&portraitFor(s));
+}
+function card(parent,stage,locked,title,sub,callback,bookPreview=false){
   const el=button('',callback,parent,'card');
   el.dataset.stageId=stage.id;
   el.innerHTML='<canvas aria-hidden="true"></canvas><span></span><small></small>';
@@ -189,9 +192,12 @@ function card(parent,stage,locked,title,sub,callback){
   el.querySelector('small').textContent=sub;
   const canvas=el.querySelector('canvas');
   art(canvas,stage,locked);
-  if(!locked&&save.clears[stage.id]&&['book','collection','collection-dog','book-dog'].includes(page)){
+  if(bookPreview||(!locked&&save.clears[stage.id]&&['book','collection','collection-dog','book-dog'].includes(page))){
     const photo=portraitImage(stage,'thumb',()=>{canvas.hidden=false;});
-    if(photo){photo.loading='eager';photo.hidden=true;photo.addEventListener('load',()=>{canvas.hidden=true;photo.hidden=false;},{once:true});canvas.after(photo);}
+    if(photo){
+      if(bookPreview){canvas.hidden=true;canvas.after(photo);}
+      else{photo.loading='eager';photo.hidden=true;photo.addEventListener('load',()=>{canvas.hidden=true;photo.hidden=false;},{once:true});canvas.after(photo);}
+    }
   }
 }
 function show(next,dog=pageDog) {
@@ -243,8 +249,10 @@ function show(next,dog=pageDog) {
     if(next==='book')bookSearch(grid);
     breeds.forEach((b,i)=>{
       const owned=stages.filter(s=>s.dog===i && save.clears[s.id]);
+      const bookPreview=next==='book';
       const locked=next!=='play'&&!owned.length;
-      card(grid,(next==='play'?null:owned.find(portraitFor))||owned[0]||stageFor(i,0),locked,(b.proOnly?'PRO · ':'')+name(i),next==='play'?b.flag+' '+l(b.country):owned.filter(s=>!archivedStage(s)).length+' / '+catalogStages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i));
+      const picture=bookPreview?bookRepresentative(i)||stageFor(i,0):(next==='play'?null:owned.find(portraitFor))||owned[0]||stageFor(i,0);
+      card(grid,picture,locked,(b.proOnly?'PRO · ':'')+name(i),next==='play'?b.flag+' '+l(b.country):owned.filter(s=>!archivedStage(s)).length+' / '+catalogStages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i),bookPreview);
       grid.lastElementChild.dataset.breed=i;
     });
   } else if(next==='play-dog'||next==='collection-dog') {
@@ -262,14 +270,13 @@ function show(next,dog=pageDog) {
     header(name(dog),'book');const b=breeds[dog], owned=stages.filter(s=>s.dog===dog&&save.clears[s.id]);
     const sheet=document.createElement('section');sheet.className='sheet detail';app.append(sheet);
     const photographed=owned.filter(portraitFor);
-    // Prefer the most recently earned portrait for this breed, including older saved clears.
-    const recent=Array.isArray(save.park.recent)?save.park.recent:[];
-    const featured=recent.map(id=>photographed.find(s=>s.id===id)).find(Boolean)||photographed[0];
-    if(!featured||!portraitFeature(sheet,featured)){
+    // The encyclopedia representative is public; collected poses still require clears.
+    const featured=bookRepresentative(dog);
+    if(!featured||!portraitFeature(sheet,featured,true)){
       sheet.innerHTML='<canvas aria-hidden="true"></canvas>';
       art(sheet.firstElementChild,owned[0]||stageFor(dog,0),!owned.length);
     }
-    if(photographed.length>1){
+    if(photographed.some(s=>s!==featured)){
       const gallery=document.createElement('div');gallery.className='grid portrait-gallery';sheet.append(gallery);
       for(const s of photographed)if(s!==featured)card(gallery,s,false,pose(s.pose),coatName(s),()=>showPortrait(s));
     }
@@ -282,7 +289,7 @@ function show(next,dog=pageDog) {
       if(dog===0){const colors=document.createElement('p');colors.textContent=tr('クリームは実在する毛色です。FCI犬種標準の公認毛色とは区別しています。','Cream occurs in the breed and is shown separately from FCI standard colors.');sheet.append(colors);}
       stats(sheet,tr('ステージクリア率','Stage completion'),owned.filter(s=>!archivedStage(s)).length,catalogStages.filter(s=>s.dog===dog).length);
     } else {
-      const p=document.createElement('p');p.textContent=tr('パズルをクリアすると図鑑が開きます。','Complete a puzzle to unlock this entry.');sheet.append(p);
+      const p=document.createElement('p');p.textContent=tr('パズルをクリアすると犬種の詳しい情報が開きます。','Complete a puzzle to unlock breed details.');sheet.append(p);
     }
     button(tr('この犬であそぶ','Play this breed'),()=>show('play-dog',dog),sheet,'secondary');
   } else if(next==='daily') {

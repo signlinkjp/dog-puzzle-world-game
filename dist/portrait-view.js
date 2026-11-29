@@ -30,8 +30,9 @@ function portraitImage(stage,size,fallback){
   image.src=asset[size];
   return image;
 }
-function showPortrait(stage){
-  if(!save.clears[stage.id]||!portraitFor(stage))return;
+function showPortrait(stage,bookPreview=false){
+  const publicBookPhoto=bookPreview&&page==='book-dog'&&stage===bookRepresentative(pageDog);
+  if((!save.clears[stage.id]&&!publicBookPhoto)||!portraitFor(stage))return;
   const dialog=document.createElement('dialog');
   dialog.className='portrait-viewer';
   dialog.setAttribute('aria-label',portraitCaption(stage));
@@ -57,7 +58,7 @@ function showPortrait(stage){
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   document.body.append(dialog);dialog.showModal();
 }
-function portraitFeature(parent,stage){
+function portraitFeature(parent,stage,bookPreview=false){
   if(!portraitFor(stage))return false;
   const figure=document.createElement('figure');figure.className='portrait-feature';
   const media=document.createElement('div');media.className='portrait-media';
@@ -70,7 +71,7 @@ function portraitFeature(parent,stage){
     canvas.hidden=false;credit.textContent=portraitWord('unavailable');view.disabled=true;
   });
   image.hidden=true;
-  const view=button(portraitWord('view'),()=>showPortrait(stage),figure,'secondary portrait-open');view.disabled=true;
+  const view=button(portraitWord('view'),()=>showPortrait(stage,bookPreview),figure,'secondary portrait-open');view.disabled=true;
   image.addEventListener('load',()=>{canvas.hidden=true;image.hidden=false;view.disabled=false;},{once:true});
   media.append(canvas,image);figure.prepend(media,caption);
   parent.append(figure);

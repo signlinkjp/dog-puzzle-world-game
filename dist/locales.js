@@ -3163,3 +3163,5 @@ Object.assign(translations, {
     "Ekor berbulu lebat"
   ]
 });
+
+Object.assign(translations,{"Complete a puzzle to unlock breed details.":["完成拼图即可解锁犬种详情。","完成拼圖即可解鎖犬種詳情。","퍼즐을 완성하면 견종 상세 정보가 열립니다.","Terminez un puzzle pour débloquer les détails de la race.","Löse ein Puzzle, um die Rassedetails freizuschalten.","Completa un puzle para desbloquear los detalles de la raza.","Completa un puzzle per sbloccare i dettagli della razza.","Conclua um quebra-cabeça para desbloquear os detalhes da raça.","ต่อจิ๊กซอว์ให้เสร็จเพื่อปลดล็อกรายละเอียดสายพันธุ์","Selesaikan teka-teki untuk membuka detail ras."]});
