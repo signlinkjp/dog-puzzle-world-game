@@ -52,3 +52,21 @@
 #celebrate{max-height:calc(100dvh - 28px);overflow:auto;padding:16px;width:min(94vw,460px)}#celebrate h2{margin:0 0 10px}#celebrate .portrait-media .dog-portrait{max-height:39dvh}#celebrate .row button{flex:1 1 120px}
 .portrait-viewer .row{margin-top:10px;gap:8px}.portrait-viewer .row button{flex:1 1 100px}
 @media(max-width:355px){.tray .piece{flex-basis:64px}.tray .piece canvas{width:54px;height:43px}.detail{padding:10px}.controls button{min-height:46px}}
+
+/* No.008 — Offline opening, using existing icon and dog art. */
+.opening.opening-v8{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#fff8e6 0%,#f2ebd9 44%,#dce9da 100%);color:#243d38;text-align:center;}
+.opening-v8[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.1vh,22px)}
+.opening-v8::backdrop{background:#e5efdf}
+.opening-v8 .opening-brand{font-size:.85rem;letter-spacing:.28em;text-transform:uppercase;color:#326b5e;animation:op-rise .38s both}
+.opening-v8 .opening-icon{width:clamp(46px,13vw,68px);height:auto;border-radius:16px;box-shadow:0 5px 14px #263a3825;animation:op-rise .45s .12s both}
+.opening-v8 .opening-mosaic{width:min(75vw,270px);border:1px solid #cbd8c6;border-radius:26px;background:#fffaf2;box-shadow:0 12px 30px #32534418;padding:5px;animation:op-rise .5s .2s both}
+.opening-v8 canvas{width:100%;margin:0;animation:reveal-dog .85s .35s both}
+.opening-v8 .opening-title{font-size:clamp(1.5rem,7vw,2.5rem);line-height:1.12;max-width:90%;letter-spacing:.02em;color:#245e53;animation:op-rise .48s .8s both}
+.opening-v8 .opening-progress{width:96px;height:4px;border-radius:10px;background:#d1dfce;overflow:hidden}
+.opening-v8 .opening-progress::after{content:"";display:block;height:100%;background:#326d60;transform-origin:left;animation:op-progress 2.3s linear both}
+.opening-v8 .opening-skip{background:#fffdf6;color:#2b6255;min-height:44px;padding:8px 18px;font-size:.8rem;max-width:95%}
+@keyframes op-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes op-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.opening-v8.still *, .opening-v8.still *::after{animation:none!important;opacity:1;transform:none;clip-path:none}
+@media(prefers-reduced-motion:reduce){.opening-v8 *, .opening-v8 *::after{animation:none!important;opacity:1;transform:none;clip-path:none}}
+@media(max-height:420px){.opening-v8[open]{gap:5px}.opening-v8 .opening-mosaic{width:min(36vw,130px)}.opening-v8 .opening-icon{width:35px}.opening-v8 .opening-title{font-size:1.25rem}}

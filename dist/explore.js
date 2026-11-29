@@ -136,21 +136,27 @@ function solutionAlbum(stage){
   const next=button(tr('次へ','Next'),()=>{index++;draw();},navigation,'secondary');draw();
 }
 
+// One opening per loaded game document; no sessionStorage dependency (native custom URL scheme).
+let openingShown=false;
 function opening(){
-  const seen=sessionStorage.getItem('dpw-opening-v4');
-  if(seen||save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  sessionStorage.setItem('dpw-opening-v4','1');
-  const splash=document.createElement('dialog');splash.className='opening';
-  const mark=document.createElement('strong');mark.textContent='T-maks';
-  const pup=document.createElement('canvas');pup.setAttribute('aria-hidden','true');
-  art(pup,stageFor(0,0));
-  const heading=document.createElement('p');heading.textContent='DOG PUZZLE WORLD';
-  splash.append(mark,pup,heading);
-  const close=()=>{if(splash.open)splash.close();splash.remove();};
-  button(tr('スキップ','Skip animation'),close,splash,'secondary');
-  document.body.append(splash);splash.showModal();
-  splash.addEventListener('cancel',close,{once:true});
-  setTimeout(close,2100);
+  if(openingShown)return;
+  openingShown=true;
+  const reduced=save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const splash=document.createElement('dialog');splash.className='opening opening-v8'+(reduced?' still':'');
+  splash.setAttribute('aria-label','DOG PUZZLE WORLD');
+  const mark=document.createElement('strong');mark.className='opening-brand';mark.textContent='T-maks';
+  const icon=document.createElement('img');icon.className='opening-icon';icon.src='icon.svg';icon.alt='';
+  const pup=document.createElement('canvas');pup.setAttribute('aria-hidden','true');art(pup,stageFor(0,0));
+  const mosaic=document.createElement('div');mosaic.className='opening-mosaic';mosaic.append(pup);
+  const heading=document.createElement('h1');heading.className='opening-title';heading.textContent='DOG PUZZLE WORLD';
+  const loading=document.createElement('div');loading.className='opening-progress';loading.setAttribute('aria-hidden','true');
+  splash.append(mark,icon,mosaic,heading,loading);
+  let timer;const close=()=>{clearTimeout(timer);if(splash.open)splash.close();splash.remove();};
+  button(tr('演出をスキップ','Skip animation'),close,splash,'secondary opening-skip');
+  document.body.append(splash);
+  splash.addEventListener('cancel',e=>{e.preventDefault();close();},{once:true});
+  try{splash.showModal();}catch{close();return;}
+  timer=setTimeout(close,reduced?650:2400);
 }
 function countryFlag(code){return String.fromCodePoint(...Array.from(code,c=>c.charCodeAt(0)+127397));}
 function countryName(code){return new Intl.DisplayNames([languageCodes[save.settings.lang]],{type:'region'}).of(code);}

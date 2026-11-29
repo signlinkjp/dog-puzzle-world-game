@@ -544,9 +544,9 @@ function drawBoard(){
       if(stage.challenge){ctx.fillStyle=piece.color;ctx.fillRect(left,top,cell,cell);}
       else {
         const index=piece.cells.findIndex(([dx,dy])=>piece.at[0]+dx===x&&piece.at[1]+dy===y);
-        const ink=(!finished||game.completing)?piece.inks[index]:pattern;
-        if(neutralDifficulty(stage)&&(!finished||game.completing)){ctx.fillStyle=neutralPieceColor;ctx.fillRect(left,top,cell,cell);}
-        else drawCoat(ctx,left,top,cell,ink,stage.palette);
+        // Neutral pieces reveal the destination mosaic immediately on placement, not the source ink.
+        const ink=neutralDifficulty(stage)?pattern:((!finished||game.completing)?piece.inks[index]:pattern);
+        drawCoat(ctx,left,top,cell,ink,stage.palette);
         if(finished&&game.completing){ctx.globalAlpha=game.completing;drawCoat(ctx,left,top,cell,pattern,stage.palette);ctx.globalAlpha=1;}
       }
     }
@@ -582,7 +582,8 @@ function drawBoard(){
 function overlay(ctx,cells,ok,dashed){
   const {cell,x0,y0}=game.geom;
   ctx.save();ctx.setLineDash(dashed?[4,3]:[]);ctx.lineWidth=2.3;
-  ctx.fillStyle=ok?'#b6f1d7a0':'#ef947d88';ctx.strokeStyle=ok?'#17634e':'#7d2531';
+  const neutralPreview=!dashed&&ok&&game.drag?.active&&neutralDifficulty(game.stage);
+  ctx.fillStyle=neutralPreview?neutralPieceColor:(ok?'#b6f1d7a0':'#ef947d88');ctx.strokeStyle=ok?'#17634e':'#7d2531';
   for(const [x,y] of cells){
     const l=x0+x*cell,t=y0+y*cell;ctx.fillRect(l,t,cell,cell);ctx.strokeRect(l+1,t+1,cell-2,cell-2);
     if(!ok){ctx.beginPath();ctx.moveTo(l+3,t+3);ctx.lineTo(l+cell-3,t+cell-3);ctx.moveTo(l+cell-3,t+3);ctx.lineTo(l+3,t+cell-3);ctx.stroke();}
@@ -633,8 +634,14 @@ function dragMove(e){
   if(drag.fromTray){
     const ghost=drag.ghost||document.createElement('canvas');
     if(!drag.ghost){ghost.className='ghost';ghost.setAttribute('aria-hidden','true');document.body.append(ghost);drag.ghost=ghost;}
-    ghost.width=Math.ceil(width*cell);ghost.height=Math.ceil(height*cell);
-    drawPiece(ghost.getContext('2d'),p,cell,0,0);
+    const gw=Math.ceil(width*cell),gh=Math.ceil(height*cell);
+    if(drag.ghostCell!==cell||drag.ghostOrientation!==p.orientation){
+      const scale=Math.min(devicePixelRatio||1,3);
+      ghost.width=Math.ceil(gw*scale);ghost.height=Math.ceil(gh*scale);
+      ghost.style.width=gw+'px';ghost.style.height=gh+'px';
+      const gctx=ghost.getContext('2d');gctx.setTransform(scale,0,0,scale,0,0);
+      drawPiece(gctx,p,cell,0,0);drag.ghostCell=cell;drag.ghostOrientation=p.orientation;
+    }
     ghost.style.left=e.clientX-ox+'px';ghost.style.top=e.clientY-oy+'px';
     ghost.hidden=x>=0&&y>=0&&x<=game.geom.width&&y<=game.geom.height+12;
   }

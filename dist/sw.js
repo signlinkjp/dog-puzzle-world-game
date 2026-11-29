@@ -1,6 +1,6 @@
-importScripts('./portraits.js?v=fix007-completion-guard');
-const cacheName = 'dog-world-v050-fix007-completion-guard';
-const assets = ['./', './index.html', './style.css?v=fix007-completion-guard', './game.js?v=fix007-completion-guard', './engine.js?v=050', './i18n.js?v=050', './locales.js?v=050', './world.js?v=fix007-completion-guard', './explore.js?v=fix007-completion-guard', './native.js?v=050', './stages.js?v=050-fix001-final', './breeds.js?v=050', './icon.svg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './portraits.js?v=fix007-completion-guard', './portrait-view.js?v=fix007-completion-guard',
+importScripts('./portraits.js?v=fix008-opening-color');
+const cacheName = 'dog-world-v050-fix008-opening-color';
+const assets = ['./', './index.html', './style.css?v=fix008-opening-color', './game.js?v=fix008-opening-color', './engine.js?v=050', './i18n.js?v=050', './locales.js?v=050', './world.js?v=fix008-opening-color', './explore.js?v=fix008-opening-color', './native.js?v=050', './stages.js?v=050-fix001-final', './breeds.js?v=050', './icon.svg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './portraits.js?v=fix008-opening-color', './portrait-view.js?v=fix008-opening-color',
   ...new Set(Object.values(globalThis.DOG_PORTRAITS).flatMap(asset=>['./'+asset.thumb,'./'+asset.full]))];
 self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('dog-world-') && key !== cacheName).map(key => caches.delete(key)))).then(() => self.clients.claim())));
