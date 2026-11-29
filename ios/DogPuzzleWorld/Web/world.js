@@ -118,7 +118,7 @@ function finishAnimation(stage,first,newPose,saved){
   current.completing=.001;
   function finish(){
     if(game!==current||!current.completing)return;
-    cancelAnimationFrame(frame);current.completing=0;skip.remove();photo?.remove();drawBoard();celebrate(stage,first,newPose,saved);
+    cancelAnimationFrame(frame);current.completing=0;board.classList.remove('board-glow');skip.remove();photo?.remove();drawBoard();celebrate(stage,first,newPose,saved);
   }
   function animate(now){
     if(game!==current)return;

@@ -394,14 +394,17 @@ function start(stage, mode='normal') {
   renderTray();drawBoard();status();
 }
 function status(message=''){
+  const locked=Boolean(game.completing||game.completed);
   const placed=game.pieces.filter(p=>p.at).length;
   $('board-progress').value=placed;
   $('guide').textContent=placed+'/'+game.pieces.length+' · '+(message||(game.stage.training?tr('ピースを動かして置いてみよう。','Move a piece onto the shape.'):null)||tr('ピースをドラッグ、または選んで盤面をタップ。','Drag a piece, or select one and tap the board.'));
   const selected=game.selected>=0?game.pieces[game.selected]:null;
-  for(const id of ['rotate','flip-x','flip-y'])$(id).disabled=!selected||Boolean(selected.at);
-  $('remove').disabled=!selected?.at;
-  $('undo').disabled=!game.history.length;
-  $('hint').disabled=game.mode==='nohint';
+  for(const id of ['rotate','flip-x','flip-y'])$(id).disabled=locked||!selected||Boolean(selected.at);
+  $('remove').disabled=locked||!selected?.at;
+  $('undo').disabled=locked||!game.history.length;
+  $('hint').disabled=locked||game.mode==='nohint';
+  $('reset').disabled=locked;
+  for(const tile of $('tray').children)tile.disabled=locked;
 }
 function saveBoard(){
   if(game.stage.training||game.mode==='nohint')return;
@@ -415,6 +418,7 @@ function checkpoint(){
 }
 function refresh(message){renderTray();drawBoard();status(message);}
 function selectPiece(i){
+  if(!game||game.completing||game.completed)return;
   if(game.selected!==i) game.hint=null;
   game.selected=i;game.hover=null;
   for(const tile of $('tray').children)tile.setAttribute('aria-pressed',String(i===Number(tile.dataset.piece)));
@@ -422,25 +426,30 @@ function selectPiece(i){
   drawBoard();status();
 }
 function transform(operation){
+  if(!game||game.completing||game.completed)return;
   const p=game.pieces[game.selected];if(!p||p.at)return;
   const targetHint=neutralDifficulty(game.stage)?game.hint:null;
   checkpoint();applyOrientation(game.stage,p,game.selected,nextOrientation(p.orientation,operation));game.hint=targetHint;game.moves++;saveBoard();refresh();
   $('tray').querySelector('[data-piece="'+game.selected+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function undo(){
+  if(!game||game.completing||game.completed)return;
   const operation=game.history.pop();if(!operation)return;
   Object.assign(game,operation,{hint:null,hover:null});saveBoard();refresh();
 }
 function remove(){
+  if(!game||game.completing||game.completed)return;
   const p=game.pieces[game.selected];if(!p?.at)return;
   checkpoint();p.at=null;saveBoard();refresh();
   $('tray').querySelector('[data-piece="'+game.selected+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function restart(){
+  if(!game||game.completing||game.completed)return;
   if(!confirm(tr('この盤面を最初からやり直しますか？','Restart this board?')))return;
   checkpoint();game.pieces=initialPieces(game.stage);game.selected=-1;game.hover=null;saveBoard();refresh();
 }
 function hint(){
+  if(!game||game.completing||game.completed)return;
   if(game.mode==='nohint')return;
   const taken=occupancy(game.pieces);
   const preferred=[game.selected,...game.pieces.map((_,i)=>i)].filter(i=>i>=0&&!game.pieces[i].at);
@@ -457,7 +466,7 @@ function hint(){
   $('tray').querySelector('[data-piece="'+match+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function place(i,target){
-  if(!game||game.completing||i<0||!target)return false;
+  if(!game||game.completing||game.completed||i<0||!target)return false;
   const p=game.pieces[i];
   if(!valid(p.cells,...target,game.mask,occupancy(game.pieces,i))){
     status(tr('ここには置けません。枠の内側を探そう。','This piece cannot go here. Find a spot inside the outline.'));
@@ -470,7 +479,7 @@ function place(i,target){
   checkpoint();game.moves++;p.at=target;game.selected=i;game.hover=null;
   if(solved(game.pieces,game.mask)){
     const s=game.stage;
-    if(s.training){save.trained=true;persist();refresh(tr('練習完了！','Practice complete!'));button(tr('次へ','Next'),()=>game.mode==='onboarding'?start(stageFor(0,0)):show('home'),$('guide').parentElement,'primary');return true;}
+    if(s.training){game.completed=true;save.trained=true;persist();refresh(tr('練習完了！','Practice complete!'));button(tr('次へ','Next'),()=>game.mode==='onboarding'?start(stageFor(0,0)):show('home'),$('guide').parentElement,'primary');return true;}
     if(game.mode==='nohint'){
       save.records ||= {};
       save.records[s.id]=Math.min(save.records[s.id]||Infinity,game.moves);
@@ -480,7 +489,7 @@ function place(i,target){
     if(s.challenge)recordSolution(s,game.pieces);
     save.clears[s.id]=true;if(!s.challenge&&!s.training){save.park.recent=[s.id,...(Array.isArray(save.park.recent)?save.park.recent.filter(id=>id!==s.id):[])].slice(0,5);}if(game.mode!=='nohint')delete save.boards[s.id];
     const saved=persist();
-    game.completing=.001;refresh(tr('パズル完成！','Puzzle complete!'));feedback(true); finishAnimation(s,first,newPose,saved);
+    game.completed=true;game.completing=.001;refresh(tr('パズル完成！','Puzzle complete!'));feedback(true); finishAnimation(s,first,newPose,saved);
   } else {saveBoard();refresh();feedback();}
   return true;
 }
@@ -497,7 +506,7 @@ function renderTray(){
     const cell=Math.min(80/w,60/h);
     drawPiece(ctx,p,cell,(100-w*cell)/2,(78-h*cell)/2);
     tile.onpointerdown=e=>{
-      if(!game||!e.isPrimary||e.button!==0)return;
+      if(!game||game.completing||game.completed||!e.isPrimary||e.button!==0)return;
       selectPiece(i);
       tile.setPointerCapture(e.pointerId);
       game.drag={id:e.pointerId,i,start:[e.clientX,e.clientY],fromTray:true};
@@ -652,7 +661,7 @@ function pinchInfo(){
 }
 function bindBoard(canvas){
   canvas.onpointerdown=e=>{
-    if(e.button!==0)return;
+    if(!game||game.completing||game.completed||e.button!==0)return;
     canvas.setPointerCapture(e.pointerId);
     game.pointers.set(e.pointerId,local(e.clientX,e.clientY));
     if(game.pointers.size===2){cancelDrag();game.panDrag=null;game.pinch=pinchInfo();return;}
@@ -692,7 +701,7 @@ function bindBoard(canvas){
   };
   canvas.onkeydown=e=>{
     const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-    if(game.selected<0||(!moves[e.key]&&e.key!=='Enter'))return;
+    if(!game||game.completing||game.completed||game.selected<0||(!moves[e.key]&&e.key!=='Enter'))return;
     e.preventDefault();
     const pos=game.hover||game.pieces[game.selected].at||[0,0];
     if(e.key==='Enter'){place(game.selected,pos);return;}
