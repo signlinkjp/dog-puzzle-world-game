@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,re,json
@@ -16,7 +17,7 @@ assetmap['icon.svg']='data:image/svg+xml;base64,'+base64.b64encode((D/'icon.svg'
 adapter='''<script>const mem={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=String(v),removeItem:k=>delete mem[k]}});const assets='''+json.dumps(assetmap)+''';window.__originalPhoto=assets['portrait-shiba-red-sit-full.webp'];const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set(v){d.set.call(this,assets[v]||v)}});</script>'''
 html=head+'</head>'+body.replace('</body>',adapter+''.join(scripts)+'</body>')
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
  page=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ja-JP',reduced_motion='reduce'); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(html,wait_until='load',timeout=25000)
  page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());save.settings.lang=0;save.settings.motion=true;document.querySelector('#brand img').src='icon.svg';start(stages[0])")
@@ -27,12 +28,12 @@ with sync_playwright() as p:
  page.evaluate("hint()")
  assert page.evaluate('game.hint!==null&&game.pieces.every(p=>!p.at)')
  page.screenshot(path=str(OUT/'easy-hint.png'))
- page.evaluate("start(stages.find(s=>difficulty(s)===1))")
+ page.evaluate("proState.entitled=true;start(catalogStages.find(s=>difficulty(s)===1))")
  page.screenshot(path=str(OUT/'normal.png'))
  assert page.evaluate("neutralDifficulty(game.stage)&&!document.querySelector('[data-filter=color]')")
  before=page.evaluate('JSON.stringify(game.pieces)');page.evaluate('hint()');assert page.evaluate('JSON.stringify(game.pieces)')==before
  assert page.evaluate('game.hint!==null');page.screenshot(path=str(OUT/'normal-hint.png'))
- page.evaluate("start(stages.find(s=>difficulty(s)===2))")
+ page.evaluate("proState.entitled=true;start(catalogStages.find(s=>difficulty(s)===2))")
  assert page.evaluate("!neutralDifficulty(game.stage)&&!!document.querySelector('[data-filter=color]')")
  page.screenshot(path=str(OUT/'hard.png'))
  page.evaluate('hint()');assert page.evaluate('game.hint!==null&&game.pieces[game.selected].orientation===0&&game.pieces.every(p=>!p.at)')

@@ -3,6 +3,22 @@ const $ = id => document.getElementById(id);
 const app = $('app');
 const stages = window.STAGES.filter(s=>!s.challenge);
 const challenges=window.STAGES.filter(s=>s.challenge);
+// Keep historical data for existing saves; only five poses per breed are offered in the active catalog.
+const catalogStages=stages.filter(s=>s.pose>=0&&s.pose<5);
+const freeBreedIds=new Set(Array.from({length:19},(_,i)=>i));
+const archivedStage=s=>!s.training&&!s.challenge&&!catalogStages.some(a=>a.id===s.id);
+const requiresPro=s=>!s.training&&(s.challenge?Boolean(s.dogChallenge):!freeBreedIds.has(s.dog)||difficulty(s)>=2);
+const accessibleStage=s=>!!s&&(!requiresPro(s)||proState.entitled===true)&&(!archivedStage(s)||!!save.boards[s.id]);
+const stageTitle=s=> (requiresPro(s)?'PRO · ':'')+(archivedStage(s)?tr('旧ステージ','Legacy stage')+' · ':'');
+function colorMatches(stage,p,x,y,mask){
+  if(stage.challenge||stage.training||neutralDifficulty(stage))return true;
+  return p.cells.every(([a,b],j)=>{
+    const ink=p.inks[j],target=mask.get(key(x+a,y+b));
+    return typeof ink==='string'&&typeof target==='string'&&ink.length===16&&target.length===16&&[...ink].every((v,k)=>stage.palette[parseInt(v,16)]===stage.palette[parseInt(target[k],16)]);
+  });
+}
+function validPlacement(stage,p,x,y,mask,reserved){return valid(p.cells,x,y,mask,reserved)&&colorMatches(stage,p,x,y,mask);}
+function completePlacement(stage,pieces,mask){return solved(pieces,mask)&&pieces.every(p=>colorMatches(stage,p,...p.at,mask));}
 const breeds = window.BREEDS;
 const poseNames = [['おすわり','Sit'],['立つ','Stand'],['伏せる','Lie down'],['歩く','Walk'],['走る','Run'],['寝る','Sleep'],['ジャンプ','Jump'],['遊ぼうのポーズ','Play bow'],['振り返る','Look back'],['伸びる','Stretch']];
 const levels = ['EASY','NORMAL','HARD','EXPERT','MASTER'];
@@ -10,13 +26,17 @@ const difficulty=s=>s.difficulty??s.pose;
 // EASY and NORMAL dog puzzles use uniform neutral blocks; pure pentomino challenges are unchanged.
 const neutralDifficulty=stage=>!stage.challenge&&difficulty(stage)<=1;
 const neutralPieceColor='#d9d9d5';
-const defaults = { lift:1,snap:1,lang:navigator.language.startsWith('ja') ? 0 : 1, size:0, motion:false, sound:false, music:false, vibration:false};
+const FIXED_LIFT=31, FIXED_SNAP_RADIUS=1.10, FIXED_SNAP_BIAS=.48;
+const defaults = { lift:2,snap:2,lang:navigator.language.startsWith('ja') ? 0 : 1, size:0, motion:false, sound:false, music:false, vibration:false, hints:true};
 let save = {clears:{}, boards:{}, settings:{...defaults}};
 try {
   const stored = window.DOG_NATIVE?.saveBase64 ? decodeNativeSave(window.DOG_NATIVE.saveBase64) : JSON.parse(localStorage.getItem('dog-puzzle-world-v1'));
   if(stored) save = {clears:stored.clears||{},boards:stored.boards||{},solutions:stored.solutions||{},park:stored.park||{},lastStage:stored.lastStage,trained:stored.trained,records:stored.records||{},settings:{...defaults,...stored.settings}};
 } catch {}
+function fixHandlingSettings(){save.settings.lift=2;save.settings.snap=2;}
+fixHandlingSettings();
 function persist(){
+  fixHandlingSettings();
   const json=JSON.stringify(save);
   if(window.DOG_NATIVE){nativeMessage('save',{json});return true;}
   try {localStorage.setItem('dog-puzzle-world-v1',json); return true;}
@@ -25,8 +45,14 @@ function persist(){
 const tr = (ja,en) => translate(save.settings.lang,ja,en);
 const l = pair => tr(pair[0],pair[1]);
 const name = dog => l(breeds[dog].name);
+function hintToggle(parent){
+  const row=document.createElement('label');row.className='hint-toggle';row.textContent=tr('ヒントを使う','Enable hints');
+  const input=document.createElement('input');input.type='checkbox';input.checked=save.settings.hints!==false;
+  input.onchange=()=>{save.settings.hints=input.checked;if(game){game.hint=null;drawBoard();status();}if(!persist())alert(tr('設定を端末に保存できませんでした。','Could not save settings on this device.'));};
+  row.append(input);parent.append(row);return input;
+}
 const pose = index => l(poseNames[index]);
-const stageFor = (dog,poseId) => stages.find(s=>s.dog===dog && s.pose===poseId);
+const stageFor = (dog,poseId) => catalogStages.find(s=>s.dog===dog && s.pose===poseId);
 const unlocked = dog => stages.some(s=>s.dog===dog && save.clears[s.id]);
 const percent = (n,total) => total?Math.floor(100*n/total):0;
 save.solutions ||= {};
@@ -42,6 +68,7 @@ const sections = [
   ['badges','✦','実績','Achievements','獲得したバッジを見る','See your badges'],
   ['daily','☼','日替わり','Daily','今日のパズルに挑戦','Try today’s puzzle'],
   ['quiz','?','クイズ','Quiz','犬のことをどれだけ知ってる？','What do you know about dogs?'],
+  ['pro','★','Pro','Pro','すべてのステージ','All stages'],
   ['settings','⚙','設定','Settings','言語・文字・サウンド','Language, text and sound']
 ];
 let page='home', pageDog=0, game=null, observer=null, quizIndex=0;
@@ -92,6 +119,32 @@ function setNav() {
     if(page===id || page.startsWith(id+'-')) item.setAttribute('aria-current','page');
   }
 }
+const iconCache=new WeakMap();
+function breedIcon(stage,locked){
+  const palette=stage.imagePalette;
+  let cached=iconCache.get(palette);
+  if(!cached){cached=[];iconCache.set(palette,cached);}
+  const slot=Number(locked);
+  if(cached[slot])return cached[slot];
+  const sprite=document.createElement('canvas');
+  const rows=stage.image;
+  sprite.width=rows[0].length;
+  sprite.height=rows.length;
+  const context=sprite.getContext('2d');
+  const pixels=context.createImageData(sprite.width,sprite.height);
+  const colors=palette.map(hex=>parseInt(hex.slice(1),16));
+  rows.forEach((row,y)=>{
+    for(let x=0;x<row.length;x++){
+      if(row[x]==='.')continue;
+      const rgb=locked?0xb8abd1:colors[parseInt(row[x],36)];
+      const at=(y*sprite.width+x)*4;
+      pixels.data.set([rgb>>16,(rgb>>8)&255,rgb&255,255],at);
+    }
+  });
+  context.putImageData(pixels,0,0);
+  cached[slot]=sprite;
+  return sprite;
+}
 function art(canvas,stage,locked=false) {
   canvas.width=240; canvas.height=190;
   const ctx=canvas.getContext('2d');
@@ -100,6 +153,10 @@ function art(canvas,stage,locked=false) {
   ctx.translate(Math.round((240-cell*w)/2),Math.round((174-cell*h)/2+4));
   ctx.fillStyle='#29204d25';
   ctx.beginPath();ctx.ellipse(cell*w*.52,cell*h+5,cell*w*.39,5,0,0,Math.PI*2);ctx.fill();
+  if(stage.dog>=19){
+    ctx.drawImage(breedIcon(stage,locked),0,0,w*cell,h*cell);
+    return;
+  }
   rows.forEach((row,y)=>Array.from(row).forEach((symbol,x)=>{
     if(symbol==='.')return;
     const left=Math.round(x*cell),top=Math.round(y*cell);
@@ -139,52 +196,67 @@ function card(parent,stage,locked,title,sub,callback){
 }
 function show(next,dog=pageDog) {
   if(observer) observer.disconnect();
-  if(game?.drag) game.drag.ghost?.remove();
+  if(game?.drag){if(game.drag.frame)cancelAnimationFrame(game.drag.frame);game.drag.ghost?.remove();}
+  const enteringPro=next==='pro'&&page!=='pro';
   game=null; page=next; pageDog=dog;
   document.body.classList.toggle('playing',next==='game');
   app.replaceChildren();setNav();settingsStyle();window.scrollTo(0,0);
-  if(next==='map-country'){renderCountry(dog);} else if(next==='pent-album'){solutionAlbum(challenges[dog]);} else if(next==='map'||next==='map-region'){renderMap(next==='map-region'?dog:null);} else if(next==='badges'){renderBadges();} else if(next==='challenge'){renderNoHint();} else if(next==='park'){ renderPark(); } else if(next==='pent'){renderChallenge();} else if(next==='home') {
-    app.innerHTML='<section class="hero"><div><h1>'+tr('パズルで<br>犬に会おう！','Piece by piece,<br>meet the dogs!')+'</h1><p>'+(tr('犬種','Dogs')+' '+breeds.length+' · '+tr('犬パズル','Dog puzzles')+' '+stages.length)+'</p></div><div class="hero-art"><canvas aria-hidden="true"></canvas></div></section><div class="grid tiles section"></div>';
-    art(app.querySelector('canvas'),stageFor(0,0));
+  if(next==='pro'){renderPro();if(enteringPro&&window.DOG_NATIVE&&!proState.busy&&!proState.entitled&&!proState.price)nativeMessage('proStatus');} else if(next==='map-country'){renderCountry(dog);} else if(next==='pent-album'){solutionAlbum(challenges[dog]);} else if(next==='map'||next==='map-region'){renderMap(next==='map-region'?dog:null);} else if(next==='badges'){renderBadges();} else if(next==='challenge'){renderNoHint();} else if(next==='park'){ renderPark(); } else if(next==='pent'){renderChallenge();} else if(next==='home') {
+    app.innerHTML='<section class="hero"><div><h1>'+tr('パズルで<br>犬に会おう！','Piece by piece,<br>meet the dogs!')+'</h1><p>'+(tr('犬種','Dogs')+' '+breeds.length+' · '+tr('犬パズル','Dog puzzles')+' '+catalogStages.length)+'</p></div><div class="hero-art"><canvas aria-hidden="true"></canvas></div></section><div class="grid tiles section"></div>';
+    const latestPhotoStage=stages.find(s=>s.id===save.lastStage&&save.clears[s.id]);
+    const heroStage=latestPhotoStage&&accessibleStage(latestPhotoStage)
+      ? catalogStages.find(s=>s.dog===latestPhotoStage.dog&&s.pose===1&&portraitFor(s))||stageFor(0,0)
+      : stageFor(0,0);
+    const heroCanvas=app.querySelector('.hero-art canvas');
+    art(heroCanvas,heroStage);
+    const heroPhoto=portraitImage(heroStage,'thumb',()=>{heroCanvas.hidden=false;});
+    if(heroPhoto){heroPhoto.classList.add('hero-photo');heroPhoto.loading='eager';heroPhoto.hidden=true;heroPhoto.addEventListener('load',()=>{heroCanvas.hidden=true;heroPhoto.hidden=false;},{once:true});heroCanvas.after(heroPhoto);if(heroPhoto.complete&&heroPhoto.naturalWidth){heroCanvas.hidden=true;heroPhoto.hidden=false;}}
     const actions=app.querySelector('.hero > div');
-    const last=window.STAGES.find(s=>s.id===save.lastStage);
+    const last=window.STAGES.find(s=>s.id===save.lastStage&&accessibleStage(s));
     button(last?tr('前回のステージ','Resume last stage'):tr('柴犬であそぶ','Play Shiba Inu'),()=>last||save.trained?start(last||stageFor(0,0)):start(trainingStage,'onboarding'),actions,'primary');
     button(tr('操作を練習','Practice controls'),()=>start(trainingStage),actions,'secondary practice');
     for(const [id,icon,ja,en,sja,sen] of sections){
       const tile=button('',()=>show(id),app.querySelector('.tiles'),'tile');
       tile.innerHTML='<span class="symbol" aria-hidden="true">'+icon+'</span><strong>'+tr(ja,en)+'</strong><small>'+tr(sja,sen)+'</small>';
     }
+    const shareTile=button('',shareGame,app.querySelector('.tiles'),'tile share-tile');
+    shareTile.innerHTML='<span class="symbol" aria-hidden="true">↗</span><strong></strong><small></small>';
+    shareTile.querySelector('strong').textContent=tr('シェア','Share');
+    shareTile.querySelector('small').textContent=tr('友だちに紹介しよう','Tell a friend');
   } else if(['play','book','collection'].includes(next)) {
     const [, ,ja,en]=sections.find(s=>s[0]===next);
     header(tr(ja,en));
     if(next==='book')stats(app,tr('発見した犬種','Breeds discovered'),breeds.filter((_,i)=>unlocked(i)).length,breeds.length);
     if(next==='collection'){
       const owned=stages.filter(s=>save.clears[s.id]);
+      const currentOwned=owned.filter(s=>!archivedStage(s));
       const count=(list,property)=>new Set(list.map(s=>s.dog+'-'+s[property])).size;
-      stats(app,tr('獲得したポーズ','Poses collected'),count(owned,'pose'),count(stages,'pose'));
-      stats(app,tr('獲得した毛色','Coats collected'),count(owned,'coat'),count(stages,'coat'));
-      stats(app,tr('犬ステージのクリア率','Dog stage completion'),owned.length,stages.length);
+      stats(app,tr('獲得したポーズ','Poses collected'),count(currentOwned,'pose'),count(catalogStages,'pose'));
+      stats(app,tr('獲得した毛色','Coats collected'),count(currentOwned,'coat'),count(catalogStages,'coat'));
+      stats(app,tr('犬ステージのクリア率','Dog stage completion'),currentOwned.length,catalogStages.length);
+      if(owned.length>currentOwned.length){const legacy=document.createElement('p');legacy.className='guide';legacy.textContent=tr('過去に獲得した写真','Previously earned photos')+' · '+(owned.length-currentOwned.length);app.append(legacy);}
       collectionExtras(owned);
       const block=document.createElement('div');block.className='sheet';app.append(block);
-      levels.forEach((level,i)=>{const list=stages.filter(s=>difficulty(s)===i);const p=document.createElement('p');p.textContent=level+'　'+list.filter(s=>save.clears[s.id]).length+' / '+list.length;block.append(p);});
+      levels.forEach((level,i)=>{const list=catalogStages.filter(s=>difficulty(s)===i);const p=document.createElement('p');p.textContent=level+'　'+list.filter(s=>save.clears[s.id]).length+' / '+list.length;block.append(p);});
     }
     const grid=document.createElement('div');grid.className='grid';app.append(grid);
     if(next==='book')bookSearch(grid);
     breeds.forEach((b,i)=>{
       const owned=stages.filter(s=>s.dog===i && save.clears[s.id]);
       const locked=next!=='play'&&!owned.length;
-      card(grid,(next==='play'?null:owned.find(portraitFor))||owned[0]||stageFor(i,0),locked,name(i),next==='play'?b.flag+' '+l(b.country):owned.length+' / '+stages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i));
+      card(grid,(next==='play'?null:owned.find(portraitFor))||owned[0]||stageFor(i,0),locked,(b.proOnly?'PRO · ':'')+name(i),next==='play'?b.flag+' '+l(b.country):owned.filter(s=>!archivedStage(s)).length+' / '+catalogStages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i));
       grid.lastElementChild.dataset.breed=i;
     });
   } else if(next==='play-dog'||next==='collection-dog') {
     const collecting=next==='collection-dog';
     header(name(dog),collecting?'collection':'play');
+    if(!collecting){const panel=document.createElement('section');panel.className='sheet';app.append(panel);hintToggle(panel);}
     const grid=document.createElement('div');grid.className=collecting?'grid':'list';app.append(grid);
-    stages.filter(s=>s.dog===dog).forEach(s=>{
+    stages.filter(s=>s.dog===dog&&(!archivedStage(s)||(collecting?save.clears[s.id]:save.boards[s.id]))).forEach(s=>{
       const owned=Boolean(save.clears[s.id]);
       const sub=(s.coat==='classic'?'':coatName(s)+' · ')+levels[difficulty(s)]+' · '+s.solution.length+tr(' ピース',' pieces')+(owned?' ✓':'');
-      if(collecting)card(grid,s,!owned,pose(s.pose),sub,()=>owned&&portraitFor(s)?showPortrait(s):start(s));
-      else button(pose(s.pose)+'　'+sub,()=>start(s),grid);
+      if(collecting)card(grid,s,!owned,stageTitle(s)+pose(s.pose),sub,()=>owned&&portraitFor(s)?showPortrait(s):start(s));
+      else button(stageTitle(s)+pose(s.pose)+'　'+sub,()=>start(s),grid);
     });
   } else if(next==='book-dog') {
     header(name(dog),'book');const b=breeds[dog], owned=stages.filter(s=>s.dog===dog&&save.clears[s.id]);
@@ -208,7 +280,7 @@ function show(next,dog=pageDog) {
       const anchor=document.createElement('a');anchor.href=b.source;anchor.target='_blank';anchor.rel='noopener';anchor.textContent=tr('出典：FCI 犬種標準','Source: FCI breed standard');sheet.append(anchor);
       if(b.checked){const stamp=document.createElement('p');stamp.className='guide muted';stamp.textContent=tr('出典確認日','Source checked')+' · '+b.checked;sheet.append(stamp);}
       if(dog===0){const colors=document.createElement('p');colors.textContent=tr('クリームは実在する毛色です。FCI犬種標準の公認毛色とは区別しています。','Cream occurs in the breed and is shown separately from FCI standard colors.');sheet.append(colors);}
-      stats(sheet,tr('ステージクリア率','Stage completion'),owned.length,stages.filter(s=>s.dog===dog).length);
+      stats(sheet,tr('ステージクリア率','Stage completion'),owned.filter(s=>!archivedStage(s)).length,catalogStages.filter(s=>s.dog===dog).length);
     } else {
       const p=document.createElement('p');p.textContent=tr('パズルをクリアすると図鑑が開きます。','Complete a puzzle to unlock this entry.');sheet.append(p);
     }
@@ -216,7 +288,8 @@ function show(next,dog=pageDog) {
   } else if(next==='daily') {
     header(tr('日替わりパズル','Daily puzzle'));
     const today=new Date(), day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
-    const s=stageFor(Math.floor(day/2)%breeds.length,day%2);
+    const eligible=catalogStages.filter(s=>s.coat==='classic'&&s.pose<2&&accessibleStage(s));
+    const s=eligible[((day%eligible.length)+eligible.length)%eligible.length]||stageFor(0,0);
     const panel=document.createElement('section');panel.className='sheet detail';app.append(panel);
     panel.innerHTML='<p>'+today.toLocaleDateString(languageCodes[save.settings.lang])+'</p><canvas aria-hidden="true"></canvas><h2>'+name(s.dog)+' · '+pose(s.pose)+'</h2><p>'+levels[difficulty(s)]+'</p>';
     art(panel.querySelector('canvas'),s);button(tr('今日のパズルを遊ぶ','Play today’s puzzle'),()=>start(s),panel,'primary');
@@ -225,10 +298,9 @@ function show(next,dog=pageDog) {
   } else if(next==='settings') {
     header(tr('設定','Settings'));
     const sheet=document.createElement('section');sheet.className='sheet';app.append(sheet);
+    hintToggle(sheet);
     const fields=[
       ['lang',tr('言語','Language'),languageNames],
-      ['lift',tr('ピースの高さ','Piece lift'),[tr('低め','Low'),tr('標準','Standard'),tr('高め','High')]],
-      ['snap',tr('吸着感度','Snap sensitivity'),[tr('弱め','Low'),tr('標準','Standard'),tr('強め','High')]],
       ['size',tr('文字サイズ','Text size'),[tr('標準','Standard'),tr('大','Large'),tr('特大','Extra large')]],
       ['vibration',tr('振動（対応端末）','Vibration (supported devices)')],
       ['music','BGM'],['sound',tr('効果音','Sound effects')],['motion',tr('アニメーションを軽減','Reduce motion')]
@@ -248,6 +320,7 @@ function show(next,dog=pageDog) {
       row.append(input);sheet.append(row);
     }
     renderTransfer(sheet);
+    renderReleaseInfo(sheet);
     const privacy=document.createElement('p');privacy.className='guide';privacy.textContent=tr('進捗は端末に保存されます。ゲームは広告、トラッキング、アカウント登録を利用しません。','Progress stays on your device. The game uses no ads, tracking or account registration.');sheet.append(privacy);
   }
 }
@@ -348,6 +421,9 @@ function encodeBoard(stage,pieces){
   return stage.revision===undefined?placements:{revision:stage.revision,pieces:placements};
 }
 function start(stage, mode='normal') {
+  if(!stage)return;
+  if(requiresPro(stage)&&!proState.entitled){show('pro');return;}
+  if(archivedStage(stage)&&!save.boards[stage.id]){show('play-dog',stage.dog);return;}
   show('game',stage.dog??0);
   const mask=new Map(stage.pixels.map(([x,y,data])=>[key(x,y),data]));
   const resumable=mode!=='nohint'&&!stage.training;
@@ -392,6 +468,8 @@ function start(stage, mode='normal') {
   bindBoard(canvas);
   observer=new ResizeObserver(drawBoard);observer.observe(canvas);
   renderTray();drawBoard();status();
+  // Old saves may contain geometrically valid but incorrectly colored placements.
+  if(game.pieces.some(p=>p.at&&!colorMatches(stage,p,...p.at,mask)))status(tr('毛色・模様を合わせて置こう。','Match the coat pattern.'));
 }
 function status(message=''){
   const locked=Boolean(game.completing||game.completed);
@@ -402,7 +480,8 @@ function status(message=''){
   for(const id of ['rotate','flip-x','flip-y'])$(id).disabled=locked||!selected||Boolean(selected.at);
   $('remove').disabled=locked||!selected?.at;
   $('undo').disabled=locked||!game.history.length;
-  $('hint').disabled=locked||game.mode==='nohint';
+  $('hint').hidden=game.mode==='nohint'||save.settings.hints===false;
+  $('hint').disabled=locked||$('hint').hidden;
   $('reset').disabled=locked;
   for(const tile of $('tray').children)tile.disabled=locked;
 }
@@ -437,12 +516,18 @@ function undo(){
   const operation=game.history.pop();if(!operation)return;
   Object.assign(game,operation,{hint:null,hover:null});saveBoard();refresh();
 }
-function remove(){
-  if(!game||game.completing||game.completed)return;
-  const p=game.pieces[game.selected];if(!p?.at)return;
-  checkpoint();p.at=null;saveBoard();refresh();
-  $('tray').querySelector('[data-piece="'+game.selected+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+function returnPiece(i){
+  if(!game||game.completing||game.completed)return false;
+  const p=game.pieces[i];if(!p?.at)return false;
+  checkpoint();p.at=null;game.selected=i;game.hover=null;
+  // A returned piece must be visible even if the previous filter excluded it.
+  if(game.tray.shape&&game.tray.shape!==p.label){game.tray.shape='';const field=document.querySelector('[data-filter=shape]');if(field)field.value='';}
+  if(game.tray.color&&(game.stage.challenge||pieceCoat(game.stage,i)!==game.tray.color)){game.tray.color='';const field=document.querySelector('[data-filter=color]');if(field)field.value='';}
+  saveBoard();refresh();
+  $('tray').querySelector('[data-piece="'+i+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  return true;
 }
+function remove(){return returnPiece(game?.selected);}
 function restart(){
   if(!game||game.completing||game.completed)return;
   if(!confirm(tr('この盤面を最初からやり直しますか？','Restart this board?')))return;
@@ -450,7 +535,7 @@ function restart(){
 }
 function hint(){
   if(!game||game.completing||game.completed)return;
-  if(game.mode==='nohint')return;
+  if(game.mode==='nohint'||save.settings.hints===false)return;
   const taken=occupancy(game.pieces);
   const preferred=[game.selected,...game.pieces.map((_,i)=>i)].filter(i=>i>=0&&!game.pieces[i].at);
   const match=preferred.find(i=>{const points=game.stage.solution[i][1];return points.every(([x,y])=>!taken.has(key(x,y)));});
@@ -475,9 +560,10 @@ function place(i,target){
     if(save.settings.vibration){if(window.DOG_NATIVE)nativeMessage('haptic',{type:'invalid'});else navigator.vibrate?.(18);}
     return false;
   }
+  if(!colorMatches(game.stage,p,...target,game.mask)){status(tr('毛色・模様を合わせて置こう。','Match the coat pattern.'));return false;}
   if(p.at&&p.at[0]===target[0]&&p.at[1]===target[1])return true;
   checkpoint();game.moves++;p.at=target;game.selected=i;game.hover=null;
-  if(solved(game.pieces,game.mask)){
+  if(completePlacement(game.stage,game.pieces,game.mask)){
     const s=game.stage;
     if(s.training){game.completed=true;save.trained=true;persist();refresh(tr('練習完了！','Practice complete!'));button(tr('次へ','Next'),()=>game.mode==='onboarding'?start(stageFor(0,0)):show('home'),$('guide').parentElement,'primary');return true;}
     if(game.mode==='nohint'){
@@ -494,7 +580,7 @@ function place(i,target){
   return true;
 }
 function renderTray(){
-  const tray=$('tray'),scroll=tray.scrollLeft;tray.replaceChildren();
+  const tray=$('tray'),scroll=tray.scrollLeft,scrollTop=tray.scrollTop;tray.replaceChildren();
   for(const [i,p] of trayEntries()){
     const tile=button('',()=>selectPiece(i),tray,'piece'+(p.at?' used':''));
     tile.dataset.piece=i;
@@ -506,14 +592,17 @@ function renderTray(){
     const cell=Math.min(80/w,60/h);
     drawPiece(ctx,p,cell,(100-w*cell)/2,(78-h*cell)/2);
     tile.onpointerdown=e=>{
-      if(!game||game.completing||game.completed||!e.isPrimary||e.button!==0)return;
+      if(!game||game.drag||game.completing||game.completed||!e.isPrimary||e.button!==0)return;
+      e.preventDefault();
       selectPiece(i);
       tile.setPointerCapture(e.pointerId);
-      game.drag={id:e.pointerId,i,start:[e.clientX,e.clientY],fromTray:true};
+      game.drag={id:e.pointerId,i,start:[e.clientX,e.clientY],fromTray:true,tile};
+      tile.classList.add('held');
     };
-    tile.onpointermove=dragMove;tile.onpointerup=dragEnd;tile.onpointercancel=cancelDrag;
+    tile.onpointermove=dragMove;tile.onpointerup=dragEnd;
+    tile.onpointercancel=tile.onlostpointercapture=e=>{if(game?.drag?.id===e.pointerId)cancelDrag();};
   }
-  tray.scrollLeft=scroll;
+  tray.scrollLeft=scroll;tray.scrollTop=scrollTop;
   previewPiece();
 }
 function drawPiece(ctx,p,cell,ox,oy){
@@ -535,7 +624,7 @@ function drawBoard(){
   const base=Math.min((width-22)/stage.w,(height-60)/stage.h,41);
   const cell=base*zoom,x0=(width-stage.w*cell)/2+pan[0],y0=(height-stage.h*cell)/2+pan[1]+9;
   game.geom={cell,x0,y0,width,height};
-  const taken=occupancy(game.pieces), finished=solved(game.pieces,game.mask);
+  const taken=occupancy(game.pieces,game.drag?.active&&!game.drag.fromTray&&game.drag.outsideBoard?game.drag.i:-1), finished=completePlacement(game.stage,game.pieces,game.mask);
   for(let y=9;y<height;y+=15)for(let x=9;x<width;x+=15){ctx.fillStyle='#cbd8cc';ctx.fillRect(x,y,1.2,1.2);}
   for(const [x,y,pattern] of stage.pixels){
     const left=x0+x*cell,top=y0+y*cell;
@@ -551,7 +640,7 @@ function drawBoard(){
       }
     }
     else {
-      if(!stage.challenge&&game.mode!=='nohint'){
+      if(!stage.challenge&&game.mode!=='nohint'&&save.settings.hints!==false){
         // The exact solved mosaic is the guide, not a separate photo or an answer partition.
         ctx.save();
         ctx.fillStyle='#faf7ef';ctx.fillRect(left,top,cell+.5,cell+.5);
@@ -576,7 +665,7 @@ function drawBoard(){
   if(game.hover&&game.selected>=0){
     const [x,y]=game.hover;
     const p=game.pieces[game.selected];
-    overlay(ctx,p.cells.map(([a,b])=>[x+a,y+b]),valid(p.cells,x,y,game.mask,occupancy(game.pieces,game.selected)),false);
+    overlay(ctx,p.cells.map(([a,b])=>[x+a,y+b]),validPlacement(game.stage,p,x,y,game.mask,occupancy(game.pieces,game.selected)),false);
   }
 }
 function overlay(ctx,cells,ok,dashed){
@@ -614,24 +703,42 @@ function limitPan(){
 }
 function snap(i,x,y){
   const p=game.pieces[i],x1=Math.round(x),y1=Math.round(y),taken=occupancy(game.pieces,i);
-  let best=Math.min([.64,.83,1.10][save.settings.snap],Math.hypot(x1-x,y1-y)+[.07,.28,.48][save.settings.snap]),result=[x1,y1];
+  let best=Math.min(FIXED_SNAP_RADIUS,Math.hypot(x1-x,y1-y)+FIXED_SNAP_BIAS),result=[x1,y1];
   for(let a=x1-1;a<=x1+1;a++)for(let b=y1-1;b<=y1+1;b++){
     const distance=Math.hypot(a-x,b-y);
-    if(distance<best&&valid(p.cells,a,b,game.mask,taken)){result=[a,b];best=distance;}
+    if(distance<best&&validPlacement(game.stage,p,a,b,game.mask,taken)){result=[a,b];best=distance;}
   }
   return result;
+}
+// Use the finger, not the lifted ghost or snapped grid, to identify a return.
+// Include the selected-piece row and the whole tray, including the filter gap.
+function returnDropZone(clientX,clientY){
+  const tray=$('tray'),bar=document.querySelector('.traybar');
+  if(!tray||!bar)return false;
+  const a=bar.getBoundingClientRect(),b=tray.getBoundingClientRect(),board=$('board').getBoundingClientRect();
+  return clientX>=Math.min(a.left,b.left)-10&&clientX<=Math.max(a.right,b.right)+10&&
+    clientY>=Math.max(board.bottom+1,a.top-10)&&clientY<=b.bottom+12;
+}
+function markReturnZone(active){
+  $('tray')?.classList.toggle('return-ready',active);
+  document.querySelector('.traybar')?.classList.toggle('return-ready',active);
 }
 function dragMove(e){
   const drag=game?.drag;
   if(!drag||e.pointerId!==drag.id||!game.geom)return;
-  if(!drag.active && Math.hypot(e.clientX-drag.start[0],e.clientY-drag.start[1])<6)return;
+  if(!drag.active && Math.hypot(e.clientX-drag.start[0],e.clientY-drag.start[1])<3)return;
   drag.active=true;
   const p=game.pieces[drag.i], {x0,y0,cell}=game.geom;
   const width=1+Math.max(...p.cells.map(c=>c[0])),height=1+Math.max(...p.cells.map(c=>c[1]));
   const ox=drag.fromTray?width*cell/2:(drag.grab?.[0]+.5)*cell;
-  const oy=drag.fromTray?height*cell+(e.pointerType==='touch'?[9,18,31][save.settings.lift]:10):(drag.grab?.[1]+.5)*cell+(e.pointerType==='touch'?[9,18,31][save.settings.lift]:0);
+  const oy=drag.fromTray?height*cell+(e.pointerType==='touch'?FIXED_LIFT:10):(drag.grab?.[1]+.5)*cell+(e.pointerType==='touch'?FIXED_LIFT:0);
   const [x,y]=local(e.clientX,e.clientY);
-  if(drag.fromTray){
+  const placed=Boolean(p.at), returning=placed&&returnDropZone(e.clientX,e.clientY);
+  const outsideBoard=x<0||y<0||x>game.geom.width||y>game.geom.height;
+  const zoneChanged=drag.returning!==returning||drag.outsideBoard!==outsideBoard;
+  drag.returning=returning;drag.outsideBoard=outsideBoard;
+  if(zoneChanged)markReturnZone(returning);
+  if(drag.fromTray||placed){
     const ghost=drag.ghost||document.createElement('canvas');
     if(!drag.ghost){ghost.className='ghost';ghost.setAttribute('aria-hidden','true');document.body.append(ghost);drag.ghost=ghost;}
     const gw=Math.ceil(width*cell),gh=Math.ceil(height*cell);
@@ -642,24 +749,33 @@ function dragMove(e){
       const gctx=ghost.getContext('2d');gctx.setTransform(scale,0,0,scale,0,0);
       drawPiece(gctx,p,cell,0,0);drag.ghostCell=cell;drag.ghostOrientation=p.orientation;
     }
-    ghost.style.left=e.clientX-ox+'px';ghost.style.top=e.clientY-oy+'px';
-    ghost.hidden=x>=0&&y>=0&&x<=game.geom.width&&y<=game.geom.height+12;
+    ghost.style.transform=`translate3d(${e.clientX-ox}px,${e.clientY-oy}px,0)`;
+    ghost.hidden=!returning&&!outsideBoard;
   }
-  game.hover=snap(drag.i,(x-ox-x0)/cell,(y-oy-y0)/cell);drawBoard();
+  // Board-origin drags never snap outside the board; return targets win over snap.
+  // Keep the original generous placement tolerance for unused tray pieces.
+  const next=returning||(!drag.fromTray&&outsideBoard)?null:snap(drag.i,(x-ox-x0)/cell,(y-oy-y0)/cell);
+  const changed=zoneChanged||Boolean(next)!==Boolean(game.hover)||(next&&game.hover&&(next[0]!==game.hover[0]||next[1]!==game.hover[1]));
+  game.hover=next;
+  if(changed||!drag.previewDrawn){drag.previewDrawn=true;if(!drag.frame)drag.frame=requestAnimationFrame(()=>{drag.frame=0;if(game?.drag===drag)drawBoard();});}
 }
 function cancelDrag(){
   if(!game)return;
-  game.drag?.ghost?.remove();game.drag=null;game.hover=null;drawBoard();
+  const drag=game.drag;
+  if(drag?.frame)cancelAnimationFrame(drag.frame);
+  drag?.tile?.classList.remove('held');drag?.ghost?.remove();markReturnZone(false);game.drag=null;game.hover=null;drawBoard();
 }
 function dragEnd(e){
   const drag=game?.drag;
   if(!drag||e.pointerId!==drag.id)return;
   if(drag.active)dragMove(e);
   const target=game.hover;
+  const returning=drag.active&&Boolean(game.pieces[drag.i]?.at)&&returnDropZone(e.clientX,e.clientY);
   cancelDrag();
+  if(returning){returnPiece(drag.i);return;}
   if(drag.active&&target){
     const [x,y]=local(e.clientX,e.clientY), {width,height,cell}=game.geom;
-    if(x>=0&&x<=width&&y>=0&&y<=height+cell*5+12)place(drag.i,target);
+    if(x>=0&&x<=width&&y>=0&&y<=height+(drag.fromTray?cell*5+12:0))place(drag.i,target);
   }
 }
 function pinchInfo(){
@@ -706,6 +822,9 @@ function bindBoard(canvas){
     game.pointers.delete(e.pointerId);if(!game.pointers.size)game.pinch=null;
     game.panDrag=null;cancelDrag();
   };
+  canvas.onlostpointercapture=e=>{
+    if(game?.drag?.id===e.pointerId){game.pointers.delete(e.pointerId);cancelDrag();}
+  };
   canvas.onkeydown=e=>{
     const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
     if(!game||game.completing||game.completed||game.selected<0||(!moves[e.key]&&e.key!=='Enter'))return;
@@ -719,4 +838,5 @@ $('brand').onclick=()=>show('home');
 $('top-settings').onclick=()=>show('settings');
 show('home');
 try {opening();} catch {}
+if(window.DOG_NATIVE)nativeMessage('proEntitlement');
 if('serviceWorker' in navigator && ['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});

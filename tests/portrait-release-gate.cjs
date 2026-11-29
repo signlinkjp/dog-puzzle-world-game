@@ -1,0 +1,4 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const box={window:{}};vm.createContext(box);for(const name of ['stages.js','breeds.js','portraits.js'])vm.runInContext(fs.readFileSync('dist/'+name,'utf8'),box);
+const breeds=box.window.BREEDS;const needed=breeds.map((_,dog)=>box.window.STAGES.find(s=>!s.challenge&&s.dog===dog&&s.pose===1)).filter(Boolean);const missing=needed.filter(s=>{const a=box.DOG_PORTRAITS?.[s.id];return !a||a.dog!==s.dog||a.pose!==s.pose||!['full','thumb'].every(k=>a[k]&&fs.existsSync('dist/'+a[k]));});
+console.log('Representative stand-photo coverage:',needed.length-missing.length,'/',breeds.length,'Missing:',missing.map(s=>s.id).join(', '));assert.equal(missing.length,0,'RELEASE HOLD: each breed needs a completed stand photo');

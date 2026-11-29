@@ -1,0 +1,64 @@
+﻿stage_id,breed_ja,breed_en,pose_ja,pose_en,coat,facing,asset_status,full_filename,thumb_filename
+19-0,ヨークシャー・テリア,Yorkshire Terrier,おすわり,Sit,Black and tan,left,PENDING,portrait-dog-stage-19-0-full.webp,portrait-dog-stage-19-0-thumb.webp
+19-1,ヨークシャー・テリア,Yorkshire Terrier,立つ,Stand,Black and tan,left,PENDING,portrait-dog-stage-19-1-full.webp,portrait-dog-stage-19-1-thumb.webp
+19-2,ヨークシャー・テリア,Yorkshire Terrier,伏せる,Lie down,Black and tan,left,PENDING,portrait-dog-stage-19-2-full.webp,portrait-dog-stage-19-2-thumb.webp
+20-0,シー・ズー,Shih Tzu,おすわり,Sit,White and brown,left,PENDING,portrait-dog-stage-20-0-full.webp,portrait-dog-stage-20-0-thumb.webp
+20-1,シー・ズー,Shih Tzu,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-20-1-full.webp,portrait-dog-stage-20-1-thumb.webp
+20-2,シー・ズー,Shih Tzu,伏せる,Lie down,White and brown,left,PENDING,portrait-dog-stage-20-2-full.webp,portrait-dog-stage-20-2-thumb.webp
+21-0,ミニチュア・シュナウザー,Miniature Schnauzer,おすわり,Sit,Gray,left,PENDING,portrait-dog-stage-21-0-full.webp,portrait-dog-stage-21-0-thumb.webp
+21-1,ミニチュア・シュナウザー,Miniature Schnauzer,立つ,Stand,Gray,left,PENDING,portrait-dog-stage-21-1-full.webp,portrait-dog-stage-21-1-thumb.webp
+21-2,ミニチュア・シュナウザー,Miniature Schnauzer,伏せる,Lie down,Gray,left,PENDING,portrait-dog-stage-21-2-full.webp,portrait-dog-stage-21-2-thumb.webp
+22-0,ビション・フリーゼ,Bichon Frise,おすわり,Sit,White,left,PENDING,portrait-dog-stage-22-0-full.webp,portrait-dog-stage-22-0-thumb.webp
+22-1,ビション・フリーゼ,Bichon Frise,立つ,Stand,White,left,PENDING,portrait-dog-stage-22-1-full.webp,portrait-dog-stage-22-1-thumb.webp
+22-2,ビション・フリーゼ,Bichon Frise,伏せる,Lie down,White,left,PENDING,portrait-dog-stage-22-2-full.webp,portrait-dog-stage-22-2-thumb.webp
+23-0,キャバリア・キング・チャールズ・スパニエル,Cavalier King Charles Spaniel,おすわり,Sit,White and brown,left,PENDING,portrait-dog-stage-23-0-full.webp,portrait-dog-stage-23-0-thumb.webp
+23-1,キャバリア・キング・チャールズ・スパニエル,Cavalier King Charles Spaniel,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-23-1-full.webp,portrait-dog-stage-23-1-thumb.webp
+23-2,キャバリア・キング・チャールズ・スパニエル,Cavalier King Charles Spaniel,伏せる,Lie down,White and brown,left,PENDING,portrait-dog-stage-23-2-full.webp,portrait-dog-stage-23-2-thumb.webp
+24-0,ボストン・テリア,Boston Terrier,おすわり,Sit,Black and white,left,PENDING,portrait-dog-stage-24-0-full.webp,portrait-dog-stage-24-0-thumb.webp
+24-1,ボストン・テリア,Boston Terrier,立つ,Stand,Black and white,left,PENDING,portrait-dog-stage-24-1-full.webp,portrait-dog-stage-24-1-thumb.webp
+24-2,ボストン・テリア,Boston Terrier,伏せる,Lie down,Black and white,left,PENDING,portrait-dog-stage-24-2-full.webp,portrait-dog-stage-24-2-thumb.webp
+25-0,ジャック・ラッセル・テリア,Jack Russell Terrier,おすわり,Sit,White and brown,left,PENDING,portrait-dog-stage-25-0-full.webp,portrait-dog-stage-25-0-thumb.webp
+25-1,ジャック・ラッセル・テリア,Jack Russell Terrier,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-25-1-full.webp,portrait-dog-stage-25-1-thumb.webp
+25-2,ジャック・ラッセル・テリア,Jack Russell Terrier,伏せる,Lie down,White and brown,left,PENDING,portrait-dog-stage-25-2-full.webp,portrait-dog-stage-25-2-thumb.webp
+26-0,ウエスト・ハイランド・ホワイト・テリア,West Highland White Terrier,おすわり,Sit,White,left,PENDING,portrait-dog-stage-26-0-full.webp,portrait-dog-stage-26-0-thumb.webp
+26-1,ウエスト・ハイランド・ホワイト・テリア,West Highland White Terrier,立つ,Stand,White,left,PENDING,portrait-dog-stage-26-1-full.webp,portrait-dog-stage-26-1-thumb.webp
+26-2,ウエスト・ハイランド・ホワイト・テリア,West Highland White Terrier,伏せる,Lie down,White,left,PENDING,portrait-dog-stage-26-2-full.webp,portrait-dog-stage-26-2-thumb.webp
+27-0,スコティッシュ・テリア,Scottish Terrier,おすわり,Sit,Solid black,left,PENDING,portrait-dog-stage-27-0-full.webp,portrait-dog-stage-27-0-thumb.webp
+27-1,スコティッシュ・テリア,Scottish Terrier,立つ,Stand,Solid black,left,PENDING,portrait-dog-stage-27-1-full.webp,portrait-dog-stage-27-1-thumb.webp
+27-2,スコティッシュ・テリア,Scottish Terrier,伏せる,Lie down,Solid black,left,PENDING,portrait-dog-stage-27-2-full.webp,portrait-dog-stage-27-2-thumb.webp
+28-0,イングリッシュ・コッカー・スパニエル,English Cocker Spaniel,おすわり,Sit,Golden,left,PENDING,portrait-dog-stage-28-0-full.webp,portrait-dog-stage-28-0-thumb.webp
+28-1,イングリッシュ・コッカー・スパニエル,English Cocker Spaniel,立つ,Stand,Golden,left,PENDING,portrait-dog-stage-28-1-full.webp,portrait-dog-stage-28-1-thumb.webp
+28-2,イングリッシュ・コッカー・スパニエル,English Cocker Spaniel,伏せる,Lie down,Golden,left,PENDING,portrait-dog-stage-28-2-full.webp,portrait-dog-stage-28-2-thumb.webp
+29-0,アメリカン・コッカー・スパニエル,American Cocker Spaniel,おすわり,Sit,Cream,left,PENDING,portrait-dog-stage-29-0-full.webp,portrait-dog-stage-29-0-thumb.webp
+29-1,アメリカン・コッカー・スパニエル,American Cocker Spaniel,立つ,Stand,Cream,left,PENDING,portrait-dog-stage-29-1-full.webp,portrait-dog-stage-29-1-thumb.webp
+29-2,アメリカン・コッカー・スパニエル,American Cocker Spaniel,伏せる,Lie down,Cream,left,PENDING,portrait-dog-stage-29-2-full.webp,portrait-dog-stage-29-2-thumb.webp
+30-0,ロットワイラー,Rottweiler,おすわり,Sit,Black and tan,left,PENDING,portrait-dog-stage-30-0-full.webp,portrait-dog-stage-30-0-thumb.webp
+30-1,ロットワイラー,Rottweiler,立つ,Stand,Black and tan,left,PENDING,portrait-dog-stage-30-1-full.webp,portrait-dog-stage-30-1-thumb.webp
+30-2,ロットワイラー,Rottweiler,伏せる,Lie down,Black and tan,left,PENDING,portrait-dog-stage-30-2-full.webp,portrait-dog-stage-30-2-thumb.webp
+31-0,ドーベルマン,Dobermann,おすわり,Sit,Black and tan,left,PENDING,portrait-dog-stage-31-0-full.webp,portrait-dog-stage-31-0-thumb.webp
+31-1,ドーベルマン,Dobermann,立つ,Stand,Black and tan,left,PENDING,portrait-dog-stage-31-1-full.webp,portrait-dog-stage-31-1-thumb.webp
+31-2,ドーベルマン,Dobermann,伏せる,Lie down,Black and tan,left,PENDING,portrait-dog-stage-31-2-full.webp,portrait-dog-stage-31-2-thumb.webp
+32-0,ボクサー,Boxer,おすわり,Sit,Fawn,left,PENDING,portrait-dog-stage-32-0-full.webp,portrait-dog-stage-32-0-thumb.webp
+32-1,ボクサー,Boxer,立つ,Stand,Fawn,left,PENDING,portrait-dog-stage-32-1-full.webp,portrait-dog-stage-32-1-thumb.webp
+32-2,ボクサー,Boxer,伏せる,Lie down,Fawn,left,PENDING,portrait-dog-stage-32-2-full.webp,portrait-dog-stage-32-2-thumb.webp
+33-0,バーニーズ・マウンテン・ドッグ,Bernese Mountain Dog,おすわり,Sit,Tricolor,left,PENDING,portrait-dog-stage-33-0-full.webp,portrait-dog-stage-33-0-thumb.webp
+33-1,バーニーズ・マウンテン・ドッグ,Bernese Mountain Dog,立つ,Stand,Tricolor,left,PENDING,portrait-dog-stage-33-1-full.webp,portrait-dog-stage-33-1-thumb.webp
+33-2,バーニーズ・マウンテン・ドッグ,Bernese Mountain Dog,伏せる,Lie down,Tricolor,left,PENDING,portrait-dog-stage-33-2-full.webp,portrait-dog-stage-33-2-thumb.webp
+34-0,セント・バーナード,Saint Bernard,おすわり,Sit,White and brown,left,PENDING,portrait-dog-stage-34-0-full.webp,portrait-dog-stage-34-0-thumb.webp
+34-1,セント・バーナード,Saint Bernard,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-34-1-full.webp,portrait-dog-stage-34-1-thumb.webp
+34-2,セント・バーナード,Saint Bernard,伏せる,Lie down,White and brown,left,PENDING,portrait-dog-stage-34-2-full.webp,portrait-dog-stage-34-2-thumb.webp
+35-0,グレート・デーン,Great Dane,おすわり,Sit,Fawn,left,PENDING,portrait-dog-stage-35-0-full.webp,portrait-dog-stage-35-0-thumb.webp
+35-1,グレート・デーン,Great Dane,立つ,Stand,Fawn,left,PENDING,portrait-dog-stage-35-1-full.webp,portrait-dog-stage-35-1-thumb.webp
+35-2,グレート・デーン,Great Dane,伏せる,Lie down,Fawn,left,PENDING,portrait-dog-stage-35-2-full.webp,portrait-dog-stage-35-2-thumb.webp
+36-0,ニューファンドランド,Newfoundland,おすわり,Sit,Solid black,left,PENDING,portrait-dog-stage-36-0-full.webp,portrait-dog-stage-36-0-thumb.webp
+36-1,ニューファンドランド,Newfoundland,立つ,Stand,Solid black,left,PENDING,portrait-dog-stage-36-1-full.webp,portrait-dog-stage-36-1-thumb.webp
+36-2,ニューファンドランド,Newfoundland,伏せる,Lie down,Solid black,left,PENDING,portrait-dog-stage-36-2-full.webp,portrait-dog-stage-36-2-thumb.webp
+37-0,チャウ・チャウ,Chow Chow,おすわり,Sit,Red,left,PENDING,portrait-dog-stage-37-0-full.webp,portrait-dog-stage-37-0-thumb.webp
+37-1,チャウ・チャウ,Chow Chow,立つ,Stand,Red,left,PENDING,portrait-dog-stage-37-1-full.webp,portrait-dog-stage-37-1-thumb.webp
+37-2,チャウ・チャウ,Chow Chow,伏せる,Lie down,Red,left,PENDING,portrait-dog-stage-37-2-full.webp,portrait-dog-stage-37-2-thumb.webp
+38-0,ウィペット,Whippet,おすわり,Sit,Fawn,left,PENDING,portrait-dog-stage-38-0-full.webp,portrait-dog-stage-38-0-thumb.webp
+38-1,ウィペット,Whippet,立つ,Stand,Fawn,left,PENDING,portrait-dog-stage-38-1-full.webp,portrait-dog-stage-38-1-thumb.webp
+38-2,ウィペット,Whippet,伏せる,Lie down,Fawn,left,PENDING,portrait-dog-stage-38-2-full.webp,portrait-dog-stage-38-2-thumb.webp
+39-0,バセンジー,Basenji,おすわり,Sit,Red and white,left,PENDING,portrait-dog-stage-39-0-full.webp,portrait-dog-stage-39-0-thumb.webp
+39-1,バセンジー,Basenji,立つ,Stand,Red and white,left,PENDING,portrait-dog-stage-39-1-full.webp,portrait-dog-stage-39-1-thumb.webp
+39-2,バセンジー,Basenji,伏せる,Lie down,Red and white,left,PENDING,portrait-dog-stage-39-2-full.webp,portrait-dog-stage-39-2-thumb.webp

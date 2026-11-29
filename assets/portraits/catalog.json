@@ -1222,5 +1222,653 @@
     "pose": 1,
     "facing": "left",
     "source": "dog-stage-18-1-sable-gray.png"
+  },
+  {
+    "stage": "19-1",
+    "dog": 19,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-19-1.png"
+  },
+  {
+    "stage": "20-1",
+    "dog": 20,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-20-1.png"
+  },
+  {
+    "stage": "21-1",
+    "dog": 21,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-21-1.png"
+  },
+  {
+    "stage": "22-1",
+    "dog": 22,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-22-1.png"
+  },
+  {
+    "stage": "23-1",
+    "dog": 23,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-23-1.png"
+  },
+  {
+    "stage": "24-1",
+    "dog": 24,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-24-1.png"
+  },
+  {
+    "stage": "25-1",
+    "dog": 25,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-25-1.png"
+  },
+  {
+    "stage": "26-1",
+    "dog": 26,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-26-1.png"
+  },
+  {
+    "stage": "27-1",
+    "dog": 27,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-27-1.png"
+  },
+  {
+    "stage": "28-1",
+    "dog": 28,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-28-1.png"
+  },
+  {
+    "stage": "29-1",
+    "dog": 29,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-29-1.png"
+  },
+  {
+    "stage": "30-1",
+    "dog": 30,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-30-1.png"
+  },
+  {
+    "stage": "31-1",
+    "dog": 31,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-31-1.png"
+  },
+  {
+    "stage": "32-1",
+    "dog": 32,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-32-1.png"
+  },
+  {
+    "stage": "33-1",
+    "dog": 33,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-33-1.png"
+  },
+  {
+    "stage": "34-1",
+    "dog": 34,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-34-1.png"
+  },
+  {
+    "stage": "35-1",
+    "dog": 35,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-35-1.png"
+  },
+  {
+    "stage": "36-1",
+    "dog": 36,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-36-1.png"
+  },
+  {
+    "stage": "37-1",
+    "dog": 37,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-37-1.png"
+  },
+  {
+    "stage": "38-1",
+    "dog": 38,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-38-1.png"
+  },
+  {
+    "stage": "39-1",
+    "dog": 39,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-39-1.png"
+  },
+  {
+    "stage": "40-1",
+    "dog": 40,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-40-1.png"
+  },
+  {
+    "stage": "41-1",
+    "dog": 41,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-41-1.png"
+  },
+  {
+    "stage": "42-1",
+    "dog": 42,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-42-1.png"
+  },
+  {
+    "stage": "43-1",
+    "dog": 43,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-43-1.png"
+  },
+  {
+    "stage": "44-1",
+    "dog": 44,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-44-1.png"
+  },
+  {
+    "stage": "45-1",
+    "dog": 45,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-45-1.png"
+  },
+  {
+    "stage": "46-1",
+    "dog": 46,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-46-1.png"
+  },
+  {
+    "stage": "47-1",
+    "dog": 47,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-47-1.png"
+  },
+  {
+    "stage": "48-1",
+    "dog": 48,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-48-1.png"
+  },
+  {
+    "stage": "49-1",
+    "dog": 49,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-49-1.png"
+  },
+  {
+    "stage": "50-1",
+    "dog": 50,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-50-1.png"
+  },
+  {
+    "stage": "51-1",
+    "dog": 51,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-51-1.png"
+  },
+  {
+    "stage": "52-1",
+    "dog": 52,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-52-1.png"
+  },
+  {
+    "stage": "53-1",
+    "dog": 53,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-53-1.png"
+  },
+  {
+    "stage": "54-1",
+    "dog": 54,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-54-1.png"
+  },
+  {
+    "stage": "55-1",
+    "dog": 55,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-55-1.png"
+  },
+  {
+    "stage": "56-1",
+    "dog": 56,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-56-1.png"
+  },
+  {
+    "stage": "57-1",
+    "dog": 57,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-57-1.png"
+  },
+  {
+    "stage": "58-1",
+    "dog": 58,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-58-1.png"
+  },
+  {
+    "stage": "59-1",
+    "dog": 59,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-59-1.png"
+  },
+  {
+    "stage": "60-1",
+    "dog": 60,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-60-1.png"
+  },
+  {
+    "stage": "61-1",
+    "dog": 61,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-61-1.png"
+  },
+  {
+    "stage": "62-1",
+    "dog": 62,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-62-1.png"
+  },
+  {
+    "stage": "63-1",
+    "dog": 63,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-63-1.png"
+  },
+  {
+    "stage": "64-1",
+    "dog": 64,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-64-1.png"
+  },
+  {
+    "stage": "65-1",
+    "dog": 65,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-65-1.png"
+  },
+  {
+    "stage": "66-1",
+    "dog": 66,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-66-1.png"
+  },
+  {
+    "stage": "67-1",
+    "dog": 67,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-67-1.png"
+  },
+  {
+    "stage": "68-1",
+    "dog": 68,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-68-1.png"
+  },
+  {
+    "stage": "69-1",
+    "dog": 69,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-69-1.png"
+  },
+  {
+    "stage": "70-1",
+    "dog": 70,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-70-1.png"
+  },
+  {
+    "stage": "71-1",
+    "dog": 71,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-71-1.png"
+  },
+  {
+    "stage": "72-1",
+    "dog": 72,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-72-1.png"
+  },
+  {
+    "stage": "73-1",
+    "dog": 73,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-73-1.png"
+  },
+  {
+    "stage": "74-1",
+    "dog": 74,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-74-1.png"
+  },
+  {
+    "stage": "75-1",
+    "dog": 75,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-75-1.png"
+  },
+  {
+    "stage": "76-1",
+    "dog": 76,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-76-1.png"
+  },
+  {
+    "stage": "77-1",
+    "dog": 77,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-77-1.png"
+  },
+  {
+    "stage": "78-1",
+    "dog": 78,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-78-1.png"
+  },
+  {
+    "stage": "79-1",
+    "dog": 79,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-79-1.png"
+  },
+  {
+    "stage": "80-1",
+    "dog": 80,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-80-1.png"
+  },
+  {
+    "stage": "81-1",
+    "dog": 81,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-81-1.png"
+  },
+  {
+    "stage": "82-1",
+    "dog": 82,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-82-1.png"
+  },
+  {
+    "stage": "83-1",
+    "dog": 83,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-83-1.png"
+  },
+  {
+    "stage": "84-1",
+    "dog": 84,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-84-1.png"
+  },
+  {
+    "stage": "85-1",
+    "dog": 85,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-85-1.png"
+  },
+  {
+    "stage": "86-1",
+    "dog": 86,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-86-1.png"
+  },
+  {
+    "stage": "87-1",
+    "dog": 87,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-87-1.png"
+  },
+  {
+    "stage": "88-1",
+    "dog": 88,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-88-1.png"
+  },
+  {
+    "stage": "89-1",
+    "dog": 89,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-89-1.png"
+  },
+  {
+    "stage": "90-1",
+    "dog": 90,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-90-1.png"
+  },
+  {
+    "stage": "91-1",
+    "dog": 91,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-91-1.png"
+  },
+  {
+    "stage": "92-1",
+    "dog": 92,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-92-1.png"
+  },
+  {
+    "stage": "93-1",
+    "dog": 93,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-93-1.png"
+  },
+  {
+    "stage": "94-1",
+    "dog": 94,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-94-1.png"
+  },
+  {
+    "stage": "95-1",
+    "dog": 95,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-95-1.png"
+  },
+  {
+    "stage": "96-1",
+    "dog": 96,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-96-1.png"
+  },
+  {
+    "stage": "97-1",
+    "dog": 97,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-97-1.png"
+  },
+  {
+    "stage": "98-1",
+    "dog": 98,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-98-1.png"
+  },
+  {
+    "stage": "99-1",
+    "dog": 99,
+    "coat": "classic",
+    "pose": 1,
+    "facing": "left",
+    "source": "portrait-dog-stage-99-1.png"
   }
 ]

@@ -1,0 +1,101 @@
+﻿id,tier,breed_ja,breed_en,unique_poses,stage_instances,poses,photo_portrait_count,photo_status,icon_pose_count
+0,無料,柴犬,Shiba Inu,5,8,座る/立つ/伏せる/歩く/走る,13,既存写真あり,0
+1,無料,秋田犬,Akita,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+2,無料,チワワ,Chihuahua,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+3,無料,トイプードル,Toy Poodle,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+4,無料,ポメラニアン,Pomeranian,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+5,無料,ダックスフンド,Dachshund,5,5,座る/立つ/伏せる/歩く/走る,10,既存写真あり,0
+6,無料,ウェルシュ・コーギー,Pembroke Welsh Corgi,5,5,座る/立つ/伏せる/歩く/走る,10,既存写真あり,0
+7,無料,フレンチブルドッグ,French Bulldog,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+8,無料,シベリアンハスキー,Siberian Husky,5,5,座る/立つ/伏せる/歩く/走る,10,既存写真あり,0
+9,無料,ゴールデンレトリバー,Golden Retriever,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+10,無料,ダルメシアン,Dalmatian,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+11,無料,ビーグル,Beagle,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+12,無料,ラブラドール・レトリーバー,Labrador Retriever,5,6,座る/立つ/伏せる/歩く/走る,11,既存写真あり,0
+13,無料,ボーダー・コリー,Border Collie,5,5,座る/立つ/伏せる/歩く/走る,10,既存写真あり,0
+14,無料,パグ,Pug,5,5,座る/立つ/伏せる/歩く/走る,5,既存写真あり,0
+15,無料,サモエド,Samoyed,5,6,座る/立つ/伏せる/歩く/走る,11,既存写真あり,0
+16,無料,パピヨン,Papillon,5,6,座る/立つ/伏せる/歩く/走る,11,既存写真あり,0
+17,無料,マルチーズ,Maltese,5,5,座る/立つ/伏せる/歩く/走る,10,既存写真あり,0
+18,無料,ジャーマン・シェパード・ドッグ,German Shepherd Dog,5,7,座る/立つ/伏せる/歩く/走る,12,既存写真あり,0
+19,Pro,ヨークシャー・テリア,Yorkshire Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+20,Pro,シー・ズー,Shih Tzu,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+21,Pro,ミニチュア・シュナウザー,Miniature Schnauzer,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+22,Pro,ビション・フリーゼ,Bichon Frise,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+23,Pro,キャバリア・キング・チャールズ・スパニエル,Cavalier King Charles Spaniel,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+24,Pro,ボストン・テリア,Boston Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+25,Pro,ジャック・ラッセル・テリア,Jack Russell Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+26,Pro,ウエスト・ハイランド・ホワイト・テリア,West Highland White Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+27,Pro,スコティッシュ・テリア,Scottish Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+28,Pro,イングリッシュ・コッカー・スパニエル,English Cocker Spaniel,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+29,Pro,アメリカン・コッカー・スパニエル,American Cocker Spaniel,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+30,Pro,ロットワイラー,Rottweiler,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+31,Pro,ドーベルマン,Dobermann,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+32,Pro,ボクサー,Boxer,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+33,Pro,バーニーズ・マウンテン・ドッグ,Bernese Mountain Dog,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+34,Pro,セント・バーナード,Saint Bernard,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+35,Pro,グレート・デーン,Great Dane,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+36,Pro,ニューファンドランド,Newfoundland,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+37,Pro,チャウ・チャウ,Chow Chow,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+38,Pro,ウィペット,Whippet,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+39,Pro,バセンジー,Basenji,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+40,Pro,オーストラリアン・シェパード,Australian Shepherd,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+41,Pro,シェットランド・シープドッグ,Shetland Sheepdog,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+42,Pro,ラフ・コリー,Rough Collie,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+43,Pro,ベルジアン・シェパード・ドッグ（マリノア）,Belgian Shepherd Dog (Malinois),3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+44,Pro,オーストラリアン・キャトル・ドッグ,Australian Cattle Dog,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+45,Pro,オールド・イングリッシュ・シープドッグ,Old English Sheepdog,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+46,Pro,アラスカン・マラミュート,Alaskan Malamute,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+47,Pro,グレート・ピレニーズ,Great Pyrenees,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+48,Pro,バセット・ハウンド,Basset Hound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+49,Pro,ブラッドハウンド,Bloodhound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+50,Pro,イタリアン・グレーハウンド,Italian Greyhound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+51,Pro,ローデシアン・リッジバック,Rhodesian Ridgeback,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+52,Pro,アフガン・ハウンド,Afghan Hound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+53,Pro,サルーキ,Saluki,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+54,Pro,ジャパニーズ・スピッツ,Japanese Spitz,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+55,Pro,狆,Japanese Chin,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+56,Pro,ペキニーズ,Pekingese,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+57,Pro,ラサ・アプソ,Lhasa Apso,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+58,Pro,ハバニーズ,Havanese,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+59,Pro,コトン・ド・テュレアール,Coton de Tulear,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+60,Pro,ボロニーズ,Bolognese,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+61,Pro,イングリッシュ・ブルドッグ,Bulldog,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+62,Pro,ブル・テリア,Bull Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+63,Pro,スタッフォードシャー・ブル・テリア,Staffordshire Bull Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+64,Pro,アメリカン・スタッフォードシャー・テリア,American Staffordshire Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+65,Pro,シャー・ペイ,Chinese Shar-Pei,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+66,Pro,ブルマスティフ,Bullmastiff,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+67,Pro,イングリッシュ・マスティフ,English Mastiff,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+68,Pro,カネ・コルソ,Cane Corso,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+69,Pro,ドゴ・アルヘンティーノ,Dogo Argentino,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+70,Pro,レオンベルガー,Leonberger,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+71,Pro,グレーター・スイス・マウンテン・ドッグ,Greater Swiss Mountain Dog,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+72,Pro,イングリッシュ・スプリンガー・スパニエル,English Springer Spaniel,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+73,Pro,アイリッシュ・セター,Irish Setter,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+74,Pro,イングリッシュ・セター,English Setter,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+75,Pro,ワイマラナー,Weimaraner,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+76,Pro,ジャーマン・ショートヘアード・ポインター,German Shorthaired Pointer,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+77,Pro,ブルターニュ・スパニエル,Brittany,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+78,Pro,イングリッシュ・ポインター,English Pointer,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+79,Pro,チェサピーク・ベイ・レトリーバー,Chesapeake Bay Retriever,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+80,Pro,フラットコーテッド・レトリーバー,Flat-Coated Retriever,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+81,Pro,カーリーコーテッド・レトリーバー,Curly-Coated Retriever,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+82,Pro,ノヴァ・スコシア・ダック・トーリング・レトリーバー,Nova Scotia Duck Tolling Retriever,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+83,Pro,コモンドール,Komondor,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+84,Pro,フィニッシュ・スピッツ,Finnish Spitz,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+85,Pro,ノルウェジアン・エルクハウンド,Norwegian Elkhound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+86,Pro,グレーハウンド,Greyhound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+87,Pro,アイリッシュ・ウルフハウンド,Irish Wolfhound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+88,Pro,スコティッシュ・ディアハウンド,Scottish Deerhound,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+89,Pro,ボーダー・テリア,Border Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+90,Pro,ケアーン・テリア,Cairn Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+91,Pro,ノーリッチ・テリア,Norwich Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+92,Pro,ノーフォーク・テリア,Norfolk Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+93,Pro,エアデール・テリア,Airedale Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+94,Pro,ウェルシュ・テリア,Welsh Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+95,Pro,ケリー・ブルー・テリア,Kerry Blue Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+96,Pro,アイリッシュ・ソフトコーテッド・ウィートン・テリア,Soft Coated Wheaten Terrier,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+97,Pro,スタンダード・シュナウザー,Standard Schnauzer,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+98,Pro,ジャイアント・シュナウザー,Giant Schnauzer,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3
+99,Pro,ポルトガル・ウォーター・ドッグ,Portuguese Water Dog,3,3,座る/立つ/伏せる,0,代表ポーズ写真PENDING,3

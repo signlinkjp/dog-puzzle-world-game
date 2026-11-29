@@ -1,0 +1,1 @@
+PASS: browser EASY/NORMAL/HARD, neutral color filters, hints, no auto placement

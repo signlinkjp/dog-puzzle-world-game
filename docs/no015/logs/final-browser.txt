@@ -1,0 +1,2 @@
+Representative browser decodes: 204
+PASS: real touch selection/rotation/tap placement/undo, completion lock, animated reward, full-screen zoom, book, collection after storage restore, representative inline image decodes

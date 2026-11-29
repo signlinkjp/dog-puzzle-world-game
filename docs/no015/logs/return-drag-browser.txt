@@ -1,0 +1,1 @@
+PASS: 12 place/return scenarios, both destinations, collapsed/expanded, EASY/NORMAL/HARD, filter reveal, undo and touch cancellation

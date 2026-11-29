@@ -22,10 +22,10 @@ run(`globalThis.legacyStageData=({legacySolution,previousPartition,archivedParti
   if(legacySolution)stage.solution=legacySolution;
   return stage;
 };`);
-assert.equal(run('stages.length'),153);
+assert.equal(run('stages.length'),396);
 assert.equal(run('challenges.length'),16);
-assert.equal(run('breeds.length'),19);
-assert.equal(run('new Set(stages.map(s=>s.id)).size'),153);
+assert.equal(run('breeds.length'),100);
+assert.equal(run('new Set(stages.map(s=>s.id)).size'),396);
 assert.equal(run('new Set(stages.flatMap(s=>s.solution.map(p=>p[0]))).size'),13);
 
 assert.equal(run(`[...stages,...challenges].every(s=>{
@@ -152,7 +152,7 @@ function originalStage({legacySolution,previousPartition,archivedPartitions,revi
 const original=JSON.parse(fs.readFileSync('v030-stages.js','utf8').trim().slice('window.STAGES='.length,-1));
 const stageFile=JSON.parse(fs.readFileSync('dist/stages.js','utf8').trim().slice('window.STAGES='.length,-1));
 for(const base of original)assert.deepEqual(originalStage(stageFile.find(stage=>stage.id===base.id)),base);
-assert.equal(run(`new Set(stages.map(s=>s.dog+':'+s.coat)).size`),27);
+assert.equal(run(`new Set(stages.map(s=>s.dog+':'+s.coat)).size`),108);
 assert.equal(run(`new Set(stages.map(s=>s.pose)).size`),10);
 assert.equal(run(`challenges.filter(s=>s.dogChallenge).length`),12);
 assert.equal(run(`[0,5,6,8,12,13,15,16,17,18].every(id=>new Set(stages.filter(s=>s.coat==='classic'&&s.dog===id).map(s=>JSON.stringify(s.image))).size===10)`),true);
@@ -170,7 +170,7 @@ assert.equal(run(`(()=>{
 })()`),true);
 
 const v050=JSON.parse(fs.readFileSync('v050-stages.js','utf8').trim().slice('window.STAGES='.length,-1));
-assert.deepEqual(stageFile.map(originalStage),v050);
+assert.deepEqual(stageFile.slice(0,v050.length).map(originalStage),v050);
 const revised=stageFile.filter(stage=>stage.revision>=1);
 assert.ok(revised.some(s=>s.solution.length===4));
 assert.ok(revised.some(s=>s.solution.length===10));
@@ -201,12 +201,12 @@ assert.equal(run(`(()=>{
   const versionZero=legacyPieces.map(({at,cells,orientation})=>({at,cells,orientation}));
   delete save.boards[s.id];
   const before=JSON.stringify(save.park);
-  applyImportedSave({boards:{[s.id]:versionZero},clears:{'0-0-sesame':true},settings:{snap:2,lift:1},records:{'0-0':9}});
+  applyImportedSave({boards:{[s.id]:versionZero},clears:{'0-0-sesame':true},settings:{snap:0,lift:1},records:{'0-0':9}});
   const restored=restoreBoard(s,mask,save.boards[s.id]);
   const unknown=restoreBoard(s,mask,{...revisionOne,revision:99});
   return restored.restored&&restored.stage.revision===0&&restored.pieces[0].at!==null&&
     save.boards[s.id].revision===0&&save.clears['0-0-sesame']&&save.records['0-0']===9&&
-    save.settings.snap===2&&save.settings.lift===1&&before===JSON.stringify(save.park)&&!unknown.restored;
+    save.settings.snap===2&&save.settings.lift===2&&before===JSON.stringify(save.park)&&!unknown.restored;
 })()`),true);
 const history=JSON.parse(fs.readFileSync('no001-first-partitions.json'));
 for(const s of revised.filter(stage=>stage.revision===2)){
@@ -227,7 +227,7 @@ for(const s of revised.filter(stage=>stage.revision===2)){
     return restored.restored&&restored.stage.revision===1&&restored.pieces[0].at!==null&&save.boards[latest.id].revision===1;
   })()`),true,s.id);
 }
-console.log('PASS: 169 valid tilings; all 16 pure challenges identical; artwork, mask and stage IDs preserved; revision 0/1/2/3 and corrupted-save fallback; `'+revised.length+'` revised dog stages.');
+console.log('PASS: 412 valid tilings; all 16 pure challenges identical; artwork, mask and stage IDs preserved; revision 0/1/2/3 and corrupted-save fallback; `'+revised.length+'` revised dog stages.');
 const allocation=JSON.parse(fs.readFileSync('docs/fix-001-audit.json'));
 assert.equal(allocation.groups.flatMap(group=>group.assignments).length,153);
 const boardsById=new Map(stageFile.map(stage=>[stage.id,stage]));
@@ -274,3 +274,11 @@ assert.equal(run(`Object.entries(globalThis.DOG_PORTRAITS).every(([id,entry])=>{
     !portraitFor({...stage,dog:-1}) && !portraitFor({...stage,coat:'invalid'});
 })`),true);
 assert.equal(run(`portraitFor({...stages[0],id:'missing-portrait-test'})`),null);
+
+// Legacy settings on load and export must always become strong.
+storage.set('dog-puzzle-world-v1',JSON.stringify({clears:{'0-0':true},boards:{},settings:{lift:0,snap:0,lang:1}}));
+const migrated=createRuntime();
+assert.equal(migrated('save.settings.lift===2&&save.settings.snap===2&&save.settings.lang===1&&save.clears["0-0"]'),true);
+assert.equal(migrated('FIXED_LIFT===31&&FIXED_SNAP_RADIUS===1.10&&FIXED_SNAP_BIAS===.48'),true);
+assert.equal(migrated('save.settings.lift=0;save.settings.snap=0;persist();save.settings.lift===2&&save.settings.snap===2'),true);
+console.log('PASS: legacy import, startup, persist and fixed strong handling values');

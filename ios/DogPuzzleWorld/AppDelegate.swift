@@ -2,6 +2,7 @@ import UIKit
 import WebKit
 import UniformTypeIdentifiers
 import AVFAudio
+import StoreKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -66,6 +67,86 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIDocume
     private var webView: WKWebView!
     private let relay = MessageRelay()
     private let limit = 2_000_000
+    // Non-consumable. Register this exact product ID in App Store Connect before release.
+    private let proProductID = "jp.signlink.DogPuzzleWorld.pro"
+    private var proProduct: Product?
+    private var proEntitled = false
+    private var proBusy = false
+    private var proResult = ""
+    private var proUpdates: Task<Void, Never>?
+
+    // StoreKit's verified transaction, not an imported save or an editable JS flag,
+    // is the source of entitlement. No AppStore.sync() on launch.
+    private func refreshEntitlement() async {
+        var owned = false
+        for await result in StoreKit.Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result,
+                  transaction.productID == proProductID,
+                  transaction.productType == .nonConsumable,
+                  transaction.revocationDate == nil else { continue }
+            owned = true
+        }
+        proEntitled = owned
+    }
+    private func publishProState() {
+        var state: [String: Any] = ["entitled": proEntitled, "busy": proBusy, "result": proResult,
+            "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+            "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""]
+        if let product = proProduct { state["price"] = product.displayPrice }
+        guard let data = try? JSONSerialization.data(withJSONObject: state),
+              let json = String(data: data, encoding: .utf8) else { return }
+        evaluate("window.dogProState?.(\(json))")
+    }
+    private func beginProUpdates() {
+        proUpdates = Task { [weak self] in
+            for await result in StoreKit.Transaction.updates {
+                guard !Task.isCancelled, let self else { return }
+                guard case .verified(let transaction) = result, transaction.productID == self.proProductID else { continue }
+                await self.refreshEntitlement()
+                await transaction.finish()
+                self.publishProState()
+            }
+        }
+    }
+    private func runProAction(_ action: String) {
+        guard !proBusy else { return }
+        proBusy = true; proResult = ""; publishProState()
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.proBusy = false; self.publishProState() }
+            do {
+                if action == "proStatus" {
+                    await self.refreshEntitlement()
+                    self.proProduct = try await Product.products(for: [self.proProductID]).first(where: { $0.id == self.proProductID && $0.type == .nonConsumable })
+                } else if action == "proEntitlement" {
+                    await self.refreshEntitlement()
+                } else if action == "proRestore" {
+                    try await AppStore.sync()
+                    await self.refreshEntitlement()
+                    self.proResult = self.proEntitled ? "success" : "none"
+                } else if action == "proPurchase" {
+                    await self.refreshEntitlement()
+                    if self.proEntitled { self.proResult = "success"; return }
+                    guard let product = self.proProduct, product.id == self.proProductID, product.type == .nonConsumable else { self.proResult = "error"; return }
+                    switch try await product.purchase() {
+                    case .success(let verification):
+                        guard case .verified(let transaction) = verification,
+                              transaction.productID == self.proProductID,
+                              transaction.productType == .nonConsumable,
+                              transaction.revocationDate == nil else { self.proResult = "error"; return }
+                        await self.refreshEntitlement()
+                        if self.proEntitled { await transaction.finish() }
+                        self.proResult = self.proEntitled ? "success" : "error"
+                    case .userCancelled: self.proResult = "cancelled"
+                    case .pending: self.proResult = "pending"
+                    @unknown default: self.proResult = "error"
+                    }
+                }
+            } catch { self.proResult = "error" }
+        }
+    }
+    deinit { proUpdates?.cancel() }
+
     private var saveURL: URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
             .first?.appendingPathComponent("DogPuzzleWorld/Progress.json")
@@ -103,6 +184,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIDocume
             webView.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: safe.trailingAnchor)
         ])
+        beginProUpdates()
         loadGame()
         NotificationCenter.default.addObserver(self, selector: #selector(background),
             name: UIApplication.willResignActiveNotification, object: nil)
@@ -124,6 +206,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIDocume
     }
     @objc private func foreground() {
         evaluate("window.dogNativeLifecycle?.(true)")
+        runProAction("proEntitlement")
     }
     @objc private func audioInterrupted(_ notification: Notification) {
         guard let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
@@ -150,7 +233,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIDocume
             decisionHandler(.allow)
             return
         }
-        if action.navigationType == .linkActivated, url.scheme == "https" {
+        if action.navigationType == .linkActivated, (url.scheme == "https" || url.absoluteString == "mailto:signlink.support@gmail.com") {
             UIApplication.shared.open(url)
         }
         decisionHandler(.cancel)
@@ -191,6 +274,20 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIDocume
         case "share":
             guard let data = payload(message) else { return }
             share(data)
+        case "shareApp":
+            guard presentedViewController == nil,
+                  let text = message["text"] as? String, !text.isEmpty,
+                  text.utf8.count <= 1024,
+                  let url = URL(string: "https://apps.apple.com/app/id6840310314") else { return }
+            let sheet = UIActivityViewController(activityItems: [text, url], applicationActivities: nil)
+            if let popover = sheet.popoverPresentationController {
+                popover.sourceView = view
+                popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+                popover.permittedArrowDirections = []
+            }
+            present(sheet, animated: true)
+        case "proStatus", "proEntitlement", "proPurchase", "proRestore":
+            runProAction(action)
         case "import":
             guard presentedViewController == nil else { return }
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json], asCopy: true)

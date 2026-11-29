@@ -8,7 +8,10 @@ const coatLabels={
   classic:['標準イラスト','Classic']
 };
 const classicCoats=[['赤','Red'],['赤','Red'],['フォーン','Fawn'],['茶','Brown'],['オレンジ','Orange'],['黒褐色','Black and tan'],['赤と白','Red and white'],['フォーン','Fawn'],['グレーと白','Gray and white'],['ゴールド','Golden'],['黒斑','Black spots'],['トライカラー','Tricolor'],['イエロー','Yellow'],['黒と白','Black and white'],['フォーン','Fawn'],['白','White'],['白と茶','White and brown'],['白','White'],['黒褐色','Black and tan']];
-function coatName(stage){return l(stage.coat==='classic'?classicCoats[stage.dog]:coatLabels[stage.coat]);}
+function coatName(stage){
+  const label = stage.coat === 'classic' ? classicCoats[stage.dog] : coatLabels[stage.coat];
+  return l(label || coatLabels.classic);
+}
 function pieceInk(stage,i,j){
   if(!stage.ink){
     const cells=new Map(stage.pixels.map(([x,y,pattern])=>[key(x,y),pattern]));
@@ -99,7 +102,7 @@ function renderChallenge(){
     const count=save.solutions[stage.id]?.length||0;
     const title=stage.dogChallenge?tr('犬型ペントミノ','Dog pentomino')+' · '+name(stage.dog):stage.challenge;
     const actions=document.createElement('div');actions.className='row challenge-row';list.append(actions);
-    button(title+'　'+tr('発見した解答 ','Solutions found ')+count+(stage.id==='pent-6x10'?' / 2339':''),()=>start(stage),actions,'secondary');
+    button(stageTitle(stage)+title+'　'+tr('発見した解答 ','Solutions found ')+count+(stage.id==='pent-6x10'?' / 2339':''),()=>start(stage),actions,'secondary');
     button(tr('解答一覧','Solution album'),()=>show('pent-album',index),actions,'back');
   }
 }
@@ -134,7 +137,7 @@ function celebrate(stage,first,newPose,saved){
   const dialog=$('celebrate');dialog.replaceChildren();
   dialog.classList.toggle('first-find',first&&!stage.challenge);
   const title=document.createElement('h2');
-  title.textContent=stage.challenge?tr('長方形完成！','Rectangle complete!'):first?tr('新しい犬を発見！','New dog discovered!'):newPose?tr('コレクションに追加！','Added to your collection!'):tr('パズル完成！','Puzzle complete!');
+  title.textContent=stage.dogChallenge?tr('パズル完成！','Puzzle complete!'):stage.challenge?tr('長方形完成！','Rectangle complete!'):first?tr('新しい犬を発見！','New dog discovered!'):newPose?tr('コレクションに追加！','Added to your collection!'):tr('パズル完成！','Puzzle complete!');
   dialog.append(title);
   if((!stage.challenge||stage.dogChallenge)&&!portraitFeature(dialog,stage)){
     const visual=document.createElement('canvas');visual.setAttribute('aria-hidden','true');art(visual,stage);dialog.append(visual);
@@ -307,8 +310,8 @@ function applyImportedSave(data){
   if(settings&&typeof settings==='object'){
     if(Number.isInteger(settings.lang)&&settings.lang>=0&&settings.lang<languageCodes.length)save.settings.lang=settings.lang;
     if(Number.isInteger(settings.size)&&settings.size>=0&&settings.size<=2)save.settings.size=settings.size;
-    for(const id of ['lift','snap'])if(Number.isInteger(settings[id])&&settings[id]>=0&&settings[id]<=2)save.settings[id]=settings[id];
-    for(const id of ['motion','sound','music','vibration'])if(typeof settings[id]==='boolean')save.settings[id]=settings[id];
+    fixHandlingSettings();
+    for(const id of ['motion','sound','music','vibration','hints'])if(typeof settings[id]==='boolean')save.settings[id]=settings[id];
   }
   for(const stage of [...stages,...challenges]){
     if(data.clears[stage.id]===true)save.clears[stage.id]=true;
@@ -347,4 +350,13 @@ function isCanonicalBoard(text,stage){
     return null;
   });
   return pieces.every(Boolean)&&canonicalSolution(pieces,stage.w,stage.h,stage.dogChallenge?mask:undefined)===text;
+}
+
+classicCoats.push(...[["黒褐色", "Black and tan"], ["白と茶", "White and brown"], ["灰色", "Gray"], ["白", "White"], ["白と茶", "White and brown"], ["黒と白", "Black and white"], ["白と茶", "White and brown"], ["白", "White"], ["黒", "Solid black"], ["ゴールド", "Golden"], ["クリーム", "Cream"], ["黒褐色", "Black and tan"], ["黒褐色", "Black and tan"], ["フォーン", "Fawn"], ["トライカラー", "Tricolor"], ["白と茶", "White and brown"], ["フォーン", "Fawn"], ["黒", "Solid black"], ["赤", "Red"], ["フォーン", "Fawn"], ["赤と白", "Red and white"]]);
+
+classicCoats[29] = coatLabels['solid-black'];
+
+// The breed table also supplies quiz distractors for the expanded catalog.
+for (let dog = classicCoats.length; dog < window.BREEDS.length; dog++) {
+  classicCoats.push(window.BREEDS[dog].coat);
 }

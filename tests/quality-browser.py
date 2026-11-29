@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,re,json
@@ -16,7 +17,7 @@ assetmap['icon.svg']='data:image/svg+xml;base64,'+base64.b64encode((D/'icon.svg'
 adapter='''<script>const mem={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=String(v),removeItem:k=>delete mem[k]}});const assets='''+json.dumps(assetmap)+''';window.__originalPhoto=assets['portrait-shiba-red-sit-full.webp'];const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set(v){d.set.call(this,assets[v]||v)}});</script>'''
 html=head+'</head>'+body.replace('</body>',adapter+''.join(scripts)+'</body>')
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
  page=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ja-JP',reduced_motion='reduce'); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(html,wait_until='load',timeout=25000)
  page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());save.settings.lang=0;save.settings.motion=true;document.querySelector('#brand img').src='icon.svg';start(stages[0])")
@@ -40,7 +41,7 @@ with sync_playwright() as p:
  assert page.locator('.detail .portrait-open').is_disabled()
  # All 153 portraits via file integrity checks; representative portraits via browser image decoding.
  page.evaluate("assets[portraitFor(stages[0]).full]=window.__originalPhoto")
- result=page.evaluate('''async()=>{let count=0;for(const s of stages.filter((s,i)=>i===0||i===stages.length-1||s.pose===1&&s.coat==="classic")){if(!portraitFor(s))throw Error(s.id);for(const size of ['thumb','full']){const im=portraitImage(s,size);im.loading="eager";await im.decode();if(!im.naturalWidth)throw Error(s.id);count++;}}return count}''')
+ result=page.evaluate('''async()=>{let count=0;for(const s of stages.filter((s,i)=>i===0||s.id==="18-1-sable-gray"||s.pose===1&&s.coat==="classic")){if(!portraitFor(s))throw Error(s.id);for(const size of ['thumb','full']){const im=portraitImage(s,size);im.loading="eager";await im.decode();if(!im.naturalWidth)throw Error(s.id);count++;}}return count}''')
  print("Browser image decodes:",result,flush=True)
  # Smoke layout at phone widths and all language and font settings on representative book & board.
  for w in (320,390,430):

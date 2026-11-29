@@ -1,0 +1,158 @@
+[
+  {
+    "stage": "40-1",
+    "sourceWebpSha256": "021fb1b2c947a21568fa87e487e5d176aaec7acbf3b53151a4de9ab538c49fb0",
+    "crop": [
+      0,
+      0,
+      512,
+      341
+    ],
+    "fullSha256": "fe16cc494aebeeadd4d7a57e6f5d7178ba5c8001cfd27d46f18217015c347679",
+    "thumbSha256": "98b1beb06cd025aeab69a00f4186a2ac77486c6f1eac584f64e8c574a5d946f4"
+  },
+  {
+    "stage": "41-1",
+    "sourceWebpSha256": "f7efe60a60d1ecc221da4541eb872673f55ab40169c6a1e55e7d0104f9552e2a",
+    "crop": [
+      0,
+      0,
+      512,
+      341
+    ],
+    "fullSha256": "8a9344f50af88e9996789e6751e5334eef81cb0df256289ca0699a15a89e1761",
+    "thumbSha256": "4904dff7ba5e4f0ce0849c160e2e656b4e745caedb24cb4aac05b1f4cf36529c"
+  },
+  {
+    "stage": "42-1",
+    "sourceWebpSha256": "2487536b6080ece7e7b185e06c4657d3fbbbee49d1501df08e2f021281c88b1b",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "fullSha256": "66bab458f94087480ca37d7819f6c510db34e8ec11687f2100af47e8d9a2d3ed",
+    "thumbSha256": "ee1930c6f6bb6c0e3bb68d93870f39a7511786a5f2dc667d6caff784acdf2158"
+  },
+  {
+    "stage": "49-1",
+    "sourceWebpSha256": "4ee2714c6ab082877924d814ada81dc0d711b6d9040dadcd217477c26c34d0e0",
+    "crop": [
+      197,
+      347,
+      833,
+      677
+    ],
+    "fullSha256": "236b62fdc61c7533d039a0350058a92e6857233ea55b4f6cdbd78a529c69d8d9",
+    "thumbSha256": "0682fbb627ed548ded7dec4a2c007476f3562f5b45fa516d530f548b0de3e1dd"
+  },
+  {
+    "stage": "50-1",
+    "sourceWebpSha256": "875ecdea9a1e472609f3263fe63423f5b312623d7223e0e4086da9b408aaa6a8",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "fullSha256": "d40210b810f224183ee6c4c7d152ce6e36e24b39219b7f7e952ada594ca6c4bd",
+    "thumbSha256": "c83ca9344a18b2e7068c1adf2330ed21eae444c576b62a1903214ca5c4286ef5"
+  },
+  {
+    "stage": "53-1",
+    "sourceWebpSha256": "d8f538bd4495e3eabd18c1aca0d9d2c677f2d59665e1292d40dabca0afc890eb",
+    "crop": [
+      512,
+      341,
+      1024,
+      683
+    ],
+    "fullSha256": "b7142b97cd8c01b6a12a230bd2d7120e68695c12b51f9231a9facdb9b7735fcd",
+    "thumbSha256": "aa2b36388f0953f2b480fc22049612c48e52480ba4feb729327bb27ac8e6588b"
+  },
+  {
+    "stage": "61-1",
+    "sourceWebpSha256": "d84d761b60247aabfe3e226c341629db05fd70565f166b93fcee2bfb0d84c91b",
+    "crop": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "fullSha256": "9a61b75dae38164a2db79c1037afef04beb2c9aa4d23a2629440e93a048f5c02",
+    "thumbSha256": "80f0a8019fd3078ec7341dc79c70abd3c2bc1ab8b7d2f08e8c3e0e3310b4c5a0"
+  },
+  {
+    "stage": "62-1",
+    "sourceWebpSha256": "6254e03b5297956e72445dd4380dd06c60822048ce5c392db092ee7d92002897",
+    "crop": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "fullSha256": "6e9fc784370b235064ef42bc2ee55b1f9a6f3594ce7ab71ad1d4beb875579d09",
+    "thumbSha256": "72adabd11f27a0725f3a323437db7d4b7ce6dba7fe3661b4b049c68a578e5994"
+  },
+  {
+    "stage": "63-1",
+    "sourceWebpSha256": "531d1df4d4ed3f09e0180210195a4d254d5e24ea6d13dabec6ac10f1b21d9fcc",
+    "crop": [
+      512,
+      341,
+      1024,
+      683
+    ],
+    "fullSha256": "5c1a07184640e410340328ddcb95439cbb8336beb25684d87ba6d31194999ec4",
+    "thumbSha256": "fcb62ecf98cca3501ac613d219649c36606e2b6fdf0e86ce4af56b5c3ea9e62b"
+  },
+  {
+    "stage": "65-1",
+    "sourceWebpSha256": "54a261c8fd70840e8d0763f472b35965ca3c5b302ffc27b5bbf9792b34422353",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "fullSha256": "722584973e693c534c9ac7b3f80c843e3bcfbbe9bce0da2a35c560acc705513e",
+    "thumbSha256": "d28c075753315308cf9ab642de6c2654239dfeb9ac134af51bc9080669dfd300"
+  },
+  {
+    "stage": "68-1",
+    "sourceWebpSha256": "e1112a3ba482d0a7bf4c0c9e68b96f337a55e8c6e3a20867bbb80697d5eb6bfe",
+    "crop": [
+      0,
+      0,
+      512,
+      341
+    ],
+    "fullSha256": "c3a9aa43988f56577fcd85942e8762fdbabe51426f41e57208f72368dc5d5959",
+    "thumbSha256": "1ebe56428cbaa7457685655da4104468aaddd2f42b00e0bd61322f222607b501"
+  },
+  {
+    "stage": "87-1",
+    "sourceWebpSha256": "330f6862a6a3f98186a38fc941250e93210190cda0877ac68155059374a2cf80",
+    "crop": [
+      0,
+      0,
+      512,
+      341
+    ],
+    "fullSha256": "cd257e9b650df0c660373e48b67fc6b34f052ed1428469ebe093ee2d9426c9ae",
+    "thumbSha256": "bf42b1130bdc06548989f8c858e7e4e57b6bbf39a6d9260ecfb694b47a67c6a5"
+  },
+  {
+    "stage": "88-1",
+    "sourceWebpSha256": "eb8b2ee8834e467639fc44ef89991e7693e0ac7979912e6ae4d99f2e0f59ccbd",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "fullSha256": "2e0e3c153ad0a68bb9d7b99f3a42fa36424bc705768c9b63d3ebf00c55c666bc",
+    "thumbSha256": "1ce1873be0f556e2d9cbb2436ae7ca04ca9735d7485f9c2f25a1e335e5ae4440"
+  }
+]

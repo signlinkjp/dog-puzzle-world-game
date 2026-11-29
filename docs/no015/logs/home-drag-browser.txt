@@ -1,0 +1,2 @@
+opening visible elapsed: 4.16
+PASS: 3.8-second opening, skip, real home image, bottom share, native bridge mock, web fallback, fixed settings, six touch drags (collapsed/expanded EASY/NORMAL/HARD), expanded whitespace scroll

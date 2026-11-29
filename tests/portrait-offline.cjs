@@ -5,6 +5,9 @@ const vm=require('node:vm');
 const scope='https://local.test/';
 const nativeHandler=fs.readFileSync('ios/DogPuzzleWorld/AppDelegate.swift','utf8');
 assert.match(nativeHandler,/"webp":\s*"image\/webp"/);
+assert.match(nativeHandler,/case "shareApp":/);
+assert.match(nativeHandler,/https:\/\/apps\.apple\.com\/app\/id6840310314/);
+assert.match(nativeHandler,/UIActivityViewController\(activityItems: \[text, url\]/);
 const handlers={};
 const files=new Map();
 const sandbox={

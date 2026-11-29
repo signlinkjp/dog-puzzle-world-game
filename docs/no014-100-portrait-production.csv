@@ -1,0 +1,82 @@
+﻿stage_id,breed_ja,breed_en,pose_ja,pose_en,coat,facing,asset_status,full_filename,thumb_filename
+19-1,ヨークシャー・テリア,Yorkshire Terrier,立つ,Stand,Black and tan,left,PENDING,portrait-dog-stage-19-1-full.webp,portrait-dog-stage-19-1-thumb.webp
+20-1,シー・ズー,Shih Tzu,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-20-1-full.webp,portrait-dog-stage-20-1-thumb.webp
+21-1,ミニチュア・シュナウザー,Miniature Schnauzer,立つ,Stand,Gray,left,PENDING,portrait-dog-stage-21-1-full.webp,portrait-dog-stage-21-1-thumb.webp
+22-1,ビション・フリーゼ,Bichon Frise,立つ,Stand,White,left,PENDING,portrait-dog-stage-22-1-full.webp,portrait-dog-stage-22-1-thumb.webp
+23-1,キャバリア・キング・チャールズ・スパニエル,Cavalier King Charles Spaniel,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-23-1-full.webp,portrait-dog-stage-23-1-thumb.webp
+24-1,ボストン・テリア,Boston Terrier,立つ,Stand,Black and white,left,PENDING,portrait-dog-stage-24-1-full.webp,portrait-dog-stage-24-1-thumb.webp
+25-1,ジャック・ラッセル・テリア,Jack Russell Terrier,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-25-1-full.webp,portrait-dog-stage-25-1-thumb.webp
+26-1,ウエスト・ハイランド・ホワイト・テリア,West Highland White Terrier,立つ,Stand,White,left,PENDING,portrait-dog-stage-26-1-full.webp,portrait-dog-stage-26-1-thumb.webp
+27-1,スコティッシュ・テリア,Scottish Terrier,立つ,Stand,Solid black,left,PENDING,portrait-dog-stage-27-1-full.webp,portrait-dog-stage-27-1-thumb.webp
+28-1,イングリッシュ・コッカー・スパニエル,English Cocker Spaniel,立つ,Stand,Golden,left,PENDING,portrait-dog-stage-28-1-full.webp,portrait-dog-stage-28-1-thumb.webp
+29-1,アメリカン・コッカー・スパニエル,American Cocker Spaniel,立つ,Stand,Cream,left,PENDING,portrait-dog-stage-29-1-full.webp,portrait-dog-stage-29-1-thumb.webp
+30-1,ロットワイラー,Rottweiler,立つ,Stand,Black and tan,left,PENDING,portrait-dog-stage-30-1-full.webp,portrait-dog-stage-30-1-thumb.webp
+31-1,ドーベルマン,Dobermann,立つ,Stand,Black and tan,left,PENDING,portrait-dog-stage-31-1-full.webp,portrait-dog-stage-31-1-thumb.webp
+32-1,ボクサー,Boxer,立つ,Stand,Fawn,left,PENDING,portrait-dog-stage-32-1-full.webp,portrait-dog-stage-32-1-thumb.webp
+33-1,バーニーズ・マウンテン・ドッグ,Bernese Mountain Dog,立つ,Stand,Tricolor,left,PENDING,portrait-dog-stage-33-1-full.webp,portrait-dog-stage-33-1-thumb.webp
+34-1,セント・バーナード,Saint Bernard,立つ,Stand,White and brown,left,PENDING,portrait-dog-stage-34-1-full.webp,portrait-dog-stage-34-1-thumb.webp
+35-1,グレート・デーン,Great Dane,立つ,Stand,Fawn,left,PENDING,portrait-dog-stage-35-1-full.webp,portrait-dog-stage-35-1-thumb.webp
+36-1,ニューファンドランド,Newfoundland,立つ,Stand,Solid black,left,PENDING,portrait-dog-stage-36-1-full.webp,portrait-dog-stage-36-1-thumb.webp
+37-1,チャウ・チャウ,Chow Chow,立つ,Stand,Red,left,PENDING,portrait-dog-stage-37-1-full.webp,portrait-dog-stage-37-1-thumb.webp
+38-1,ウィペット,Whippet,立つ,Stand,Fawn,left,PENDING,portrait-dog-stage-38-1-full.webp,portrait-dog-stage-38-1-thumb.webp
+39-1,バセンジー,Basenji,立つ,Stand,Red and white,left,PENDING,portrait-dog-stage-39-1-full.webp,portrait-dog-stage-39-1-thumb.webp
+40-1,オーストラリアン・シェパード,Australian Shepherd,立つ,Stand,"Black, blue merle, red merle and more",left,PENDING,portrait-dog-stage-40-1-full.webp,portrait-dog-stage-40-1-thumb.webp
+41-1,シェットランド・シープドッグ,Shetland Sheepdog,立つ,Stand,"Sable, black, blue merle and more",left,PENDING,portrait-dog-stage-41-1-full.webp,portrait-dog-stage-41-1-thumb.webp
+42-1,ラフ・コリー,Rough Collie,立つ,Stand,"Sable, tricolor, blue merle and more",left,PENDING,portrait-dog-stage-42-1-full.webp,portrait-dog-stage-42-1-thumb.webp
+43-1,ベルジアン・シェパード・ドッグ（マリノア）,Belgian Shepherd Dog (Malinois),立つ,Stand,Fawn with a black mask,left,PENDING,portrait-dog-stage-43-1-full.webp,portrait-dog-stage-43-1-thumb.webp
+44-1,オーストラリアン・キャトル・ドッグ,Australian Cattle Dog,立つ,Stand,Blue or red speckled,left,PENDING,portrait-dog-stage-44-1-full.webp,portrait-dog-stage-44-1-thumb.webp
+45-1,オールド・イングリッシュ・シープドッグ,Old English Sheepdog,立つ,Stand,Gray and white,left,PENDING,portrait-dog-stage-45-1-full.webp,portrait-dog-stage-45-1-thumb.webp
+46-1,アラスカン・マラミュート,Alaskan Malamute,立つ,Stand,"Gray, black, sable and more",left,PENDING,portrait-dog-stage-46-1-full.webp,portrait-dog-stage-46-1-thumb.webp
+47-1,グレート・ピレニーズ,Great Pyrenees,立つ,Stand,"White, sometimes with gray or tan markings",left,PENDING,portrait-dog-stage-47-1-full.webp,portrait-dog-stage-47-1-thumb.webp
+48-1,バセット・ハウンド,Basset Hound,立つ,Stand,Tricolor and other hound colors,left,PENDING,portrait-dog-stage-48-1-full.webp,portrait-dog-stage-48-1-thumb.webp
+49-1,ブラッドハウンド,Bloodhound,立つ,Stand,"Black and tan, liver and tan, red",left,PENDING,portrait-dog-stage-49-1-full.webp,portrait-dog-stage-49-1-thumb.webp
+50-1,イタリアン・グレーハウンド,Italian Greyhound,立つ,Stand,"Fawn, blue, black and more",left,PENDING,portrait-dog-stage-50-1-full.webp,portrait-dog-stage-50-1-thumb.webp
+51-1,ローデシアン・リッジバック,Rhodesian Ridgeback,立つ,Stand,Light wheaten to red wheaten,left,PENDING,portrait-dog-stage-51-1-full.webp,portrait-dog-stage-51-1-thumb.webp
+52-1,アフガン・ハウンド,Afghan Hound,立つ,Stand,Many colors,left,PENDING,portrait-dog-stage-52-1-full.webp,portrait-dog-stage-52-1-thumb.webp
+53-1,サルーキ,Saluki,立つ,Stand,"White, cream, fawn, grizzle and more",left,PENDING,portrait-dog-stage-53-1-full.webp,portrait-dog-stage-53-1-thumb.webp
+54-1,ジャパニーズ・スピッツ,Japanese Spitz,立つ,Stand,White,left,PENDING,portrait-dog-stage-54-1-full.webp,portrait-dog-stage-54-1-thumb.webp
+55-1,狆,Japanese Chin,立つ,Stand,"White and black, white and red",left,PENDING,portrait-dog-stage-55-1-full.webp,portrait-dog-stage-55-1-thumb.webp
+56-1,ペキニーズ,Pekingese,立つ,Stand,Many colors,left,PENDING,portrait-dog-stage-56-1-full.webp,portrait-dog-stage-56-1-thumb.webp
+57-1,ラサ・アプソ,Lhasa Apso,立つ,Stand,"Gold, sand, honey and more",left,PENDING,portrait-dog-stage-57-1-full.webp,portrait-dog-stage-57-1-thumb.webp
+58-1,ハバニーズ,Havanese,立つ,Stand,Many colors,left,PENDING,portrait-dog-stage-58-1-full.webp,portrait-dog-stage-58-1-thumb.webp
+59-1,コトン・ド・テュレアール,Coton de Tulear,立つ,Stand,"Predominantly white, sometimes light gray or fawn",left,PENDING,portrait-dog-stage-59-1-full.webp,portrait-dog-stage-59-1-thumb.webp
+60-1,ボロニーズ,Bolognese,立つ,Stand,White,left,PENDING,portrait-dog-stage-60-1-full.webp,portrait-dog-stage-60-1-thumb.webp
+61-1,イングリッシュ・ブルドッグ,Bulldog,立つ,Stand,"Fawn, brindle, white and more",left,PENDING,portrait-dog-stage-61-1-full.webp,portrait-dog-stage-61-1-thumb.webp
+62-1,ブル・テリア,Bull Terrier,立つ,Stand,"White, brindle, fawn and more",left,PENDING,portrait-dog-stage-62-1-full.webp,portrait-dog-stage-62-1-thumb.webp
+63-1,スタッフォードシャー・ブル・テリア,Staffordshire Bull Terrier,立つ,Stand,"Red, fawn, white, brindle and more",left,PENDING,portrait-dog-stage-63-1-full.webp,portrait-dog-stage-63-1-thumb.webp
+64-1,アメリカン・スタッフォードシャー・テリア,American Staffordshire Terrier,立つ,Stand,Many colors,left,PENDING,portrait-dog-stage-64-1-full.webp,portrait-dog-stage-64-1-thumb.webp
+65-1,シャー・ペイ,Chinese Shar-Pei,立つ,Stand,"Cream, red, black and more",left,PENDING,portrait-dog-stage-65-1-full.webp,portrait-dog-stage-65-1-thumb.webp
+66-1,ブルマスティフ,Bullmastiff,立つ,Stand,"Fawn, red, brindle",left,PENDING,portrait-dog-stage-66-1-full.webp,portrait-dog-stage-66-1-thumb.webp
+67-1,イングリッシュ・マスティフ,English Mastiff,立つ,Stand,"Fawn, apricot, brindle",left,PENDING,portrait-dog-stage-67-1-full.webp,portrait-dog-stage-67-1-thumb.webp
+68-1,カネ・コルソ,Cane Corso,立つ,Stand,"Black, gray, fawn and more",left,PENDING,portrait-dog-stage-68-1-full.webp,portrait-dog-stage-68-1-thumb.webp
+69-1,ドゴ・アルヘンティーノ,Dogo Argentino,立つ,Stand,White,left,PENDING,portrait-dog-stage-69-1-full.webp,portrait-dog-stage-69-1-thumb.webp
+70-1,レオンベルガー,Leonberger,立つ,Stand,Lion yellow to red-brown,left,PENDING,portrait-dog-stage-70-1-full.webp,portrait-dog-stage-70-1-thumb.webp
+71-1,グレーター・スイス・マウンテン・ドッグ,Greater Swiss Mountain Dog,立つ,Stand,"Black, red, and white tricolor",left,PENDING,portrait-dog-stage-71-1-full.webp,portrait-dog-stage-71-1-thumb.webp
+72-1,イングリッシュ・スプリンガー・スパニエル,English Springer Spaniel,立つ,Stand,"Liver and white, black and white",left,PENDING,portrait-dog-stage-72-1-full.webp,portrait-dog-stage-72-1-thumb.webp
+73-1,アイリッシュ・セター,Irish Setter,立つ,Stand,Rich chestnut red,left,PENDING,portrait-dog-stage-73-1-full.webp,portrait-dog-stage-73-1-thumb.webp
+74-1,イングリッシュ・セター,English Setter,立つ,Stand,White with belton flecking,left,PENDING,portrait-dog-stage-74-1-full.webp,portrait-dog-stage-74-1-thumb.webp
+75-1,ワイマラナー,Weimaraner,立つ,Stand,"Silver, roe-gray, mouse-gray",left,PENDING,portrait-dog-stage-75-1-full.webp,portrait-dog-stage-75-1-thumb.webp
+76-1,ジャーマン・ショートヘアード・ポインター,German Shorthaired Pointer,立つ,Stand,Liver or liver and white,left,PENDING,portrait-dog-stage-76-1-full.webp,portrait-dog-stage-76-1-thumb.webp
+77-1,ブルターニュ・スパニエル,Brittany,立つ,Stand,"Orange and white, liver and white",left,PENDING,portrait-dog-stage-77-1-full.webp,portrait-dog-stage-77-1-thumb.webp
+78-1,イングリッシュ・ポインター,English Pointer,立つ,Stand,"Lemon, orange, liver, black and more",left,PENDING,portrait-dog-stage-78-1-full.webp,portrait-dog-stage-78-1-thumb.webp
+79-1,チェサピーク・ベイ・レトリーバー,Chesapeake Bay Retriever,立つ,Stand,"Brown, sedge, deadgrass",left,PENDING,portrait-dog-stage-79-1-full.webp,portrait-dog-stage-79-1-thumb.webp
+80-1,フラットコーテッド・レトリーバー,Flat-Coated Retriever,立つ,Stand,Black or liver,left,PENDING,portrait-dog-stage-80-1-full.webp,portrait-dog-stage-80-1-thumb.webp
+81-1,カーリーコーテッド・レトリーバー,Curly-Coated Retriever,立つ,Stand,Black or liver,left,PENDING,portrait-dog-stage-81-1-full.webp,portrait-dog-stage-81-1-thumb.webp
+82-1,ノヴァ・スコシア・ダック・トーリング・レトリーバー,Nova Scotia Duck Tolling Retriever,立つ,Stand,"Red to orange, with possible white markings",left,PENDING,portrait-dog-stage-82-1-full.webp,portrait-dog-stage-82-1-thumb.webp
+83-1,コモンドール,Komondor,立つ,Stand,White,left,PENDING,portrait-dog-stage-83-1-full.webp,portrait-dog-stage-83-1-thumb.webp
+84-1,フィニッシュ・スピッツ,Finnish Spitz,立つ,Stand,Red to golden-red,left,PENDING,portrait-dog-stage-84-1-full.webp,portrait-dog-stage-84-1-thumb.webp
+85-1,ノルウェジアン・エルクハウンド,Norwegian Elkhound,立つ,Stand,Gray,left,PENDING,portrait-dog-stage-85-1-full.webp,portrait-dog-stage-85-1-thumb.webp
+86-1,グレーハウンド,Greyhound,立つ,Stand,Many colors,left,PENDING,portrait-dog-stage-86-1-full.webp,portrait-dog-stage-86-1-thumb.webp
+87-1,アイリッシュ・ウルフハウンド,Irish Wolfhound,立つ,Stand,"Gray, brindle, red, black and more",left,PENDING,portrait-dog-stage-87-1-full.webp,portrait-dog-stage-87-1-thumb.webp
+88-1,スコティッシュ・ディアハウンド,Scottish Deerhound,立つ,Stand,"Blue-gray, brindle, yellow and more",left,PENDING,portrait-dog-stage-88-1-full.webp,portrait-dog-stage-88-1-thumb.webp
+89-1,ボーダー・テリア,Border Terrier,立つ,Stand,"Grizzle and tan, blue and tan",left,PENDING,portrait-dog-stage-89-1-full.webp,portrait-dog-stage-89-1-thumb.webp
+90-1,ケアーン・テリア,Cairn Terrier,立つ,Stand,"Cream, wheaten, red, gray and more",left,PENDING,portrait-dog-stage-90-1-full.webp,portrait-dog-stage-90-1-thumb.webp
+91-1,ノーリッチ・テリア,Norwich Terrier,立つ,Stand,"Red, wheaten, black and tan",left,PENDING,portrait-dog-stage-91-1-full.webp,portrait-dog-stage-91-1-thumb.webp
+92-1,ノーフォーク・テリア,Norfolk Terrier,立つ,Stand,"Red, wheaten, black and tan",left,PENDING,portrait-dog-stage-92-1-full.webp,portrait-dog-stage-92-1-thumb.webp
+93-1,エアデール・テリア,Airedale Terrier,立つ,Stand,"Black and tan, grizzle and tan",left,PENDING,portrait-dog-stage-93-1-full.webp,portrait-dog-stage-93-1-thumb.webp
+94-1,ウェルシュ・テリア,Welsh Terrier,立つ,Stand,Black and tan or grizzle and tan,left,PENDING,portrait-dog-stage-94-1-full.webp,portrait-dog-stage-94-1-thumb.webp
+95-1,ケリー・ブルー・テリア,Kerry Blue Terrier,立つ,Stand,Shades of blue,left,PENDING,portrait-dog-stage-95-1-full.webp,portrait-dog-stage-95-1-thumb.webp
+96-1,アイリッシュ・ソフトコーテッド・ウィートン・テリア,Soft Coated Wheaten Terrier,立つ,Stand,Wheaten,left,PENDING,portrait-dog-stage-96-1-full.webp,portrait-dog-stage-96-1-thumb.webp
+97-1,スタンダード・シュナウザー,Standard Schnauzer,立つ,Stand,Pepper and salt or black,left,PENDING,portrait-dog-stage-97-1-full.webp,portrait-dog-stage-97-1-thumb.webp
+98-1,ジャイアント・シュナウザー,Giant Schnauzer,立つ,Stand,Pepper and salt or black,left,PENDING,portrait-dog-stage-98-1-full.webp,portrait-dog-stage-98-1-thumb.webp
+99-1,ポルトガル・ウォーター・ドッグ,Portuguese Water Dog,立つ,Stand,"Black, brown, white and more",left,PENDING,portrait-dog-stage-99-1-full.webp,portrait-dog-stage-99-1-thumb.webp

@@ -1,4 +1,10 @@
 'use strict';
+// No.017 hint controls and help text (zh-Hans, zh-Hant, ko, fr, de, es, it, pt, th, id).
+Object.assign(translations, {
+  'Enable hints':['启用提示','啟用提示','힌트 사용','Activer les indices','Hinweise aktivieren','Activar pistas','Attiva suggerimenti','Ativar dicas','เปิดคำใบ้','Aktifkan petunjuk'],
+  'Hints are unlimited and show where a piece belongs. You place it yourself.':['提示不限次数，会显示拼块的正确位置。请自行放置拼块。','提示不限次數，會顯示拼塊的正確位置。請自行放置拼塊。','힌트는 횟수 제한 없이 조각의 정답 위치를 보여 줍니다. 조각은 직접 놓아야 합니다.','Les indices sont illimités et indiquent la bonne place d’une pièce. À vous de la poser.','Hinweise sind unbegrenzt und zeigen die richtige Position eines Teils. Du setzt es selbst ein.','Las pistas son ilimitadas y muestran dónde va una pieza. Tú debes colocarla.','I suggerimenti sono illimitati e mostrano la posizione corretta di un pezzo. Sta a te posizionarlo.','As dicas são ilimitadas e mostram a posição correta de uma peça. Você deve colocá-la.','ใช้คำใบ้ได้ไม่จำกัด โดยจะแสดงตำแหน่งที่ถูกต้องของชิ้นส่วน แต่คุณต้องวางเอง','Petunjuk dapat digunakan tanpa batas dan menunjukkan posisi kepingan yang benar. Kamu harus menempatkannya sendiri.'],
+  'Turn hints on or off in Settings or before starting a stage. When on, a faint preview and the Hint button appear.':['可在设置中或开始关卡前开启或关闭提示。开启后会显示淡色预览和提示按钮。','可在設定中或開始關卡前開啟或關閉提示。開啟後會顯示淡色預覽和提示按鈕。','설정이나 스테이지 시작 전에 힌트를 켜거나 끌 수 있습니다. 켜면 흐린 완성 미리보기와 힌트 버튼이 표시됩니다.','Activez ou désactivez les indices dans les réglages ou avant un niveau. Une fois activés, un aperçu discret et le bouton Indice apparaissent.','Hinweise lassen sich in den Einstellungen oder vor einem Level ein- und ausschalten. Wenn sie aktiv sind, erscheinen eine blasse Vorschau und die Hinweistaste.','Activa o desactiva las pistas en Ajustes o antes de empezar un nivel. Si están activadas, verás una vista previa tenue y el botón Pista.','Attiva o disattiva i suggerimenti nelle impostazioni o prima di un livello. Se attivi, appaiono un’anteprima tenue e il pulsante Suggerimento.','Ative ou desative as dicas nas configurações ou antes de começar uma fase. Quando ativadas, aparecem uma prévia suave e o botão Dica.','เปิดหรือปิดคำใบ้ในการตั้งค่าหรือก่อนเริ่มด่าน เมื่อเปิดอยู่จะเห็นภาพตัวอย่างจาง ๆ และปุ่มคำใบ้','Aktifkan atau nonaktifkan petunjuk di Pengaturan atau sebelum memulai level. Saat aktif, pratinjau samar dan tombol Petunjuk akan muncul.']
+});
 // Additional translations, ordered zh-Hans, zh-Hant, ko, fr, de, es, it, pt, th, id.
 for(const line of `
 Accompanying carriages|随马车奔跑|隨馬車奔跑|마차 호위|Accompagner les calèches|Kutschen begleiten|Acompañar carruajes|Accompagnare carrozze|Acompanhar carruagens|วิ่งตามรถม้า|Mendampingi kereta kuda
@@ -281,3 +287,2879 @@ View collected poses|观赏已收集姿势|欣賞已收藏姿勢|모은 자세 �
   if(words.length!==10||words.some(word=>!word.trim()))throw new Error('Invalid locale row: '+key);
   translations[key]=words;
 }
+
+// No.009 share UI, ten additional locales in the existing order.
+for(const line of `
+Share|分享|分享|공유|Partager|Teilen|Compartir|Condividi|Compartilhar|แชร์|Bagikan
+Tell a friend|推荐给朋友|推薦給朋友|친구에게 소개하기|Parler à un ami|Freunden empfehlen|Cuéntaselo a un amigo|Consiglia a un amico|Conte a um amigo|บอกต่อเพื่อน|Ceritakan ke teman
+Meet dogs through puzzles!|通过拼图认识狗狗！|透過拼圖認識狗狗！|퍼즐로 강아지를 만나 보세요!|Rencontrez des chiens grâce aux puzzles !|Lerne Hunde durch Puzzles kennen!|¡Conoce perros con puzles!|Incontra i cani con i puzzle!|Conheça cães com quebra-cabeças!|พบกับสุนัขผ่านเกมปริศนา!|Kenali anjing lewat teka-teki!
+Share text|分享文字|分享文字|공유 텍스트|Texte à partager|Text zum Teilen|Texto para compartir|Testo da condividere|Texto para compartilhar|ข้อความที่จะแชร์|Teks untuk dibagikan
+Copy|复制|複製|복사|Copier|Kopieren|Copiar|Copia|Copiar|คัดลอก|Salin
+Close|关闭|關閉|닫기|Fermer|Schließen|Cerrar|Chiudi|Fechar|ปิด|Tutup
+`.trim().split('\n')){const [k,...words]=line.split('|');translations[k]=words;}
+
+// Release settings and one-time Pro purchase, 10 additional languages.
+for(const line of `
+All stages|全部关卡|全部關卡|모든 스테이지|Tous les niveaux|Alle Level|Todos los niveles|Tutti i livelli|Todas as fases|ทุกด่าน|Semua level
+Apple processes purchases and restores. Sharing and external links open only when requested.|购买和恢复由 Apple 处理。仅在用户操作时打开分享和外部链接。|購買和恢復由 Apple 處理。僅在使用者操作時開啟分享和外部連結。|구매와 복원은 Apple이 처리합니다. 공유와 외부 링크는 요청할 때만 열립니다.|Apple gère les achats et leur restauration. Le partage et les liens externes ne s’ouvrent que sur demande.|Apple verarbeitet Käufe und Wiederherstellungen. Teilen und externe Links werden nur auf Wunsch geöffnet.|Apple gestiona las compras y restauraciones. Solo se abren enlaces externos y opciones de compartir cuando lo solicitas.|Apple gestisce acquisti e ripristini. Condivisione e link esterni si aprono solo su richiesta.|A Apple processa compras e restaurações. Links externos e compartilhamento só abrem quando solicitados.|Apple จัดการการซื้อและการกู้คืน เปิดการแชร์และลิงก์ภายนอกเมื่อร้องขอเท่านั้น|Apple memproses pembelian dan pemulihan. Berbagi dan tautan eksternal hanya dibuka saat diminta.
+Buy Pro|购买 Pro|購買 Pro|Pro 구매|Acheter Pro|Pro kaufen|Comprar Pro|Acquista Pro|Comprar Pro|ซื้อ Pro|Beli Pro
+Contact|联系我们|聯絡我們|문의|Contact|Kontakt|Contacto|Contatti|Contato|ติดต่อ|Kontak
+Could not verify purchase.|无法验证购买。|無法驗證購買。|구매를 확인하지 못했습니다.|Impossible de vérifier l’achat.|Kauf konnte nicht bestätigt werden.|No se pudo verificar la compra.|Impossibile verificare l’acquisto.|Não foi possível verificar a compra.|ตรวจสอบการซื้อไม่ได้|Pembelian tidak dapat diverifikasi.
+Developer|开发者|開發者|개발자|Développeur|Entwickler|Desarrollador|Sviluppatore|Desenvolvedor|ผู้พัฒนา|Pengembang
+Drag a placed piece back to the tray to remove it.|将已放置的拼块拖回托盘即可移除。|將已放置的拼塊拖回托盤即可移除。|놓은 조각을 트레이로 끌어 제거하세요.|Ramenez une pièce posée dans le plateau pour la retirer.|Ziehe ein platziertes Teil zurück in die Ablage, um es zu entfernen.|Arrastra una pieza colocada a la bandeja para quitarla.|Trascina un pezzo posizionato nel vassoio per rimuoverlo.|Arraste uma peça colocada de volta à bandeja para removê-la.|ลากชิ้นส่วนที่วางแล้วกลับถาดเพื่อนำออก|Seret keping yang sudah dipasang kembali ke baki untuk melepasnya.
+Free|免费|免費|무료|Gratuit|Kostenlos|Gratis|Gratuito|Grátis|ฟรี|Gratis
+Game progress and settings stay on your device. No ads, tracking or private servers.|游戏进度和设置保存在设备中。没有广告、跟踪或自有服务器。|遊戲進度和設定儲存在裝置上。沒有廣告、追蹤或自有伺服器。|게임 진행 상황과 설정은 기기에 저장됩니다. 광고, 추적, 자체 서버가 없습니다.|La progression et les réglages restent sur l’appareil. Sans publicité, suivi ni serveur privé.|Spielfortschritt und Einstellungen bleiben auf dem Gerät. Keine Werbung, kein Tracking, keine eigenen Server.|El progreso y los ajustes se guardan en el dispositivo. Sin anuncios, seguimiento ni servidores propios.|Progressi e impostazioni restano sul dispositivo. Nessuna pubblicità, tracciamento o server privato.|O progresso e as configurações ficam no dispositivo. Sem anúncios, rastreamento ou servidores próprios.|บันทึกความคืบหน้าและการตั้งค่าบนอุปกรณ์ ไม่มีโฆษณา การติดตาม หรือเซิร์ฟเวอร์ส่วนตัว|Progres dan pengaturan tersimpan di perangkat. Tanpa iklan, pelacakan, atau server sendiri.
+Hints are disabled in no-hint challenges.|无提示挑战中不可使用提示。|無提示挑戰中不可使用提示。|노힌트 도전에서는 힌트를 사용할 수 없습니다.|Les indices sont désactivés dans les défis sans indice.|Bei Herausforderungen ohne Hinweise sind Hinweise deaktiviert.|Las pistas están desactivadas en los retos sin pistas.|I suggerimenti sono disattivati nelle sfide senza aiuti.|As dicas ficam desativadas nos desafios sem dicas.|โหมดท้าทายแบบไม่มีคำใบ้ไม่สามารถใช้คำใบ้ได้|Petunjuk dinonaktifkan dalam tantangan tanpa petunjuk.
+Hints are unlimited and reveal the correct placement.|提示次数不限，并直接显示正确位置。|提示次數不限，並直接顯示正確位置。|힌트는 무제한이며 올바른 위치를 직접 보여 줍니다.|Les indices sont illimités et montrent le bon emplacement.|Hinweise sind unbegrenzt und zeigen die richtige Position.|Las pistas son ilimitadas y muestran la posición correcta.|I suggerimenti sono illimitati e mostrano la posizione corretta.|As dicas são ilimitadas e mostram a posição correta.|คำใบ้ใช้ได้ไม่จำกัดและแสดงตำแหน่งที่ถูกต้อง|Petunjuk tidak terbatas dan menunjukkan posisi yang benar.
+Hints, Dog Book and basic controls are free. Purchases and restores require a connection.|提示、犬种图鉴和基本操作免费。购买和恢复需要联网。|提示、犬種圖鑑和基本操作免費。購買和恢復需要連線。|힌트, 도감 및 기본 조작은 무료입니다. 구매와 복원에는 연결이 필요합니다.|Les indices, le guide canin et les commandes de base sont gratuits. Les achats et restaurations nécessitent une connexion.|Hinweise, Hundebuch und Grundsteuerung sind kostenlos. Käufe und Wiederherstellungen benötigen eine Verbindung.|Las pistas, la guía canina y los controles básicos son gratis. Las compras y restauraciones requieren conexión.|Suggerimenti, guida e comandi di base sono gratuiti. Acquisti e ripristini richiedono una connessione.|Dicas, guia canino e controles básicos são grátis. Compras e restaurações exigem conexão.|คำใบ้ สารานุกรม และการควบคุมพื้นฐานฟรี การซื้อและกู้คืนต้องเชื่อมต่อ|Petunjuk, ensiklopedia, dan kontrol dasar gratis. Pembelian dan pemulihan memerlukan koneksi.
+How to play|玩法说明|玩法說明|게임 방법|Comment jouer|Spielanleitung|Cómo jugar|Come giocare|Como jogar|วิธีเล่น|Cara bermain
+Legacy stage|旧关卡|舊關卡|이전 스테이지|Ancien niveau|Früheres Level|Nivel anterior|Livello precedente|Fase anterior|ด่านเดิม|Level lama
+Match shapes in EASY and NORMAL; match coat patterns in HARD and above.|EASY 和 NORMAL 匹配形状；HARD 及以上还需匹配毛色图案。|EASY 和 NORMAL 配對形狀；HARD 及以上還需配對毛色圖案。|EASY와 NORMAL은 모양을, HARD 이상은 털 무늬까지 맞추세요.|Associez les formes en EASY et NORMAL, et aussi les motifs du pelage à partir de HARD.|Passe bei EASY und NORMAL die Formen an, ab HARD auch die Fellmuster.|Encaja las formas en EASY y NORMAL; a partir de HARD, también los patrones del pelaje.|Abbina le forme in EASY e NORMAL; da HARD anche i motivi del mantello.|Encaixe as formas em EASY e NORMAL; a partir de HARD, também os padrões da pelagem.|จับคู่รูปร่างใน EASY และ NORMAL และลายขนใน HARD ขึ้นไป|Cocokkan bentuk pada EASY dan NORMAL, serta pola bulu pada HARD ke atas.
+Match the coat pattern.|请匹配毛色图案。|請配對毛色圖案。|털 무늬를 맞추세요.|Faites correspondre le motif du pelage.|Passe das Fellmuster an.|Haz coincidir el patrón del pelaje.|Abbina il motivo del mantello.|Combine o padrão da pelagem.|จับคู่ลายขนให้ตรงกัน|Cocokkan pola bulu.
+No purchase to restore.|没有可恢复的购买。|沒有可恢復的購買。|복원할 구매가 없습니다.|Aucun achat à restaurer.|Kein Kauf zum Wiederherstellen.|No hay compras que restaurar.|Nessun acquisto da ripristinare.|Nenhuma compra para restaurar.|ไม่มีการซื้อให้กู้คืน|Tidak ada pembelian untuk dipulihkan.
+One-time purchase. Future breeds included.|一次性购买，包含未来新增犬种。|一次性購買，包含未來新增犬種。|일회성 구매. 향후 추가 견종 포함.|Achat unique. Futures races incluses.|Einmalkauf. Künftige Rassen inklusive.|Compra única. Incluye futuras razas.|Acquisto unico. Razze future incluse.|Compra única. Inclui raças futuras.|ซื้อครั้งเดียว รวมสายพันธุ์ที่จะเพิ่มในอนาคต|Pembelian sekali. Termasuk ras yang ditambahkan kelak.
+Previously earned photos|以前获得的照片|先前獲得的照片|이전에 획득한 사진|Photos déjà obtenues|Früher erhaltene Fotos|Fotos obtenidas anteriormente|Foto ottenute in precedenza|Fotos obtidas anteriormente|ภาพที่ได้รับก่อนหน้านี้|Foto yang diperoleh sebelumnya
+Privacy policy|隐私政策|隱私權政策|개인정보 처리방침|Politique de confidentialité|Datenschutzrichtlinie|Política de privacidad|Informativa sulla privacy|Política de privacidade|นโยบายความเป็นส่วนตัว|Kebijakan privasi
+Purchase cancelled.|购买已取消。|購買已取消。|구매가 취소되었습니다.|Achat annulé.|Kauf abgebrochen.|Compra cancelada.|Acquisto annullato.|Compra cancelada.|ยกเลิกการซื้อแล้ว|Pembelian dibatalkan.
+Purchase information unavailable.|无法获取购买信息。|無法取得購買資訊。|구매 정보를 불러올 수 없습니다.|Informations d’achat indisponibles.|Kaufinformationen nicht verfügbar.|Información de compra no disponible.|Informazioni di acquisto non disponibili.|Informações de compra indisponíveis.|ไม่สามารถรับข้อมูลการซื้อได้|Informasi pembelian tidak tersedia.
+Purchase pending.|购买等待批准。|購買等待核准。|구매 승인 대기 중입니다.|Achat en attente.|Kauf ausstehend.|Compra pendiente.|Acquisto in attesa.|Compra pendente.|การซื้อรอการอนุมัติ|Pembelian tertunda.
+Purchased|已购买|已購買|구매 완료|Acheté|Gekauft|Comprado|Acquistato|Comprado|ซื้อแล้ว|Sudah dibeli
+Refresh purchase information|刷新购买信息|重新整理購買資訊|구매 정보 새로고침|Actualiser les informations d’achat|Kaufinformationen aktualisieren|Actualizar información de compra|Aggiorna informazioni di acquisto|Atualizar informações de compra|รีเฟรชข้อมูลการซื้อ|Perbarui informasi pembelian
+Restore purchases|恢复购买|恢復購買|구매 복원|Restaurer les achats|Käufe wiederherstellen|Restaurar compras|Ripristina acquisti|Restaurar compras|กู้คืนการซื้อ|Pulihkan pembelian
+`.trim().split('\n')){const [k,...words]=line.split('|');translations[k]=words;}
+// No.014 breed names and localized draft profile descriptions. Native-speaker review pending.
+for(const row of `
+Yorkshire Terrier|约克夏梗|約克夏梗|요크셔 테리어|Yorkshire terrier|Yorkshire Terrier|Yorkshire terrier|Yorkshire terrier|Yorkshire terrier|ยอร์กเชียร์ เทอร์เรีย|Yorkshire Terrier
+Shih Tzu|西施犬|西施犬|시추|Shih tzu|Shih Tzu|Shih tzu|Shih tzu|Shih tzu|ชิสุ|Shih Tzu
+Miniature Schnauzer|迷你雪纳瑞|迷你雪納瑞|미니어처 슈나우저|Schnauzer nain|Zwergschnauzer|Schnauzer miniatura|Schnauzer nano|Schnauzer miniatura|มิเนียเจอร์ ชเนาเซอร์|Miniature Schnauzer
+Bichon Frise|比熊犬|比熊犬|비숑 프리제|Bichon frisé|Bichon Frisé|Bichón frisé|Bichon frisé|Bichon frisé|บิชอง ฟริเซ่|Bichon Frise
+Cavalier King Charles Spaniel|骑士查理王小猎犬|騎士查理王小獵犬|캐벌리어 킹 찰스 스패니얼|Cavalier King Charles|Cavalier King Charles Spaniel|Cavalier King Charles spaniel|Cavalier King Charles spaniel|Cavalier King Charles spaniel|คาวาเลียร์ คิง ชาร์ลส์ สแปเนียล|Cavalier King Charles Spaniel
+Boston Terrier|波士顿梗|波士頓梗|보스턴 테리어|Boston terrier|Boston Terrier|Boston terrier|Boston terrier|Boston terrier|บอสตัน เทอร์เรีย|Boston Terrier
+Jack Russell Terrier|杰克罗素梗|傑克羅素梗|잭 러셀 테리어|Jack Russell terrier|Jack Russell Terrier|Jack Russell terrier|Jack Russell terrier|Jack Russell terrier|แจ็ค รัสเซลล์ เทอร์เรีย|Jack Russell Terrier
+West Highland White Terrier|西高地白梗|西高地白梗|웨스트 하이랜드 화이트 테리어|West Highland white terrier|West Highland White Terrier|West Highland white terrier|West Highland white terrier|West Highland white terrier|เวสต์ ไฮแลนด์ ไวท์ เทอร์เรีย|West Highland White Terrier
+Scottish Terrier|苏格兰梗|蘇格蘭梗|스코티시 테리어|Terrier écossais|Scottish Terrier|Terrier escocés|Scottish terrier|Terrier escocês|สก็อตติช เทอร์เรีย|Scottish Terrier
+English Cocker Spaniel|英国可卡犬|英國可卡犬|잉글리시 코커 스패니얼|Cocker anglais|English Cocker Spaniel|Cocker spaniel inglés|Cocker spaniel inglese|Cocker spaniel inglês|อิงลิช ค็อกเกอร์ สแปเนียล|English Cocker Spaniel
+American Cocker Spaniel|美国可卡犬|美國可卡犬|아메리칸 코커 스패니얼|Cocker américain|American Cocker Spaniel|Cocker spaniel americano|Cocker spaniel americano|Cocker spaniel americano|อเมริกัน ค็อกเกอร์ สแปเนียล|American Cocker Spaniel
+Rottweiler|罗威纳犬|羅威納犬|로트와일러|Rottweiler|Rottweiler|Rottweiler|Rottweiler|Rottweiler|ร็อตไวเลอร์|Rottweiler
+Dobermann|杜宾犬|杜賓犬|도베르만|Dobermann|Dobermann|Dóberman|Dobermann|Dobermann|โดเบอร์แมน|Dobermann
+Boxer|拳师犬|拳師犬|복서|Boxer|Deutscher Boxer|Bóxer|Boxer|Boxer|บ็อกเซอร์|Boxer
+Bernese Mountain Dog|伯恩山犬|伯恩山犬|버니즈 마운틴 도그|Bouvier bernois|Berner Sennenhund|Boyero de Berna|Bovaro del Bernese|Boiadeiro de Berna|เบอร์นีส เมาน์เทน ด็อก|Bernese Mountain Dog
+Saint Bernard|圣伯纳犬|聖伯納犬|세인트버나드|Saint-bernard|Bernhardiner|San bernardo|San bernardo|São-bernardo|เซนต์เบอร์นาร์ด|Saint Bernard
+Great Dane|大丹犬|大丹犬|그레이트 데인|Dogue allemand|Deutsche Dogge|Gran danés|Alano|Dogue alemão|เกรตเดน|Great Dane
+Newfoundland|纽芬兰犬|紐芬蘭犬|뉴펀들랜드|Terre-neuve|Neufundländer|Terranova|Terranova|Terra-nova|นิวฟันด์แลนด์|Newfoundland
+Chow Chow|松狮犬|鬆獅犬|차우차우|Chow-chow|Chow-Chow|Chow chow|Chow chow|Chow chow|เชาเชา|Chow Chow
+Whippet|惠比特犬|惠比特犬|휘핏|Whippet|Whippet|Whippet|Whippet|Whippet|วิปเพ็ต|Whippet
+Basenji|巴仙吉犬|巴仙吉犬|바센지|Basenji|Basenji|Basenji|Basenji|Basenji|บาเซนจิ|Basenji
+Australia (origin in Great Britain)|澳大利亚（起源于英国）|澳洲（起源於英國）|호주(기원은 영국)|Australie (origine britannique)|Australien (Ursprung Großbritannien)|Australia (origen británico)|Australia (origine britannica)|Austrália (origem britânica)|ออสเตรเลีย (ต้นกำเนิดในบริเตนใหญ่)|Australia (asal Inggris Raya)
+Canada|加拿大|加拿大|캐나다|Canada|Kanada|Canadá|Canada|Canadá|แคนาดา|Kanada
+China|中国|中國|중국|Chine|China|China|Cina|China|จีน|Tiongkok
+China (Tibet)|中国（西藏）|中國（西藏）|중국(티베트)|Chine (Tibet)|China (Tibet)|China (Tíbet)|Cina (Tibet)|China (Tibete)|จีน (ทิเบต)|Tiongkok (Tibet)
+Democratic Republic of the Congo|刚果民主共和国|剛果民主共和國|콩고민주공화국|République démocratique du Congo|Demokratische Republik Kongo|República Democrática del Congo|Repubblica Democratica del Congo|República Democrática do Congo|สาธารณรัฐประชาธิปไตยคองโก|Republik Demokratik Kongo
+Switzerland|瑞士|瑞士|스위스|Suisse|Schweiz|Suiza|Svizzera|Suíça|สวิตเซอร์แลนด์|Swiss
+United States|美国|美國|미국|États-Unis|Vereinigte Staaten|Estados Unidos|Stati Uniti|Estados Unidos|สหรัฐอเมริกา|Amerika Serikat
+See breed standard|参阅犬种标准|參閱犬種標準|견종 표준 참조|Voir le standard de la race|Rassestandard beachten|Consultar el estándar racial|Consultare lo standard di razza|Consultar o padrão racial|ดูมาตรฐานสายพันธุ์|Lihat standar ras
+Abundant feathering|丰富的饰毛|豐富的飾毛|풍성한 장식털|Franges abondantes|Reiche Befederung|Flecos abundantes|Frange abbondanti|Franjas abundantes|ขนประดับยาวหนา|Bulu hias lebat
+Athletic body and long legs|健壮的身体和长腿|健壯的身體和長腿|탄탄한 몸과 긴 다리|Corps athlétique et longues pattes|Athletischer Körper und lange Beine|Cuerpo atlético y patas largas|Corpo atletico e zampe lunghe|Corpo atlético e pernas longas|ลำตัวแข็งแรงและขายาว|Tubuh atletis dan kaki panjang
+Black coat with tan markings|黑底棕色斑纹|黑底棕色斑紋|검은 털에 황갈색 무늬|Robe noire avec marques feu|Schwarzes Fell mit lohfarbenen Abzeichen|Pelaje negro con marcas fuego|Mantello nero focato|Pelagem preta com marcas castanhas|ขนดำแต้มสีน้ำตาล|Bulu hitam dengan corak cokelat
+Dense ruff and curled tail|浓密颈毛和卷尾|濃密頸毛和捲尾|풍성한 목털과 말린 꼬리|Collerette dense et queue enroulée|Dichte Halskrause und Ringelrute|Gorguera densa y cola enroscada|Collare folto e coda arrotolata|Juba densa e cauda enrolada|ขนคอหนาและหางม้วน|Bulu leher lebat dan ekor melingkar
+Distinctive eyebrows and beard|显眼的眉毛和胡须|顯眼的眉毛和鬍鬚|뚜렷한 눈썹과 수염|Sourcils et barbe caractéristiques|Markante Augenbrauen und Bart|Cejas y barba características|Sopracciglia e barba caratteristiche|Sobrancelhas e barba marcantes|คิ้วและเคราเด่นชัด|Alis dan janggut khas
+Large body and broad head|大体型和宽头|大體型和寬頭|큰 몸과 넓은 머리|Grand corps et tête large|Großer Körper und breiter Kopf|Cuerpo grande y cabeza ancha|Corpo grande e testa larga|Corpo grande e cabeça larga|ลำตัวใหญ่และหัวกว้าง|Tubuh besar dan kepala lebar
+Large body and thick coat|大体型和厚被毛|大體型和厚被毛|큰 몸과 두꺼운 털|Grand corps et pelage épais|Großer Körper und dichtes Fell|Cuerpo grande y pelaje denso|Corpo grande e pelo folto|Corpo grande e pelagem espessa|ลำตัวใหญ่และขนหนา|Tubuh besar dan bulu tebal
+Long black white and tan coat|黑白棕三色长毛|黑白棕三色長毛|검정 흰색 황갈색 긴 털|Poil long noir blanc et feu|Langes schwarz-weiß-lohfarbenes Fell|Pelo largo negro blanco y fuego|Pelo lungo nero bianco e focato|Pelo longo preto branco e castanho|ขนยาวสีดำ ขาว น้ำตาล|Bulu panjang hitam putih dan cokelat
+Long coat and short muzzle|长毛和短吻|長毛和短吻|긴 털과 짧은 주둥이|Poil long et museau court|Langes Fell und kurze Schnauze|Pelo largo y hocico corto|Pelo lungo e muso corto|Pelo longo e focinho curto|ขนยาวและปากสั้น|Bulu panjang dan moncong pendek
+Long feathered ears|长而有饰毛的耳朵|長而有飾毛的耳朵|긴 장식털 귀|Longues oreilles frangées|Lange befederte Ohren|Orejas largas con flecos|Orecchie lunghe frangiate|Orelhas longas com franjas|หูยาวมีขนประดับ|Telinga panjang berbulu hias
+Long silky coat|丝滑长毛|絲滑長毛|길고 부드러운 털|Poil long et soyeux|Langes seidiges Fell|Pelo largo y sedoso|Pelo lungo e setoso|Pelo longo e sedoso|ขนยาวนุ่มเหมือนไหม|Bulu panjang halus
+Predominantly white coat|以白色为主的被毛|以白色為主的被毛|흰색 위주의 털|Robe principalement blanche|Überwiegend weißes Fell|Pelaje predominantemente blanco|Mantello prevalentemente bianco|Pelagem predominantemente branca|ขนสีขาวเป็นหลัก|Bulu dominan putih
+Short legs and long beard|短腿和长胡须|短腿和長鬍鬚|짧은 다리와 긴 수염|Pattes courtes et longue barbe|Kurze Beine und langer Bart|Patas cortas y barba larga|Zampe corte e barba lunga|Pernas curtas e barba longa|ขาสั้นและเครายาว|Kaki pendek dan janggut panjang
+Short muzzle and muscular body|短吻和肌肉发达的身体|短吻和肌肉發達的身體|짧은 주둥이와 근육질 몸|Museau court et corps musclé|Kurze Schnauze und muskulöser Körper|Hocico corto y cuerpo musculoso|Muso corto e corpo muscoloso|Focinho curto e corpo musculoso|ปากสั้นและลำตัวกำยำ|Moncong pendek dan tubuh berotot
+Slender body and long legs|纤细的身体和长腿|纖細的身體和長腿|날씬한 몸과 긴 다리|Corps élancé et longues pattes|Schlanker Körper und lange Beine|Cuerpo esbelto y patas largas|Corpo slanciato e zampe lunghe|Corpo esguio e pernas longas|ลำตัวเพรียวและขายาว|Tubuh ramping dan kaki panjang
+Upright ears and curled tail|立耳和卷尾|立耳和捲尾|선 귀와 말린 꼬리|Oreilles dressées et queue enroulée|Stehohren und Ringelrute|Orejas erguidas y cola enroscada|Orecchie erette e coda arrotolata|Orelhas eretas e cauda enrolada|หูตั้งและหางม้วน|Telinga tegak dan ekor melingkar
+Upright ears and short muzzle|立耳和短吻|立耳和短吻|선 귀와 짧은 주둥이|Oreilles dressées et museau court|Stehohren und kurze Schnauze|Orejas erguidas y hocico corto|Orecchie erette e muso corto|Orelhas eretas e focinho curto|หูตั้งและปากสั้น|Telinga tegak dan moncong pendek
+Very tall stature and long legs|高大的身材和长腿|高大的身材和長腿|매우 큰 키와 긴 다리|Très grande taille et longues pattes|Sehr große Statur und lange Beine|Estatura muy alta y patas largas|Statura molto alta e zampe lunghe|Estatura muito alta e pernas longas|ตัวสูงมากและขายาว|Tubuh sangat tinggi dan kaki panjang
+White coat and upright ears|白毛和立耳|白毛和立耳|흰 털과 선 귀|Poil blanc et oreilles dressées|Weißes Fell und Stehohren|Pelo blanco y orejas erguidas|Pelo bianco e orecchie erette|Pelo branco e orelhas eretas|ขนขาวและหูตั้ง|Bulu putih dan telinga tegak
+White curly coat|白色卷毛|白色捲毛|흰 곱슬털|Poil blanc bouclé|Weißes lockiges Fell|Pelo blanco rizado|Pelo bianco riccio|Pelo branco encaracolado|ขนหยิกสีขาว|Bulu putih keriting
+`.trim().split('\n')){const [k,...v]=row.split('|');translations[k]=v;}
+// Country labels are already localized; format the neutral draft origin note consistently.
+for(const country of ['Australia (origin in Great Britain)','Canada','China (Tibet)','China','Democratic Republic of the Congo','France and Belgium','Germany','Switzerland','United Kingdom','United States']){
+ const c=translations[country];
+ if(c?.length===10)translations['A breed associated with '+country+'.']=[`与${c[0]}有关的犬种。`,`與${c[1]}有關的犬種。`,`${c[2]}와 관련된 견종입니다.`,`Race associée à ${c[3]}.`,`Eine mit ${c[4]} verbundene Rasse.`,`Raza vinculada a ${c[5]}.`,`Razza associata a ${c[6]}.`,`Raça associada a ${c[7]}.`,`สายพันธุ์ที่เกี่ยวข้องกับ${c[8]}`,`Ras yang berkaitan dengan ${c[9]}.`];
+}
+
+// No.015 breed names and encyclopedia descriptions.
+Object.assign(translations, {
+  "Australian Shepherd": [
+    "澳大利亚牧羊犬",
+    "澳洲牧羊犬",
+    "오스트레일리언 셰퍼드",
+    "Berger australien",
+    "Australian Shepherd",
+    "Pastor australiano",
+    "Pastore australiano",
+    "Pastor-australiano",
+    "ออสเตรเลียนเชพเพิร์ด",
+    "Anjing gembala Australia"
+  ],
+  "Shetland Sheepdog": [
+    "喜乐蒂牧羊犬",
+    "喜樂蒂牧羊犬",
+    "셔틀랜드 쉽독",
+    "Berger des Shetland",
+    "Shetland Sheepdog",
+    "Pastor de las Shetland",
+    "Pastore delle Shetland",
+    "Pastor-de-shetland",
+    "เชตแลนด์ชีปด็อก",
+    "Anjing gembala Shetland"
+  ],
+  "Rough Collie": [
+    "长毛柯利牧羊犬",
+    "長毛柯利牧羊犬",
+    "러프 콜리",
+    "Colley à poil long",
+    "Langhaarcollie",
+    "Collie de pelo largo",
+    "Collie a pelo lungo",
+    "Collie de pelo longo",
+    "รัฟคอลลี่",
+    "Collie berbulu panjang"
+  ],
+  "Belgian Shepherd Dog (Malinois)": [
+    "比利时牧羊犬（马里努阿）",
+    "比利時牧羊犬（瑪利諾）",
+    "벨지안 말리노이즈",
+    "Berger belge malinois",
+    "Belgischer Schäferhund (Malinois)",
+    "Pastor belga malinois",
+    "Pastore belga malinois",
+    "Pastor-belga malinois",
+    "เบลเยียนมาลินอยส์",
+    "Anjing gembala Belgia (Malinois)"
+  ],
+  "Australian Cattle Dog": [
+    "澳大利亚牧牛犬",
+    "澳洲牧牛犬",
+    "오스트레일리언 캐틀 도그",
+    "Bouvier australien",
+    "Australian Cattle Dog",
+    "Boyero australiano",
+    "Bovaro australiano",
+    "Boiadeiro-australiano",
+    "ออสเตรเลียนแคตเทิลด็อก",
+    "Anjing penggembala sapi Australia"
+  ],
+  "Old English Sheepdog": [
+    "古代英国牧羊犬",
+    "古代英國牧羊犬",
+    "올드 잉글리시 쉽독",
+    "Bobtail",
+    "Bobtail",
+    "Antiguo pastor inglés",
+    "Bobtail",
+    "Antigo cão de pastor inglês",
+    "โอลด์อิงลิชชีปด็อก",
+    "Anjing gembala Inggris kuno"
+  ],
+  "Alaskan Malamute": [
+    "阿拉斯加雪橇犬",
+    "阿拉斯加雪橇犬",
+    "알래스칸 말라뮤트",
+    "Malamute de l’Alaska",
+    "Alaskan Malamute",
+    "Malamute de Alaska",
+    "Alaskan Malamute",
+    "Malamute-do-alasca",
+    "อลาสกันมาลามิวต์",
+    "Malamute Alaska"
+  ],
+  "Great Pyrenees": [
+    "大白熊犬",
+    "大白熊犬",
+    "그레이트 피레니즈",
+    "Chien de montagne des Pyrénées",
+    "Pyrenäenberghund",
+    "Perro de montaña de los Pirineos",
+    "Cane da montagna dei Pirenei",
+    "Cão de montanha dos Pirenéus",
+    "เกรตพิเรนีส",
+    "Anjing gunung Pirenia"
+  ],
+  "Basset Hound": [
+    "巴吉度猎犬",
+    "巴吉度獵犬",
+    "바셋 하운드",
+    "Basset hound",
+    "Basset Hound",
+    "Basset hound",
+    "Basset hound",
+    "Basset hound",
+    "บาสเซ็ตฮาวนด์",
+    "Basset hound"
+  ],
+  "Bloodhound": [
+    "寻血猎犬",
+    "尋血獵犬",
+    "블러드하운드",
+    "Chien de Saint-Hubert",
+    "Bloodhound",
+    "Perro de San Huberto",
+    "Bloodhound",
+    "Cão de Santo Humberto",
+    "บลัดฮาวนด์",
+    "Bloodhound"
+  ],
+  "Italian Greyhound": [
+    "意大利灵缇",
+    "義大利靈緹",
+    "이탈리안 그레이하운드",
+    "Petit lévrier italien",
+    "Italienisches Windspiel",
+    "Pequeño lebrel italiano",
+    "Piccolo levriero italiano",
+    "Pequeno lebrel italiano",
+    "อิตาเลียนเกรย์ฮาวนด์",
+    "Greyhound Italia"
+  ],
+  "Rhodesian Ridgeback": [
+    "罗得西亚脊背犬",
+    "羅德西亞脊背犬",
+    "로디지안 리지백",
+    "Chien de Rhodésie à crête dorsale",
+    "Rhodesian Ridgeback",
+    "Crestado rodesiano",
+    "Rhodesian Ridgeback",
+    "Leão-da-rodésia",
+    "โรดีเชียนริดจ์แบ็ก",
+    "Rhodesian ridgeback"
+  ],
+  "Afghan Hound": [
+    "阿富汗猎犬",
+    "阿富汗獵犬",
+    "아프간 하운드",
+    "Lévrier afghan",
+    "Afghanischer Windhund",
+    "Galgo afgano",
+    "Levriero afgano",
+    "Galgo afegão",
+    "อัฟกันฮาวนด์",
+    "Anjing pemburu Afganistan"
+  ],
+  "Saluki": [
+    "萨路基猎犬",
+    "薩路基獵犬",
+    "살루키",
+    "Saluki",
+    "Saluki",
+    "Saluki",
+    "Saluki",
+    "Saluki",
+    "ซาลูกี",
+    "Saluki"
+  ],
+  "Japanese Spitz": [
+    "日本尖嘴犬",
+    "日本狐狸犬",
+    "재패니즈 스피츠",
+    "Spitz japonais",
+    "Japanspitz",
+    "Spitz japonés",
+    "Spitz giapponese",
+    "Spitz japonês",
+    "เจแปนนิสสปิตซ์",
+    "Spitz Jepang"
+  ],
+  "Japanese Chin": [
+    "日本狆",
+    "日本狆",
+    "재패니즈 친",
+    "Épagneul japonais",
+    "Japan-Chin",
+    "Chin japonés",
+    "Chin giapponese",
+    "Chin japonês",
+    "เจแปนนิสชิน",
+    "Chin Jepang"
+  ],
+  "Pekingese": [
+    "北京犬",
+    "北京犬",
+    "페키니즈",
+    "Pékinois",
+    "Pekinese",
+    "Pequinés",
+    "Pechinese",
+    "Pequinês",
+    "ปักกิ่ง",
+    "Pekingese"
+  ],
+  "Lhasa Apso": [
+    "拉萨犬",
+    "拉薩犬",
+    "라사 압소",
+    "Lhassa apso",
+    "Lhasa Apso",
+    "Lhasa apso",
+    "Lhasa apso",
+    "Lhasa apso",
+    "ลาซาแอปโซ",
+    "Lhasa apso"
+  ],
+  "Havanese": [
+    "哈瓦那犬",
+    "哈瓦那犬",
+    "하바니즈",
+    "Bichon havanais",
+    "Havaneser",
+    "Bichón habanero",
+    "Bichon havanais",
+    "Bichon havanês",
+    "ฮาวานีส",
+    "Havanese"
+  ],
+  "Coton de Tulear": [
+    "图莱亚尔棉花犬",
+    "圖萊亞爾棉花犬",
+    "꼬똥 드 툴레아",
+    "Coton de Tuléar",
+    "Coton de Tuléar",
+    "Cotón de Tuléar",
+    "Coton de Tuléar",
+    "Coton de Tuléar",
+    "โกตงเดอตูเลอาร์",
+    "Coton de Tuléar"
+  ],
+  "Bolognese": [
+    "博洛尼亚比熊犬",
+    "波隆那比熊犬",
+    "볼로네즈",
+    "Bichon bolonais",
+    "Bologneser",
+    "Bichón boloñés",
+    "Bolognese",
+    "Bichon bolonhês",
+    "โบโลเนส",
+    "Bolognese"
+  ],
+  "Bulldog": [
+    "英国斗牛犬",
+    "英國鬥牛犬",
+    "잉글리시 불도그",
+    "Bouledogue anglais",
+    "Englische Bulldogge",
+    "Bulldog inglés",
+    "Bulldog inglese",
+    "Buldogue inglês",
+    "อิงลิชบูลด็อก",
+    "Bulldog Inggris"
+  ],
+  "Bull Terrier": [
+    "牛头梗",
+    "牛頭梗",
+    "불 테리어",
+    "Bull terrier",
+    "Bullterrier",
+    "Bull terrier",
+    "Bull terrier",
+    "Bull terrier",
+    "บูลเทอร์เรีย",
+    "Bull terrier"
+  ],
+  "Staffordshire Bull Terrier": [
+    "斯塔福郡斗牛梗",
+    "斯塔福郡鬥牛㹴",
+    "스태퍼드셔 불 테리어",
+    "Staffordshire bull terrier",
+    "Staffordshire Bullterrier",
+    "Staffordshire bull terrier",
+    "Staffordshire bull terrier",
+    "Staffordshire bull terrier",
+    "สแตฟฟอร์ดเชียร์บูลเทอร์เรีย",
+    "Staffordshire bull terrier"
+  ],
+  "American Staffordshire Terrier": [
+    "美国斯塔福郡梗",
+    "美國斯塔福郡㹴",
+    "아메리칸 스태퍼드셔 테리어",
+    "American Staffordshire terrier",
+    "American Staffordshire Terrier",
+    "American Staffordshire terrier",
+    "American Staffordshire terrier",
+    "American Staffordshire terrier",
+    "อเมริกันสแตฟฟอร์ดเชียร์เทอร์เรีย",
+    "American Staffordshire terrier"
+  ],
+  "Chinese Shar-Pei": [
+    "沙皮犬",
+    "沙皮犬",
+    "샤페이",
+    "Shar-peï",
+    "Shar-Pei",
+    "Shar pei",
+    "Shar Pei",
+    "Shar-pei",
+    "ชาเป่ย",
+    "Shar pei"
+  ],
+  "Bullmastiff": [
+    "斗牛獒犬",
+    "鬥牛獒犬",
+    "불마스티프",
+    "Bullmastiff",
+    "Bullmastiff",
+    "Bullmastiff",
+    "Bullmastiff",
+    "Bullmastiff",
+    "บูลมาสทิฟฟ์",
+    "Bullmastiff"
+  ],
+  "English Mastiff": [
+    "英国獒犬",
+    "英國獒犬",
+    "잉글리시 마스티프",
+    "Mastiff anglais",
+    "Englischer Mastiff",
+    "Mastín inglés",
+    "Mastino inglese",
+    "Mastim inglês",
+    "อิงลิชมาสทิฟฟ์",
+    "Mastiff Inggris"
+  ],
+  "Cane Corso": [
+    "卡斯罗犬",
+    "卡斯羅犬",
+    "카네 코르소",
+    "Cane corso",
+    "Cane Corso",
+    "Cane corso",
+    "Cane corso",
+    "Cane corso",
+    "คาเนคอร์โซ",
+    "Cane corso"
+  ],
+  "Dogo Argentino": [
+    "阿根廷杜高犬",
+    "阿根廷杜高犬",
+    "도고 아르헨티노",
+    "Dogue argentin",
+    "Dogo Argentino",
+    "Dogo argentino",
+    "Dogo argentino",
+    "Dogo argentino",
+    "โดโกอาร์เจนติโน",
+    "Dogo Argentino"
+  ],
+  "Leonberger": [
+    "莱昂贝格犬",
+    "蘭伯格犬",
+    "레온베르거",
+    "Leonberg",
+    "Leonberger",
+    "Leonberger",
+    "Leonberger",
+    "Leonberger",
+    "ลีออนเบอร์เกอร์",
+    "Leonberger"
+  ],
+  "Greater Swiss Mountain Dog": [
+    "大瑞士山地犬",
+    "大瑞士山地犬",
+    "그레이터 스위스 마운틴 도그",
+    "Grand bouvier suisse",
+    "Grosser Schweizer Sennenhund",
+    "Gran boyero suizo",
+    "Grande bovaro svizzero",
+    "Grande boiadeiro suíço",
+    "เกรตเตอร์สวิสเมาน์เทนด็อก",
+    "Anjing gunung Swiss besar"
+  ],
+  "English Springer Spaniel": [
+    "英国史宾格犬",
+    "英國史賓格犬",
+    "잉글리시 스프링어 스패니얼",
+    "Springer anglais",
+    "English Springer Spaniel",
+    "Springer spaniel inglés",
+    "Springer spaniel inglese",
+    "Springer spaniel inglês",
+    "อิงลิชสปริงเกอร์สแปเนียล",
+    "Springer spaniel Inggris"
+  ],
+  "Irish Setter": [
+    "爱尔兰雪达犬",
+    "愛爾蘭雪達犬",
+    "아이리시 세터",
+    "Setter irlandais rouge",
+    "Irish Red Setter",
+    "Setter irlandés rojo",
+    "Setter irlandese rosso",
+    "Setter irlandês vermelho",
+    "ไอริชเซตเตอร์",
+    "Setter Irlandia"
+  ],
+  "English Setter": [
+    "英国雪达犬",
+    "英國雪達犬",
+    "잉글리시 세터",
+    "Setter anglais",
+    "English Setter",
+    "Setter inglés",
+    "Setter inglese",
+    "Setter inglês",
+    "อิงลิชเซตเตอร์",
+    "Setter Inggris"
+  ],
+  "Weimaraner": [
+    "魏玛猎犬",
+    "威瑪獵犬",
+    "바이마라너",
+    "Braque de Weimar",
+    "Weimaraner",
+    "Braco de Weimar",
+    "Bracco di Weimar",
+    "Braco de Weimar",
+    "ไวมาราเนอร์",
+    "Weimaraner"
+  ],
+  "German Shorthaired Pointer": [
+    "德国短毛指示犬",
+    "德國短毛指示犬",
+    "저먼 쇼트헤어드 포인터",
+    "Braque allemand à poil court",
+    "Deutsch Kurzhaar",
+    "Braco alemán de pelo corto",
+    "Bracco tedesco a pelo corto",
+    "Braco alemão de pelo curto",
+    "เยอรมันชอร์ตแฮร์พอยน์เตอร์",
+    "Pointer Jerman berbulu pendek"
+  ],
+  "Brittany": [
+    "布列塔尼猎犬",
+    "布列塔尼獵犬",
+    "브리타니",
+    "Épagneul breton",
+    "Epagneul Breton",
+    "Epagneul bretón",
+    "Epagneul breton",
+    "Spaniel bretão",
+    "บริตทานี",
+    "Spaniel Breton"
+  ],
+  "English Pointer": [
+    "英国指示犬",
+    "英國指示犬",
+    "잉글리시 포인터",
+    "Pointer anglais",
+    "English Pointer",
+    "Pointer inglés",
+    "Pointer inglese",
+    "Pointer inglês",
+    "อิงลิชพอยน์เตอร์",
+    "Pointer Inggris"
+  ],
+  "Chesapeake Bay Retriever": [
+    "切萨皮克湾寻回犬",
+    "乞沙比克灣獵犬",
+    "체서피크 베이 리트리버",
+    "Retriever de la baie de Chesapeake",
+    "Chesapeake Bay Retriever",
+    "Retriever de la bahía de Chesapeake",
+    "Chesapeake Bay Retriever",
+    "Retriever da baía de Chesapeake",
+    "เชซาพีกเบย์รีทรีฟเวอร์",
+    "Retriever Teluk Chesapeake"
+  ],
+  "Flat-Coated Retriever": [
+    "平毛寻回犬",
+    "平毛尋回犬",
+    "플랫코티드 리트리버",
+    "Retriever à poil plat",
+    "Flat-Coated Retriever",
+    "Cobrador de pelo liso",
+    "Retriever a pelo piatto",
+    "Retriever de pelo liso",
+    "แฟลตโคเต็ดรีทรีฟเวอร์",
+    "Retriever berbulu lurus"
+  ],
+  "Curly-Coated Retriever": [
+    "卷毛寻回犬",
+    "捲毛尋回犬",
+    "컬리코티드 리트리버",
+    "Retriever à poil bouclé",
+    "Curly-Coated Retriever",
+    "Cobrador de pelo rizado",
+    "Retriever a pelo riccio",
+    "Retriever de pelo encaracolado",
+    "เคอร์ลีโคเต็ดรีทรีฟเวอร์",
+    "Retriever berbulu keriting"
+  ],
+  "Nova Scotia Duck Tolling Retriever": [
+    "新斯科舍诱鸭寻回犬",
+    "新斯科舍誘鴨尋回犬",
+    "노바스코샤 덕 톨링 리트리버",
+    "Retriever de la Nouvelle-Écosse",
+    "Nova Scotia Duck Tolling Retriever",
+    "Cobrador de Nueva Escocia",
+    "Nova Scotia Duck Tolling Retriever",
+    "Retriever da Nova Escócia",
+    "โนวาสโกเชียดั๊กทอลลิงรีทรีฟเวอร์",
+    "Retriever Nova Scotia"
+  ],
+  "Komondor": [
+    "可蒙犬",
+    "可蒙犬",
+    "코몬도르",
+    "Komondor",
+    "Komondor",
+    "Komondor",
+    "Komondor",
+    "Komondor",
+    "โคมอนดอร์",
+    "Komondor"
+  ],
+  "Finnish Spitz": [
+    "芬兰尖嘴犬",
+    "芬蘭狐狸犬",
+    "피니시 스피츠",
+    "Spitz finlandais",
+    "Finnenspitz",
+    "Spitz finlandés",
+    "Spitz finlandese",
+    "Spitz finlandês",
+    "ฟินนิชสปิตซ์",
+    "Spitz Finlandia"
+  ],
+  "Norwegian Elkhound": [
+    "挪威猎麋犬",
+    "挪威獵麋犬",
+    "노르웨이 엘크하운드",
+    "Chien d’élan norvégien",
+    "Norwegischer Elchhund",
+    "Cazador de alces noruego",
+    "Cane da alce norvegese",
+    "Cão de alces norueguês",
+    "นอร์วีเจียนเอลก์ฮาวนด์",
+    "Elkhound Norwegia"
+  ],
+  "Greyhound": [
+    "灵缇",
+    "靈緹",
+    "그레이하운드",
+    "Greyhound",
+    "Greyhound",
+    "Galgo inglés",
+    "Levriero inglese",
+    "Galgo inglês",
+    "เกรย์ฮาวนด์",
+    "Greyhound"
+  ],
+  "Irish Wolfhound": [
+    "爱尔兰猎狼犬",
+    "愛爾蘭獵狼犬",
+    "아이리시 울프하운드",
+    "Lévrier irlandais",
+    "Irischer Wolfshund",
+    "Lobero irlandés",
+    "Levriero irlandese",
+    "Lébrel irlandês",
+    "ไอริชวูล์ฟฮาวนด์",
+    "Wolfhound Irlandia"
+  ],
+  "Scottish Deerhound": [
+    "苏格兰猎鹿犬",
+    "蘇格蘭獵鹿犬",
+    "스코티시 디어하운드",
+    "Lévrier écossais",
+    "Schottischer Hirschhund",
+    "Lebrel escocés",
+    "Levriero scozzese",
+    "Lébrel escocês",
+    "สกอตติชเดียร์ฮาวนด์",
+    "Deerhound Skotlandia"
+  ],
+  "Border Terrier": [
+    "边境梗",
+    "邊境㹴",
+    "보더 테리어",
+    "Border terrier",
+    "Border Terrier",
+    "Border terrier",
+    "Border terrier",
+    "Border terrier",
+    "บอร์เดอร์เทอร์เรีย",
+    "Border terrier"
+  ],
+  "Cairn Terrier": [
+    "凯恩梗",
+    "凱恩㹴",
+    "케언 테리어",
+    "Cairn terrier",
+    "Cairn Terrier",
+    "Cairn terrier",
+    "Cairn terrier",
+    "Cairn terrier",
+    "แคร์นเทอร์เรีย",
+    "Cairn terrier"
+  ],
+  "Norwich Terrier": [
+    "诺里奇梗",
+    "諾里奇㹴",
+    "노리치 테리어",
+    "Norwich terrier",
+    "Norwich Terrier",
+    "Norwich terrier",
+    "Norwich terrier",
+    "Norwich terrier",
+    "นอริชเทอร์เรีย",
+    "Norwich terrier"
+  ],
+  "Norfolk Terrier": [
+    "诺福克梗",
+    "諾福克㹴",
+    "노퍽 테리어",
+    "Norfolk terrier",
+    "Norfolk Terrier",
+    "Norfolk terrier",
+    "Norfolk terrier",
+    "Norfolk terrier",
+    "นอร์ฟอล์กเทอร์เรีย",
+    "Norfolk terrier"
+  ],
+  "Airedale Terrier": [
+    "万能梗",
+    "萬能㹴",
+    "에어데일 테리어",
+    "Airedale terrier",
+    "Airedale Terrier",
+    "Airedale terrier",
+    "Airedale terrier",
+    "Airedale terrier",
+    "แอร์เดลเทอร์เรีย",
+    "Airedale terrier"
+  ],
+  "Welsh Terrier": [
+    "威尔士梗",
+    "威爾斯㹴",
+    "웰시 테리어",
+    "Welsh terrier",
+    "Welsh Terrier",
+    "Terrier galés",
+    "Welsh terrier",
+    "Terrier galês",
+    "เวลช์เทอร์เรีย",
+    "Welsh terrier"
+  ],
+  "Kerry Blue Terrier": [
+    "凯利蓝梗",
+    "凱利藍㹴",
+    "케리 블루 테리어",
+    "Terrier Kerry Blue",
+    "Kerry Blue Terrier",
+    "Kerry blue terrier",
+    "Kerry blue terrier",
+    "Kerry blue terrier",
+    "เคอร์รีบลูเทอร์เรีย",
+    "Kerry blue terrier"
+  ],
+  "Soft Coated Wheaten Terrier": [
+    "爱尔兰软毛麦色梗",
+    "愛爾蘭軟毛麥色㹴",
+    "소프트 코티드 휘튼 테리어",
+    "Terrier irlandais à poil doux",
+    "Irish Soft Coated Wheaten Terrier",
+    "Terrier irlandés de pelo suave",
+    "Terrier irlandese a pelo morbido",
+    "Terrier irlandês de pelo macio",
+    "ซอฟต์โคเต็ดวีเทนเทอร์เรีย",
+    "Terrier Irlandia berbulu lembut"
+  ],
+  "Standard Schnauzer": [
+    "标准雪纳瑞",
+    "標準雪納瑞",
+    "스탠더드 슈나우저",
+    "Schnauzer moyen",
+    "Mittelschnauzer",
+    "Schnauzer mediano",
+    "Schnauzer medio",
+    "Schnauzer médio",
+    "สแตนดาร์ดชเนาเซอร์",
+    "Schnauzer standar"
+  ],
+  "Giant Schnauzer": [
+    "巨型雪纳瑞",
+    "巨型雪納瑞",
+    "자이언트 슈나우저",
+    "Schnauzer géant",
+    "Riesenschnauzer",
+    "Schnauzer gigante",
+    "Schnauzer gigante",
+    "Schnauzer gigante",
+    "ไจแอนต์ชเนาเซอร์",
+    "Schnauzer raksasa"
+  ],
+  "Portuguese Water Dog": [
+    "葡萄牙水犬",
+    "葡萄牙水犬",
+    "포르투기즈 워터 도그",
+    "Chien d’eau portugais",
+    "Portugiesischer Wasserhund",
+    "Perro de agua portugués",
+    "Cane da acqua portoghese",
+    "Cão de água português",
+    "โปรตุกีสวอเตอร์ด็อก",
+    "Anjing air Portugal"
+  ],
+  "Giant": [
+    "巨型",
+    "巨型",
+    "초대형",
+    "Géant",
+    "Sehr groß",
+    "Gigante",
+    "Gigante",
+    "Gigante",
+    "ใหญ่มาก",
+    "Sangat besar"
+  ],
+  "Otter-like tail": [
+    "水獭状尾巴",
+    "水獺狀尾巴",
+    "수달처럼 굵은 꼬리",
+    "Queue de loutre",
+    "Otterrute",
+    "Cola de nutria",
+    "Coda di lontra",
+    "Cauda de lontra",
+    "หางคล้ายหางนาก",
+    "Ekor menyerupai ekor berang-berang"
+  ],
+  "Tips may fold": [
+    "耳尖可能向前折",
+    "耳尖可能向前折",
+    "귀 끝이 접히기도 함",
+    "Pointes des oreilles parfois repliées",
+    "Ohrspitzen teils nach vorn gekippt",
+    "Las puntas de las orejas pueden doblarse",
+    "Le punte delle orecchie possono piegarsi",
+    "As pontas das orelhas podem dobrar",
+    "ปลายหูอาจพับลง",
+    "Ujung telinga dapat terlipat"
+  ],
+  "Middle East": [
+    "中东",
+    "中東",
+    "중동",
+    "Moyen-Orient",
+    "Naher Osten",
+    "Oriente Medio",
+    "Medio Oriente",
+    "Oriente Médio",
+    "ตะวันออกกลาง",
+    "Timur Tengah"
+  ],
+  "Tibet (China)": [
+    "中国西藏",
+    "中國西藏",
+    "티베트(중국)",
+    "Tibet (Chine)",
+    "Tibet (China)",
+    "Tíbet (China)",
+    "Tibet (Cina)",
+    "Tibete (China)",
+    "ทิเบต (จีน)",
+    "Tibet (Tiongkok)"
+  ],
+  "United Kingdom (Shetland Islands)": [
+    "英国（设得兰群岛）",
+    "英國（設德蘭群島）",
+    "영국(셰틀랜드 제도)",
+    "Royaume-Uni (îles Shetland)",
+    "Vereinigtes Königreich (Shetlandinseln)",
+    "Reino Unido (islas Shetland)",
+    "Regno Unito (isole Shetland)",
+    "Reino Unido (ilhas Shetland)",
+    "สหราชอาณาจักร (หมู่เกาะเชตแลนด์)",
+    "Britania Raya (Kepulauan Shetland)"
+  ],
+  "Terriers": [
+    "梗犬",
+    "㹴犬",
+    "테리어",
+    "Terriers",
+    "Terrier",
+    "Terriers",
+    "Terrier",
+    "Terriers",
+    "สุนัขเทอร์เรีย",
+    "Anjing terrier"
+  ],
+  "Pointing dogs": [
+    "指示猎犬",
+    "指示獵犬",
+    "포인팅 견종",
+    "Chiens d’arrêt",
+    "Vorstehhunde",
+    "Perros de muestra",
+    "Cani da ferma",
+    "Cães de aponte",
+    "สุนัขชี้เป้า",
+    "Anjing penunjuk buruan"
+  ],
+  "Scent hounds": [
+    "嗅觉猎犬",
+    "嗅覺獵犬",
+    "후각 하운드",
+    "Chiens courants",
+    "Laufhunde",
+    "Sabuesos",
+    "Segugi",
+    "Sabujos",
+    "สุนัขล่าเนื้อด้วยกลิ่น",
+    "Anjing pemburu pelacak bau"
+  ],
+  "Sighthounds": [
+    "视觉猎犬",
+    "視覺獵犬",
+    "시각 하운드",
+    "Lévriers",
+    "Windhunde",
+    "Lebreles",
+    "Levrieri",
+    "Lebréis",
+    "สุนัขล่าเนื้อด้วยสายตา",
+    "Anjing pemburu yang mengandalkan penglihatan"
+  ],
+  "Companion and toy dogs": [
+    "伴侣犬与玩赏犬",
+    "伴侶犬與玩賞犬",
+    "반려견과 토이견",
+    "Chiens d’agrément et de compagnie",
+    "Gesellschafts- und Begleithunde",
+    "Perros de compañía",
+    "Cani da compagnia",
+    "Cães de companhia",
+    "สุนัขเลี้ยงเป็นเพื่อนและสุนัขขนาดเล็ก",
+    "Anjing pendamping dan anjing toy"
+  ],
+  "Spitz and primitive types": [
+    "尖嘴犬和原始犬种",
+    "尖嘴犬與原始犬種",
+    "스피츠와 원시형 견종",
+    "Spitz et chiens de type primitif",
+    "Spitze und Hunde vom Urtyp",
+    "Perros tipo spitz y tipo primitivo",
+    "Spitz e cani di tipo primitivo",
+    "Spitz e cães de tipo primitivo",
+    "สุนัขพันธุ์สปิตซ์และสายพันธุ์ดั้งเดิม",
+    "Anjing spitz dan ras primitif"
+  ],
+  "Sheepdogs and Cattle Dogs": [
+    "牧羊犬和牧牛犬",
+    "牧羊犬與牧牛犬",
+    "목양견과 목축견",
+    "Chiens de berger et de bouvier",
+    "Hüte- und Treibhunde",
+    "Perros de pastor y boyeros",
+    "Cani da pastore e bovari",
+    "Cães de pastor e boiadeiros",
+    "สุนัขต้อนแกะและต้อนวัว",
+    "Anjing penggembala domba dan sapi"
+  ],
+  "Retrievers, flushing dogs, water dogs": [
+    "寻回犬、激飞猎犬和水犬",
+    "尋回犬、驚飛獵犬與水犬",
+    "리트리버, 플러싱 도그, 워터 도그",
+    "Rapporteurs, leveurs de gibier et chiens d’eau",
+    "Apportier-, Stöber- und Wasserhunde",
+    "Cobradores, levantadores y perros de agua",
+    "Cani da riporto, da cerca e da acqua",
+    "Cães cobradores, levantadores e de água",
+    "สุนัขคาบเหยื่อ สุนัขไล่นก และสุนัขน้ำ",
+    "Anjing pengambil buruan, penghalau buruan, dan anjing air"
+  ],
+  "Pinscher, Schnauzer, Molossoid breeds": [
+    "宾莎犬、雪纳瑞和獒类犬等",
+    "賓莎犬、雪納瑞與獒類犬等",
+    "핀셔, 슈나우저, 몰로서 등",
+    "Pinschers, schnauzers et molossoïdes, entre autres",
+    "Pinscher, Schnauzer, Molosser und weitere",
+    "Pinschers, schnauzers y molosoides, entre otros",
+    "Pinscher, schnauzer e molossoidi, tra gli altri",
+    "Pinschers, schnauzers e molossoides, entre outros",
+    "พินเชอร์ ชเนาเซอร์ โมลอสเซอร์ และกลุ่มที่เกี่ยวข้อง",
+    "Pinscher, schnauzer, molosser, dan ras terkait"
+  ],
+  "Many colors": [
+    "多种毛色",
+    "多種毛色",
+    "다양한 털색",
+    "Couleurs variées",
+    "Verschiedene Farben",
+    "Colores variados",
+    "Vari colori",
+    "Cores variadas",
+    "มีหลายสี",
+    "Beragam warna"
+  ],
+  "Shades of blue": [
+    "深浅不同的蓝色",
+    "深淺不同的藍色",
+    "다양한 농도의 청색",
+    "Nuances de bleu",
+    "Verschiedene Blautöne",
+    "Tonos de azul",
+    "Sfumature di blu",
+    "Tons de azul",
+    "สีบลูหลายเฉด",
+    "Berbagai nuansa biru"
+  ],
+  "White with belton flecking": [
+    "白底带细小色斑",
+    "白底帶細小色斑",
+    "흰 바탕에 잔점무늬",
+    "Blanc moucheté (belton)",
+    "Weiß mit Belton-Tüpfelung",
+    "Blanco moteado (belton)",
+    "Bianco con picchiettature belton",
+    "Branco salpicado (belton)",
+    "พื้นขาวมีจุดเล็กแบบเบลตัน",
+    "Putih berbintik halus (belton)"
+  ],
+  "Black, red, and white tricolor": [
+    "黑、红、白三色",
+    "黑、紅、白三色",
+    "검정·적색·흰색의 삼색",
+    "Tricolore noir, roux et blanc",
+    "Dreifarbig in Schwarz, Rot und Weiß",
+    "Tricolor negro, rojo y blanco",
+    "Tricolore nero, rosso e bianco",
+    "Tricolor preto, vermelho e branco",
+    "สามสี ดำ แดง และขาว",
+    "Tiga warna hitam, merah, dan putih"
+  ],
+  "Rich chestnut red": [
+    "浓郁的栗红色",
+    "濃郁的栗紅色",
+    "짙은 밤색을 띤 적색",
+    "Rouge châtain intense",
+    "Sattes Kastanienrot",
+    "Rojo castaño intenso",
+    "Rosso castano intenso",
+    "Vermelho-castanho intenso",
+    "แดงเกาลัดเข้ม",
+    "Merah kastanye pekat"
+  ],
+  "Fawn with a black mask": [
+    "浅黄褐色，面部黑色",
+    "淺黃褐色，臉部黑色",
+    "황갈색 털과 검은 마스크",
+    "Fauve à masque noir",
+    "Falb mit schwarzer Maske",
+    "Leonado con máscara negra",
+    "Fulvo con maschera nera",
+    "Fulvo com máscara preta",
+    "สีน้ำตาลแกมเหลืองและหน้ากากดำ",
+    "Cokelat kekuningan dengan wajah hitam"
+  ],
+  "Light wheaten to red wheaten": [
+    "浅麦色至红麦色",
+    "淺麥色至紅麥色",
+    "옅은 밀색에서 붉은 밀색까지",
+    "Froment clair à froment rouge",
+    "Hellweizen bis Rotweizen",
+    "De trigo claro a trigo rojizo",
+    "Dal grano chiaro al grano rossiccio",
+    "De trigo claro a trigo avermelhado",
+    "สีข้าวสาลีอ่อนถึงสีข้าวสาลีอมแดง",
+    "Warna gandum muda hingga gandum kemerahan"
+  ],
+  "Lion yellow to red-brown": [
+    "狮黄色至红褐色",
+    "獅黃色至紅褐色",
+    "사자털 같은 황색부터 적갈색까지",
+    "Du jaune lion au brun rouge",
+    "Löwengelb bis Rotbraun",
+    "De amarillo león a pardo rojizo",
+    "Dal giallo leone al bruno rossiccio",
+    "Do amarelo-leão ao castanho-avermelhado",
+    "สีเหลืองสิงโตถึงน้ำตาลแดง",
+    "Kuning singa hingga cokelat kemerahan"
+  ],
+  "Blue or red speckled": [
+    "蓝色或红色斑点",
+    "藍色或紅色斑點",
+    "청색 또는 적색 반점",
+    "Bleu ou rouge moucheté",
+    "Blau oder rot gesprenkelt",
+    "Azul o rojo moteado",
+    "Blu o rosso picchiettato",
+    "Azul ou vermelho salpicado",
+    "ลายจุดสีบลูหรือแดง",
+    "Berbintik biru atau merah"
+  ],
+  "Red to golden-red": [
+    "红色至金红色",
+    "紅色至金紅色",
+    "적색부터 황금빛 적색까지",
+    "Du roux au roux doré",
+    "Rot bis Goldrot",
+    "De rojo a rojo dorado",
+    "Dal rosso al rosso dorato",
+    "Do vermelho ao vermelho-dourado",
+    "สีแดงถึงแดงอมทอง",
+    "Merah hingga merah keemasan"
+  ],
+  "Red to orange, with possible white markings": [
+    "红色至橙色，可有白斑",
+    "紅色至橙色，可有白斑",
+    "적색에서 주황색까지, 흰 무늬가 있기도 함",
+    "Du roux à l’orange, parfois marqué de blanc",
+    "Rot bis Orange, teils mit weißen Abzeichen",
+    "De rojo a naranja, a veces con marcas blancas",
+    "Dal rosso all’arancio, talvolta con macchie bianche",
+    "Do vermelho ao laranja, às vezes com marcas brancas",
+    "แดงถึงส้ม อาจมีแต้มขาว",
+    "Merah hingga jingga, terkadang dengan bercak putih"
+  ],
+  "White, sometimes with gray or tan markings": [
+    "白色，有时带灰色或黄褐色斑纹",
+    "白色，有時帶灰色或黃褐色斑紋",
+    "흰색, 때로 회색이나 황갈색 무늬",
+    "Blanc, parfois marqué de gris ou de fauve",
+    "Weiß, manchmal mit grauen oder lohfarbenen Abzeichen",
+    "Blanco, a veces con marcas grises o fuego",
+    "Bianco, talvolta con macchie grigie o fulve",
+    "Branco, às vezes com marcas cinza ou canela",
+    "ขาว บางตัวมีแต้มเทาหรือน้ำตาลแทน",
+    "Putih, terkadang dengan bercak abu-abu atau cokelat tan"
+  ],
+  "Predominantly white, sometimes light gray or fawn": [
+    "以白色为主，有时带浅灰或浅黄褐色",
+    "以白色為主，有時帶淺灰或淺黃褐色",
+    "주로 흰색이며 때로 연회색이나 황갈색이 섞임",
+    "Principalement blanc, parfois teinté de gris clair ou de fauve",
+    "Überwiegend weiß, gelegentlich hellgrau oder falb schattiert",
+    "Predomina el blanco, a veces con gris claro o leonado",
+    "Prevalentemente bianco, talvolta sfumato di grigio chiaro o fulvo",
+    "Predominantemente branco, às vezes com cinza-claro ou fulvo",
+    "ขาวเป็นหลัก บางตัวมีเทาอ่อนหรือน้ำตาลแกมเหลือง",
+    "Terutama putih, terkadang dengan abu-abu muda atau cokelat kekuningan"
+  ],
+  "Tricolor and other hound colors": [
+    "三色及其他常见猎犬毛色",
+    "三色及其他常見獵犬毛色",
+    "삼색 등 하운드의 다양한 털색",
+    "Tricolore et autres robes de chiens courants",
+    "Dreifarbig und weitere Laufhundfarben",
+    "Tricolor y otros colores de sabueso",
+    "Tricolore e altri mantelli tipici dei segugi",
+    "Tricolor e outras cores de sabujos",
+    "สามสีและสีอื่นที่พบในสุนัขล่าเนื้อ",
+    "Tiga warna dan warna lain khas anjing pemburu"
+  ],
+  "Belgium": [
+    "比利时",
+    "比利時",
+    "벨기에",
+    "Belgique",
+    "Belgien",
+    "Bélgica",
+    "Belgio",
+    "Bélgica",
+    "เบลเยียม",
+    "Belgia"
+  ],
+  "Australia": [
+    "澳大利亚",
+    "澳洲",
+    "오스트레일리아",
+    "Australie",
+    "Australien",
+    "Australia",
+    "Australia",
+    "Austrália",
+    "ออสเตรเลีย",
+    "Australia"
+  ],
+  "South Africa": [
+    "南非",
+    "南非",
+    "남아프리카",
+    "Afrique du Sud",
+    "Südafrika",
+    "Sudáfrica",
+    "Sudafrica",
+    "África do Sul",
+    "แอฟริกาใต้",
+    "Afrika Selatan"
+  ],
+  "Afghanistan": [
+    "阿富汗",
+    "阿富汗",
+    "아프가니스탄",
+    "Afghanistan",
+    "Afghanistan",
+    "Afganistán",
+    "Afghanistan",
+    "Afeganistão",
+    "อัฟกานิสถาน",
+    "Afganistan"
+  ],
+  "Cuba": [
+    "古巴",
+    "古巴",
+    "쿠바",
+    "Cuba",
+    "Kuba",
+    "Cuba",
+    "Cuba",
+    "Cuba",
+    "คิวบา",
+    "Kuba"
+  ],
+  "Madagascar": [
+    "马达加斯加",
+    "馬達加斯加",
+    "마다가스카르",
+    "Madagascar",
+    "Madagaskar",
+    "Madagascar",
+    "Madagascar",
+    "Madagascar",
+    "มาดากัสการ์",
+    "Madagaskar"
+  ],
+  "Argentina": [
+    "阿根廷",
+    "阿根廷",
+    "아르헨티나",
+    "Argentine",
+    "Argentinien",
+    "Argentina",
+    "Argentina",
+    "Argentina",
+    "อาร์เจนตินา",
+    "Argentina"
+  ],
+  "Ireland": [
+    "爱尔兰",
+    "愛爾蘭",
+    "아일랜드",
+    "Irlande",
+    "Irland",
+    "Irlanda",
+    "Irlanda",
+    "Irlanda",
+    "ไอร์แลนด์",
+    "Irlandia"
+  ],
+  "Hungary": [
+    "匈牙利",
+    "匈牙利",
+    "헝가리",
+    "Hongrie",
+    "Ungarn",
+    "Hungría",
+    "Ungheria",
+    "Hungria",
+    "ฮังการี",
+    "Hungaria"
+  ],
+  "Finland": [
+    "芬兰",
+    "芬蘭",
+    "핀란드",
+    "Finlande",
+    "Finnland",
+    "Finlandia",
+    "Finlandia",
+    "Finlândia",
+    "ฟินแลนด์",
+    "Finlandia"
+  ],
+  "Norway": [
+    "挪威",
+    "挪威",
+    "노르웨이",
+    "Norvège",
+    "Norwegen",
+    "Noruega",
+    "Norvegia",
+    "Noruega",
+    "นอร์เวย์",
+    "Norwegia"
+  ],
+  "Portugal": [
+    "葡萄牙",
+    "葡萄牙",
+    "포르투갈",
+    "Portugal",
+    "Portugal",
+    "Portugal",
+    "Portogallo",
+    "Portugal",
+    "โปรตุเกส",
+    "Portugal"
+  ],
+  "Black, blue merle, red merle and more": [
+    "黑色、蓝陨石色、红陨石色等",
+    "黑色、藍大理石色、紅大理石色等",
+    "검정, 블루 멀, 레드 멀 등",
+    "noir, bleu merle, rouge merle entre autres",
+    "Schwarz, Blue Merle, Red Merle u. a.",
+    "negro, azul merlé, rojo merlé y otros",
+    "nero, blu merle, rosso merle e altri",
+    "preto, azul-merle, vermelho-merle e outras",
+    "ดำ, บลูเมิร์ล, เรดเมิร์ล เป็นต้น",
+    "hitam, merle biru, merle merah, dan lainnya"
+  ],
+  "A breed originating in United States.": [
+    "原产地：美国",
+    "原產地：美國",
+    "원산지: 미국",
+    "Origine : États-Unis",
+    "Herkunft: Vereinigte Staaten",
+    "Origen: Estados Unidos",
+    "Origine: Stati Uniti",
+    "Origem: Estados Unidos",
+    "ถิ่นกำเนิด: สหรัฐอเมริกา",
+    "Asal: Amerika Serikat"
+  ],
+  "Black, blue merle, red merle and more coat and breed-specific features": [
+    "毛色：黑色、蓝陨石色、红陨石色等",
+    "毛色：黑色、藍大理石色、紅大理石色等",
+    "털색: 검정, 블루 멀, 레드 멀 등",
+    "Robe : noir, bleu merle, rouge merle entre autres",
+    "Fellfarbe: Schwarz, Blue Merle, Red Merle u. a.",
+    "Pelaje: negro, azul merlé, rojo merlé y otros",
+    "Mantello: nero, blu merle, rosso merle e altri",
+    "Pelagem: preto, azul-merle, vermelho-merle e outras",
+    "สีขน: ดำ, บลูเมิร์ล, เรดเมิร์ล เป็นต้น",
+    "Warna bulu: hitam, merle biru, merle merah, dan lainnya"
+  ],
+  "Sable, black, blue merle and more": [
+    "貂色、黑色、蓝陨石色等",
+    "貂色、黑色、藍大理石色等",
+    "세이블, 검정, 블루 멀 등",
+    "zibeline, noir, bleu merle entre autres",
+    "Zobel, Schwarz, Blue Merle u. a.",
+    "cebellina, negro, azul merlé y otros",
+    "zibellino, nero, blu merle e altri",
+    "zibelina, preto, azul-merle e outras",
+    "เซเบิล, ดำ, บลูเมิร์ล เป็นต้น",
+    "sable, hitam, merle biru, dan lainnya"
+  ],
+  "A breed originating in United Kingdom (Shetland Islands).": [
+    "原产地：英国（设得兰群岛）",
+    "原產地：英國（設德蘭群島）",
+    "원산지: 영국(셰틀랜드 제도)",
+    "Origine : Royaume-Uni (îles Shetland)",
+    "Herkunft: Vereinigtes Königreich (Shetlandinseln)",
+    "Origen: Reino Unido (islas Shetland)",
+    "Origine: Regno Unito (isole Shetland)",
+    "Origem: Reino Unido (ilhas Shetland)",
+    "ถิ่นกำเนิด: สหราชอาณาจักร (หมู่เกาะเชตแลนด์)",
+    "Asal: Britania Raya (Kepulauan Shetland)"
+  ],
+  "Sable, black, blue merle and more coat and breed-specific features": [
+    "毛色：貂色、黑色、蓝陨石色等",
+    "毛色：貂色、黑色、藍大理石色等",
+    "털색: 세이블, 검정, 블루 멀 등",
+    "Robe : zibeline, noir, bleu merle entre autres",
+    "Fellfarbe: Zobel, Schwarz, Blue Merle u. a.",
+    "Pelaje: cebellina, negro, azul merlé y otros",
+    "Mantello: zibellino, nero, blu merle e altri",
+    "Pelagem: zibelina, preto, azul-merle e outras",
+    "สีขน: เซเบิล, ดำ, บลูเมิร์ล เป็นต้น",
+    "Warna bulu: sable, hitam, merle biru, dan lainnya"
+  ],
+  "Sable, tricolor, blue merle and more": [
+    "貂色、三色、蓝陨石色等",
+    "貂色、三色、藍大理石色等",
+    "세이블, 삼색, 블루 멀 등",
+    "zibeline, tricolore, bleu merle entre autres",
+    "Zobel, Dreifarbig, Blue Merle u. a.",
+    "cebellina, tricolor, azul merlé y otros",
+    "zibellino, tricolore, blu merle e altri",
+    "zibelina, tricolor, azul-merle e outras",
+    "เซเบิล, สามสี, บลูเมิร์ล เป็นต้น",
+    "sable, tiga warna, merle biru, dan lainnya"
+  ],
+  "A breed originating in United Kingdom (Scotland).": [
+    "原产地：英国（苏格兰）",
+    "原產地：英國（蘇格蘭）",
+    "원산지: 영국(스코틀랜드)",
+    "Origine : Royaume-Uni (Écosse)",
+    "Herkunft: Vereinigtes Königreich (Schottland)",
+    "Origen: Reino Unido (Escocia)",
+    "Origine: Regno Unito (Scozia)",
+    "Origem: Reino Unido (Escócia)",
+    "ถิ่นกำเนิด: สหราชอาณาจักร (สกอตแลนด์)",
+    "Asal: Britania Raya (Skotlandia)"
+  ],
+  "Sable, tricolor, blue merle and more coat and breed-specific features": [
+    "毛色：貂色、三色、蓝陨石色等",
+    "毛色：貂色、三色、藍大理石色等",
+    "털색: 세이블, 삼색, 블루 멀 등",
+    "Robe : zibeline, tricolore, bleu merle entre autres",
+    "Fellfarbe: Zobel, Dreifarbig, Blue Merle u. a.",
+    "Pelaje: cebellina, tricolor, azul merlé y otros",
+    "Mantello: zibellino, tricolore, blu merle e altri",
+    "Pelagem: zibelina, tricolor, azul-merle e outras",
+    "สีขน: เซเบิล, สามสี, บลูเมิร์ล เป็นต้น",
+    "Warna bulu: sable, tiga warna, merle biru, dan lainnya"
+  ],
+  "A breed originating in Belgium.": [
+    "原产地：比利时",
+    "原產地：比利時",
+    "원산지: 벨기에",
+    "Origine : Belgique",
+    "Herkunft: Belgien",
+    "Origen: Bélgica",
+    "Origine: Belgio",
+    "Origem: Bélgica",
+    "ถิ่นกำเนิด: เบลเยียม",
+    "Asal: Belgia"
+  ],
+  "Fawn with a black mask coat and breed-specific features": [
+    "毛色：浅黄褐色，面部黑色",
+    "毛色：淺黃褐色，臉部黑色",
+    "털색: 황갈색 털과 검은 마스크",
+    "Robe : Fauve à masque noir",
+    "Fellfarbe: Falb mit schwarzer Maske",
+    "Pelaje: Leonado con máscara negra",
+    "Mantello: Fulvo con maschera nera",
+    "Pelagem: Fulvo com máscara preta",
+    "สีขน: สีน้ำตาลแกมเหลืองและหน้ากากดำ",
+    "Warna bulu: Cokelat kekuningan dengan wajah hitam"
+  ],
+  "A breed originating in Australia.": [
+    "原产地：澳大利亚",
+    "原產地：澳洲",
+    "원산지: 오스트레일리아",
+    "Origine : Australie",
+    "Herkunft: Australien",
+    "Origen: Australia",
+    "Origine: Australia",
+    "Origem: Austrália",
+    "ถิ่นกำเนิด: ออสเตรเลีย",
+    "Asal: Australia"
+  ],
+  "Blue or red speckled coat and breed-specific features": [
+    "毛色：蓝色或红色斑点",
+    "毛色：藍色或紅色斑點",
+    "털색: 청색 또는 적색 반점",
+    "Robe : Bleu ou rouge moucheté",
+    "Fellfarbe: Blau oder rot gesprenkelt",
+    "Pelaje: Azul o rojo moteado",
+    "Mantello: Blu o rosso picchiettato",
+    "Pelagem: Azul ou vermelho salpicado",
+    "สีขน: ลายจุดสีบลูหรือแดง",
+    "Warna bulu: Berbintik biru atau merah"
+  ],
+  "A breed originating in United Kingdom.": [
+    "原产地：英国",
+    "原產地：英國",
+    "원산지: 영국",
+    "Origine : Royaume-Uni",
+    "Herkunft: Vereinigtes Königreich",
+    "Origen: Reino Unido",
+    "Origine: Regno Unito",
+    "Origem: Reino Unido",
+    "ถิ่นกำเนิด: สหราชอาณาจักร",
+    "Asal: Britania Raya"
+  ],
+  "Gray and white coat and breed-specific features": [
+    "毛色：灰白色",
+    "毛色：灰白色",
+    "털색: 회색과 흰색",
+    "Robe : Gris et blanc",
+    "Fellfarbe: Grau und Weiß",
+    "Pelaje: Gris y blanco",
+    "Mantello: Grigio e bianco",
+    "Pelagem: Cinza e branco",
+    "สีขน: เทาและขาว",
+    "Warna bulu: Abu-abu dan putih"
+  ],
+  "Gray, black, sable and more": [
+    "灰色、黑色、貂色等",
+    "灰色、黑色、貂色等",
+    "회색, 검정, 세이블 등",
+    "gris, noir, zibeline entre autres",
+    "Grau, Schwarz, Zobel u. a.",
+    "gris, negro, cebellina y otros",
+    "grigio, nero, zibellino e altri",
+    "cinza, preto, zibelina e outras",
+    "เทา, ดำ, เซเบิล เป็นต้น",
+    "abu-abu, hitam, sable, dan lainnya"
+  ],
+  "Gray, black, sable and more coat and breed-specific features": [
+    "毛色：灰色、黑色、貂色等",
+    "毛色：灰色、黑色、貂色等",
+    "털색: 회색, 검정, 세이블 등",
+    "Robe : gris, noir, zibeline entre autres",
+    "Fellfarbe: Grau, Schwarz, Zobel u. a.",
+    "Pelaje: gris, negro, cebellina y otros",
+    "Mantello: grigio, nero, zibellino e altri",
+    "Pelagem: cinza, preto, zibelina e outras",
+    "สีขน: เทา, ดำ, เซเบิล เป็นต้น",
+    "Warna bulu: abu-abu, hitam, sable, dan lainnya"
+  ],
+  "A breed originating in France.": [
+    "原产地：法国",
+    "原產地：法國",
+    "원산지: 프랑스",
+    "Origine : France",
+    "Herkunft: Frankreich",
+    "Origen: Francia",
+    "Origine: Francia",
+    "Origem: França",
+    "ถิ่นกำเนิด: ฝรั่งเศส",
+    "Asal: Prancis"
+  ],
+  "White, sometimes with gray or tan markings coat and breed-specific features": [
+    "毛色：白色，有时带灰色或黄褐色斑纹",
+    "毛色：白色，有時帶灰色或黃褐色斑紋",
+    "털색: 흰색, 때로 회색이나 황갈색 무늬",
+    "Robe : Blanc, parfois marqué de gris ou de fauve",
+    "Fellfarbe: Weiß, manchmal mit grauen oder lohfarbenen Abzeichen",
+    "Pelaje: Blanco, a veces con marcas grises o fuego",
+    "Mantello: Bianco, talvolta con macchie grigie o fulve",
+    "Pelagem: Branco, às vezes com marcas cinza ou canela",
+    "สีขน: ขาว บางตัวมีแต้มเทาหรือน้ำตาลแทน",
+    "Warna bulu: Putih, terkadang dengan bercak abu-abu atau cokelat tan"
+  ],
+  "Tricolor and other hound colors coat and breed-specific features": [
+    "毛色：三色及其他猎犬毛色",
+    "毛色：三色及其他獵犬毛色",
+    "털색: 삼색 및 기타 사냥개 털색",
+    "Robe : Tricolore et autres couleurs de chiens courants",
+    "Fellfarbe: Dreifarbig und andere Laufhundfarben",
+    "Pelaje: Tricolor y otros colores de sabueso",
+    "Mantello: Tricolore e altri colori da segugio",
+    "Pelagem: Tricolor e outras cores de sabujo",
+    "สีขน: สามสีและสีอื่นของสุนัขล่าเนื้อ",
+    "Warna bulu: Tiga warna dan warna anjing pelacak lainnya"
+  ],
+  "Black and tan, liver and tan, red": [
+    "黑色与黄褐色、肝褐色与黄褐色、红色",
+    "黑色與黃褐色、肝褐色與黃褐色、紅色",
+    "검정·황갈색, 간색·황갈색, 적색",
+    "noir et feu, foie et feu, roux",
+    "Schwarz und Lohfarben, Leberbraun und Lohfarben, Rot",
+    "negro y fuego, hígado y fuego, rojo",
+    "nero e focato, fegato e focato, rosso",
+    "preto e canela, fígado e canela, vermelho",
+    "ดำ และ น้ำตาลแทน, น้ำตาลตับ และ น้ำตาลแทน, แดง",
+    "hitam dan cokelat tan, cokelat hati dan cokelat tan, merah"
+  ],
+  "Black and tan, liver and tan, red coat and breed-specific features": [
+    "毛色：黑色与黄褐色、肝褐色与黄褐色、红色",
+    "毛色：黑色與黃褐色、肝褐色與黃褐色、紅色",
+    "털색: 검정·황갈색, 간색·황갈색, 적색",
+    "Robe : noir et feu, foie et feu, roux",
+    "Fellfarbe: Schwarz und Lohfarben, Leberbraun und Lohfarben, Rot",
+    "Pelaje: negro y fuego, hígado y fuego, rojo",
+    "Mantello: nero e focato, fegato e focato, rosso",
+    "Pelagem: preto e canela, fígado e canela, vermelho",
+    "สีขน: ดำ และ น้ำตาลแทน, น้ำตาลตับ และ น้ำตาลแทน, แดง",
+    "Warna bulu: hitam dan cokelat tan, cokelat hati dan cokelat tan, merah"
+  ],
+  "Fawn, blue, black and more": [
+    "浅黄褐色、蓝色、黑色等",
+    "淺黃褐色、藍色、黑色等",
+    "황갈색, 청색, 검정 등",
+    "fauve, bleu, noir entre autres",
+    "Falb, Blau, Schwarz u. a.",
+    "leonado, azul, negro y otros",
+    "fulvo, blu, nero e altri",
+    "fulvo, azul, preto e outras",
+    "น้ำตาลแกมเหลือง, บลู, ดำ เป็นต้น",
+    "cokelat kekuningan, biru, hitam, dan lainnya"
+  ],
+  "A breed originating in Italy.": [
+    "原产地：意大利",
+    "原產地：義大利",
+    "원산지: 이탈리아",
+    "Origine : Italie",
+    "Herkunft: Italien",
+    "Origen: Italia",
+    "Origine: Italia",
+    "Origem: Itália",
+    "ถิ่นกำเนิด: อิตาลี",
+    "Asal: Italia"
+  ],
+  "Fawn, blue, black and more coat and breed-specific features": [
+    "毛色：浅黄褐色、蓝色、黑色等",
+    "毛色：淺黃褐色、藍色、黑色等",
+    "털색: 황갈색, 청색, 검정 등",
+    "Robe : fauve, bleu, noir entre autres",
+    "Fellfarbe: Falb, Blau, Schwarz u. a.",
+    "Pelaje: leonado, azul, negro y otros",
+    "Mantello: fulvo, blu, nero e altri",
+    "Pelagem: fulvo, azul, preto e outras",
+    "สีขน: น้ำตาลแกมเหลือง, บลู, ดำ เป็นต้น",
+    "Warna bulu: cokelat kekuningan, biru, hitam, dan lainnya"
+  ],
+  "A breed originating in South Africa.": [
+    "原产地：南非",
+    "原產地：南非",
+    "원산지: 남아프리카",
+    "Origine : Afrique du Sud",
+    "Herkunft: Südafrika",
+    "Origen: Sudáfrica",
+    "Origine: Sudafrica",
+    "Origem: África do Sul",
+    "ถิ่นกำเนิด: แอฟริกาใต้",
+    "Asal: Afrika Selatan"
+  ],
+  "Light wheaten to red wheaten coat and breed-specific features": [
+    "毛色：浅麦色至红麦色",
+    "毛色：淺麥色至紅麥色",
+    "털색: 옅은 밀색에서 붉은 밀색까지",
+    "Robe : Froment clair à froment rouge",
+    "Fellfarbe: Hellweizen bis Rotweizen",
+    "Pelaje: De trigo claro a trigo rojizo",
+    "Mantello: Dal grano chiaro al grano rossiccio",
+    "Pelagem: De trigo claro a trigo avermelhado",
+    "สีขน: สีข้าวสาลีอ่อนถึงสีข้าวสาลีอมแดง",
+    "Warna bulu: Warna gandum muda hingga gandum kemerahan"
+  ],
+  "A breed originating in Afghanistan.": [
+    "原产地：阿富汗",
+    "原產地：阿富汗",
+    "원산지: 아프가니스탄",
+    "Origine : Afghanistan",
+    "Herkunft: Afghanistan",
+    "Origen: Afganistán",
+    "Origine: Afghanistan",
+    "Origem: Afeganistão",
+    "ถิ่นกำเนิด: อัฟกานิสถาน",
+    "Asal: Afganistan"
+  ],
+  "Many colors coat and breed-specific features": [
+    "毛色：多种毛色",
+    "毛色：多種毛色",
+    "털색: 다양한 털색",
+    "Robe : Couleurs variées",
+    "Fellfarbe: Verschiedene Farben",
+    "Pelaje: Colores variados",
+    "Mantello: Vari colori",
+    "Pelagem: Cores variadas",
+    "สีขน: มีหลายสี",
+    "Warna bulu: Beragam warna"
+  ],
+  "White, cream, fawn, grizzle and more": [
+    "白色、奶油色、浅黄褐色、灰杂色等",
+    "白色、奶油色、淺黃褐色、灰雜色等",
+    "흰색, 크림색, 황갈색, 그리즐 등",
+    "blanc, crème, fauve, grisonné entre autres",
+    "Weiß, Creme, Falb, Grizzle u. a.",
+    "blanco, crema, leonado, gris entrepelado y otros",
+    "bianco, crema, fulvo, grigiastro e altri",
+    "branco, creme, fulvo, grisalho e outras",
+    "ขาว, ครีม, น้ำตาลแกมเหลือง, เทาแซม เป็นต้น",
+    "putih, krem, cokelat kekuningan, abu-abu campuran, dan lainnya"
+  ],
+  "A breed originating in Middle East.": [
+    "原产地：中东",
+    "原產地：中東",
+    "원산지: 중동",
+    "Origine : Moyen-Orient",
+    "Herkunft: Naher Osten",
+    "Origen: Oriente Medio",
+    "Origine: Medio Oriente",
+    "Origem: Oriente Médio",
+    "ถิ่นกำเนิด: ตะวันออกกลาง",
+    "Asal: Timur Tengah"
+  ],
+  "White, cream, fawn, grizzle and more coat and breed-specific features": [
+    "毛色：白色、奶油色、浅黄褐色、灰杂色等",
+    "毛色：白色、奶油色、淺黃褐色、灰雜色等",
+    "털색: 흰색, 크림색, 황갈색, 그리즐 등",
+    "Robe : blanc, crème, fauve, grisonné entre autres",
+    "Fellfarbe: Weiß, Creme, Falb, Grizzle u. a.",
+    "Pelaje: blanco, crema, leonado, gris entrepelado y otros",
+    "Mantello: bianco, crema, fulvo, grigiastro e altri",
+    "Pelagem: branco, creme, fulvo, grisalho e outras",
+    "สีขน: ขาว, ครีม, น้ำตาลแกมเหลือง, เทาแซม เป็นต้น",
+    "Warna bulu: putih, krem, cokelat kekuningan, abu-abu campuran, dan lainnya"
+  ],
+  "A breed originating in Japan.": [
+    "原产地：日本",
+    "原產地：日本",
+    "원산지: 일본",
+    "Origine : Japon",
+    "Herkunft: Japan",
+    "Origen: Japón",
+    "Origine: Giappone",
+    "Origem: Japão",
+    "ถิ่นกำเนิด: ญี่ปุ่น",
+    "Asal: Jepang"
+  ],
+  "White coat and breed-specific features": [
+    "毛色：白色",
+    "毛色：白色",
+    "털색: 흰색",
+    "Robe : Blanc",
+    "Fellfarbe: Weiß",
+    "Pelaje: Blanco",
+    "Mantello: Bianco",
+    "Pelagem: Branco",
+    "สีขน: สีขาว",
+    "Warna bulu: Putih"
+  ],
+  "White and black, white and red": [
+    "白色与黑色、白色与红色",
+    "白色與黑色、白色與紅色",
+    "흰색·검정, 흰색·적색",
+    "blanc et noir, blanc et roux",
+    "Weiß und Schwarz, Weiß und Rot",
+    "blanco y negro, blanco y rojo",
+    "bianco e nero, bianco e rosso",
+    "branco e preto, branco e vermelho",
+    "ขาว และ ดำ, ขาว และ แดง",
+    "putih dan hitam, putih dan merah"
+  ],
+  "White and black, white and red coat and breed-specific features": [
+    "毛色：白色与黑色、白色与红色",
+    "毛色：白色與黑色、白色與紅色",
+    "털색: 흰색·검정, 흰색·적색",
+    "Robe : blanc et noir, blanc et roux",
+    "Fellfarbe: Weiß und Schwarz, Weiß und Rot",
+    "Pelaje: blanco y negro, blanco y rojo",
+    "Mantello: bianco e nero, bianco e rosso",
+    "Pelagem: branco e preto, branco e vermelho",
+    "สีขน: ขาว และ ดำ, ขาว และ แดง",
+    "Warna bulu: putih dan hitam, putih dan merah"
+  ],
+  "A breed originating in China.": [
+    "原产地：中国",
+    "原產地：中國",
+    "원산지: 중국",
+    "Origine : Chine",
+    "Herkunft: China",
+    "Origen: China",
+    "Origine: Cina",
+    "Origem: China",
+    "ถิ่นกำเนิด: จีน",
+    "Asal: Tiongkok"
+  ],
+  "Gold, sand, honey and more": [
+    "金色、沙色、蜜色等",
+    "金色、沙色、蜜色等",
+    "금색, 모래색, 꿀색 등",
+    "doré, sable clair, miel entre autres",
+    "Gold, Sandfarben, Honigfarben u. a.",
+    "dorado, arena, miel y otros",
+    "dorato, sabbia, miele e altri",
+    "dourado, areia, mel e outras",
+    "ทอง, ทราย, น้ำผึ้ง เป็นต้น",
+    "keemasan, warna pasir, warna madu, dan lainnya"
+  ],
+  "A breed originating in Tibet (China).": [
+    "原产地：中国西藏",
+    "原產地：中國西藏",
+    "원산지: 티베트(중국)",
+    "Origine : Tibet (Chine)",
+    "Herkunft: Tibet (China)",
+    "Origen: Tíbet (China)",
+    "Origine: Tibet (Cina)",
+    "Origem: Tibete (China)",
+    "ถิ่นกำเนิด: ทิเบต (จีน)",
+    "Asal: Tibet (Tiongkok)"
+  ],
+  "Gold, sand, honey and more coat and breed-specific features": [
+    "毛色：金色、沙色、蜜色等",
+    "毛色：金色、沙色、蜜色等",
+    "털색: 금색, 모래색, 꿀색 등",
+    "Robe : doré, sable clair, miel entre autres",
+    "Fellfarbe: Gold, Sandfarben, Honigfarben u. a.",
+    "Pelaje: dorado, arena, miel y otros",
+    "Mantello: dorato, sabbia, miele e altri",
+    "Pelagem: dourado, areia, mel e outras",
+    "สีขน: ทอง, ทราย, น้ำผึ้ง เป็นต้น",
+    "Warna bulu: keemasan, warna pasir, warna madu, dan lainnya"
+  ],
+  "A breed originating in Cuba.": [
+    "原产地：古巴",
+    "原產地：古巴",
+    "원산지: 쿠바",
+    "Origine : Cuba",
+    "Herkunft: Kuba",
+    "Origen: Cuba",
+    "Origine: Cuba",
+    "Origem: Cuba",
+    "ถิ่นกำเนิด: คิวบา",
+    "Asal: Kuba"
+  ],
+  "A breed originating in Madagascar.": [
+    "原产地：马达加斯加",
+    "原產地：馬達加斯加",
+    "원산지: 마다가스카르",
+    "Origine : Madagascar",
+    "Herkunft: Madagaskar",
+    "Origen: Madagascar",
+    "Origine: Madagascar",
+    "Origem: Madagascar",
+    "ถิ่นกำเนิด: มาดากัสการ์",
+    "Asal: Madagaskar"
+  ],
+  "Predominantly white, sometimes light gray or fawn coat and breed-specific features": [
+    "毛色：以白色为主，有时带浅灰或浅黄褐色",
+    "毛色：以白色為主，有時帶淺灰或淺黃褐色",
+    "털색: 주로 흰색이며 때로 연회색이나 황갈색이 섞임",
+    "Robe : Principalement blanc, parfois teinté de gris clair ou de fauve",
+    "Fellfarbe: Überwiegend weiß, gelegentlich hellgrau oder falb schattiert",
+    "Pelaje: Predomina el blanco, a veces con gris claro o leonado",
+    "Mantello: Prevalentemente bianco, talvolta sfumato di grigio chiaro o fulvo",
+    "Pelagem: Predominantemente branco, às vezes com cinza-claro ou fulvo",
+    "สีขน: ขาวเป็นหลัก บางตัวมีเทาอ่อนหรือน้ำตาลแกมเหลือง",
+    "Warna bulu: Terutama putih, terkadang dengan abu-abu muda atau cokelat kekuningan"
+  ],
+  "Fawn, brindle, white and more": [
+    "浅黄褐色、虎斑、白色等",
+    "淺黃褐色、虎斑、白色等",
+    "황갈색, 호랑무늬, 흰색 등",
+    "fauve, bringé, blanc entre autres",
+    "Falb, Gestromt, Weiß u. a.",
+    "leonado, atigrado, blanco y otros",
+    "fulvo, tigrato, bianco e altri",
+    "fulvo, tigrado, branco e outras",
+    "น้ำตาลแกมเหลือง, ลายเสือ, ขาว เป็นต้น",
+    "cokelat kekuningan, belang harimau, putih, dan lainnya"
+  ],
+  "Fawn, brindle, white and more coat and breed-specific features": [
+    "毛色：浅黄褐色、虎斑、白色等",
+    "毛色：淺黃褐色、虎斑、白色等",
+    "털색: 황갈색, 호랑무늬, 흰색 등",
+    "Robe : fauve, bringé, blanc entre autres",
+    "Fellfarbe: Falb, Gestromt, Weiß u. a.",
+    "Pelaje: leonado, atigrado, blanco y otros",
+    "Mantello: fulvo, tigrato, bianco e altri",
+    "Pelagem: fulvo, tigrado, branco e outras",
+    "สีขน: น้ำตาลแกมเหลือง, ลายเสือ, ขาว เป็นต้น",
+    "Warna bulu: cokelat kekuningan, belang harimau, putih, dan lainnya"
+  ],
+  "White, brindle, fawn and more": [
+    "白色、虎斑、浅黄褐色等",
+    "白色、虎斑、淺黃褐色等",
+    "흰색, 호랑무늬, 황갈색 등",
+    "blanc, bringé, fauve entre autres",
+    "Weiß, Gestromt, Falb u. a.",
+    "blanco, atigrado, leonado y otros",
+    "bianco, tigrato, fulvo e altri",
+    "branco, tigrado, fulvo e outras",
+    "ขาว, ลายเสือ, น้ำตาลแกมเหลือง เป็นต้น",
+    "putih, belang harimau, cokelat kekuningan, dan lainnya"
+  ],
+  "White, brindle, fawn and more coat and breed-specific features": [
+    "毛色：白色、虎斑、浅黄褐色等",
+    "毛色：白色、虎斑、淺黃褐色等",
+    "털색: 흰색, 호랑무늬, 황갈색 등",
+    "Robe : blanc, bringé, fauve entre autres",
+    "Fellfarbe: Weiß, Gestromt, Falb u. a.",
+    "Pelaje: blanco, atigrado, leonado y otros",
+    "Mantello: bianco, tigrato, fulvo e altri",
+    "Pelagem: branco, tigrado, fulvo e outras",
+    "สีขน: ขาว, ลายเสือ, น้ำตาลแกมเหลือง เป็นต้น",
+    "Warna bulu: putih, belang harimau, cokelat kekuningan, dan lainnya"
+  ],
+  "Red, fawn, white, brindle and more": [
+    "红色、浅黄褐色、白色、虎斑等",
+    "紅色、淺黃褐色、白色、虎斑等",
+    "적색, 황갈색, 흰색, 호랑무늬 등",
+    "roux, fauve, blanc, bringé entre autres",
+    "Rot, Falb, Weiß, Gestromt u. a.",
+    "rojo, leonado, blanco, atigrado y otros",
+    "rosso, fulvo, bianco, tigrato e altri",
+    "vermelho, fulvo, branco, tigrado e outras",
+    "แดง, น้ำตาลแกมเหลือง, ขาว, ลายเสือ เป็นต้น",
+    "merah, cokelat kekuningan, putih, belang harimau, dan lainnya"
+  ],
+  "Red, fawn, white, brindle and more coat and breed-specific features": [
+    "毛色：红色、浅黄褐色、白色、虎斑等",
+    "毛色：紅色、淺黃褐色、白色、虎斑等",
+    "털색: 적색, 황갈색, 흰색, 호랑무늬 등",
+    "Robe : roux, fauve, blanc, bringé entre autres",
+    "Fellfarbe: Rot, Falb, Weiß, Gestromt u. a.",
+    "Pelaje: rojo, leonado, blanco, atigrado y otros",
+    "Mantello: rosso, fulvo, bianco, tigrato e altri",
+    "Pelagem: vermelho, fulvo, branco, tigrado e outras",
+    "สีขน: แดง, น้ำตาลแกมเหลือง, ขาว, ลายเสือ เป็นต้น",
+    "Warna bulu: merah, cokelat kekuningan, putih, belang harimau, dan lainnya"
+  ],
+  "Cream, red, black and more": [
+    "奶油色、红色、黑色等",
+    "奶油色、紅色、黑色等",
+    "크림색, 적색, 검정 등",
+    "crème, roux, noir entre autres",
+    "Creme, Rot, Schwarz u. a.",
+    "crema, rojo, negro y otros",
+    "crema, rosso, nero e altri",
+    "creme, vermelho, preto e outras",
+    "ครีม, แดง, ดำ เป็นต้น",
+    "krem, merah, hitam, dan lainnya"
+  ],
+  "Cream, red, black and more coat and breed-specific features": [
+    "毛色：奶油色、红色、黑色等",
+    "毛色：奶油色、紅色、黑色等",
+    "털색: 크림색, 적색, 검정 등",
+    "Robe : crème, roux, noir entre autres",
+    "Fellfarbe: Creme, Rot, Schwarz u. a.",
+    "Pelaje: crema, rojo, negro y otros",
+    "Mantello: crema, rosso, nero e altri",
+    "Pelagem: creme, vermelho, preto e outras",
+    "สีขน: ครีม, แดง, ดำ เป็นต้น",
+    "Warna bulu: krem, merah, hitam, dan lainnya"
+  ],
+  "Fawn, red, brindle": [
+    "浅黄褐色、红色、虎斑",
+    "淺黃褐色、紅色、虎斑",
+    "황갈색, 적색, 호랑무늬",
+    "fauve, roux, bringé",
+    "Falb, Rot, Gestromt",
+    "leonado, rojo, atigrado",
+    "fulvo, rosso, tigrato",
+    "fulvo, vermelho, tigrado",
+    "น้ำตาลแกมเหลือง, แดง, ลายเสือ",
+    "cokelat kekuningan, merah, belang harimau"
+  ],
+  "Fawn, red, brindle coat and breed-specific features": [
+    "毛色：浅黄褐色、红色、虎斑",
+    "毛色：淺黃褐色、紅色、虎斑",
+    "털색: 황갈색, 적색, 호랑무늬",
+    "Robe : fauve, roux, bringé",
+    "Fellfarbe: Falb, Rot, Gestromt",
+    "Pelaje: leonado, rojo, atigrado",
+    "Mantello: fulvo, rosso, tigrato",
+    "Pelagem: fulvo, vermelho, tigrado",
+    "สีขน: น้ำตาลแกมเหลือง, แดง, ลายเสือ",
+    "Warna bulu: cokelat kekuningan, merah, belang harimau"
+  ],
+  "Fawn, apricot, brindle": [
+    "浅黄褐色、杏色、虎斑",
+    "淺黃褐色、杏色、虎斑",
+    "황갈색, 살구색, 호랑무늬",
+    "fauve, abricot, bringé",
+    "Falb, Apricot, Gestromt",
+    "leonado, albaricoque, atigrado",
+    "fulvo, albicocca, tigrato",
+    "fulvo, damasco, tigrado",
+    "น้ำตาลแกมเหลือง, แอปริคอต, ลายเสือ",
+    "cokelat kekuningan, aprikot, belang harimau"
+  ],
+  "Fawn, apricot, brindle coat and breed-specific features": [
+    "毛色：浅黄褐色、杏色、虎斑",
+    "毛色：淺黃褐色、杏色、虎斑",
+    "털색: 황갈색, 살구색, 호랑무늬",
+    "Robe : fauve, abricot, bringé",
+    "Fellfarbe: Falb, Apricot, Gestromt",
+    "Pelaje: leonado, albaricoque, atigrado",
+    "Mantello: fulvo, albicocca, tigrato",
+    "Pelagem: fulvo, damasco, tigrado",
+    "สีขน: น้ำตาลแกมเหลือง, แอปริคอต, ลายเสือ",
+    "Warna bulu: cokelat kekuningan, aprikot, belang harimau"
+  ],
+  "Black, gray, fawn and more": [
+    "黑色、灰色、浅黄褐色等",
+    "黑色、灰色、淺黃褐色等",
+    "검정, 회색, 황갈색 등",
+    "noir, gris, fauve entre autres",
+    "Schwarz, Grau, Falb u. a.",
+    "negro, gris, leonado y otros",
+    "nero, grigio, fulvo e altri",
+    "preto, cinza, fulvo e outras",
+    "ดำ, เทา, น้ำตาลแกมเหลือง เป็นต้น",
+    "hitam, abu-abu, cokelat kekuningan, dan lainnya"
+  ],
+  "Black, gray, fawn and more coat and breed-specific features": [
+    "毛色：黑色、灰色、浅黄褐色等",
+    "毛色：黑色、灰色、淺黃褐色等",
+    "털색: 검정, 회색, 황갈색 등",
+    "Robe : noir, gris, fauve entre autres",
+    "Fellfarbe: Schwarz, Grau, Falb u. a.",
+    "Pelaje: negro, gris, leonado y otros",
+    "Mantello: nero, grigio, fulvo e altri",
+    "Pelagem: preto, cinza, fulvo e outras",
+    "สีขน: ดำ, เทา, น้ำตาลแกมเหลือง เป็นต้น",
+    "Warna bulu: hitam, abu-abu, cokelat kekuningan, dan lainnya"
+  ],
+  "A breed originating in Argentina.": [
+    "原产地：阿根廷",
+    "原產地：阿根廷",
+    "원산지: 아르헨티나",
+    "Origine : Argentine",
+    "Herkunft: Argentinien",
+    "Origen: Argentina",
+    "Origine: Argentina",
+    "Origem: Argentina",
+    "ถิ่นกำเนิด: อาร์เจนตินา",
+    "Asal: Argentina"
+  ],
+  "A breed originating in Germany.": [
+    "原产地：德国",
+    "原產地：德國",
+    "원산지: 독일",
+    "Origine : Allemagne",
+    "Herkunft: Deutschland",
+    "Origen: Alemania",
+    "Origine: Germania",
+    "Origem: Alemanha",
+    "ถิ่นกำเนิด: เยอรมนี",
+    "Asal: Jerman"
+  ],
+  "Lion yellow to red-brown coat and breed-specific features": [
+    "毛色：狮黄色至红褐色",
+    "毛色：獅黃色至紅褐色",
+    "털색: 사자털 같은 황색부터 적갈색까지",
+    "Robe : Du jaune lion au brun rouge",
+    "Fellfarbe: Löwengelb bis Rotbraun",
+    "Pelaje: De amarillo león a pardo rojizo",
+    "Mantello: Dal giallo leone al bruno rossiccio",
+    "Pelagem: Do amarelo-leão ao castanho-avermelhado",
+    "สีขน: สีเหลืองสิงโตถึงน้ำตาลแดง",
+    "Warna bulu: Kuning singa hingga cokelat kemerahan"
+  ],
+  "A breed originating in Switzerland.": [
+    "原产地：瑞士",
+    "原產地：瑞士",
+    "원산지: 스위스",
+    "Origine : Suisse",
+    "Herkunft: Schweiz",
+    "Origen: Suiza",
+    "Origine: Svizzera",
+    "Origem: Suíça",
+    "ถิ่นกำเนิด: สวิตเซอร์แลนด์",
+    "Asal: Swiss"
+  ],
+  "Black, red, and white tricolor coat and breed-specific features": [
+    "毛色：黑、红、白三色",
+    "毛色：黑、紅、白三色",
+    "털색: 검정·적색·흰색의 삼색",
+    "Robe : Tricolore noir, roux et blanc",
+    "Fellfarbe: Dreifarbig in Schwarz, Rot und Weiß",
+    "Pelaje: Tricolor negro, rojo y blanco",
+    "Mantello: Tricolore nero, rosso e bianco",
+    "Pelagem: Tricolor preto, vermelho e branco",
+    "สีขน: สามสี ดำ แดง และขาว",
+    "Warna bulu: Tiga warna hitam, merah, dan putih"
+  ],
+  "Liver and white, black and white": [
+    "肝褐色与白色、黑色与白色",
+    "肝褐色與白色、黑色與白色",
+    "간색·흰색, 검정·흰색",
+    "foie et blanc, noir et blanc",
+    "Leberbraun und Weiß, Schwarz und Weiß",
+    "hígado y blanco, negro y blanco",
+    "fegato e bianco, nero e bianco",
+    "fígado e branco, preto e branco",
+    "น้ำตาลตับ และ ขาว, ดำ และ ขาว",
+    "cokelat hati dan putih, hitam dan putih"
+  ],
+  "Liver and white, black and white coat and breed-specific features": [
+    "毛色：肝褐色与白色、黑色与白色",
+    "毛色：肝褐色與白色、黑色與白色",
+    "털색: 간색·흰색, 검정·흰색",
+    "Robe : foie et blanc, noir et blanc",
+    "Fellfarbe: Leberbraun und Weiß, Schwarz und Weiß",
+    "Pelaje: hígado y blanco, negro y blanco",
+    "Mantello: fegato e bianco, nero e bianco",
+    "Pelagem: fígado e branco, preto e branco",
+    "สีขน: น้ำตาลตับ และ ขาว, ดำ และ ขาว",
+    "Warna bulu: cokelat hati dan putih, hitam dan putih"
+  ],
+  "A breed originating in Ireland.": [
+    "原产地：爱尔兰",
+    "原產地：愛爾蘭",
+    "원산지: 아일랜드",
+    "Origine : Irlande",
+    "Herkunft: Irland",
+    "Origen: Irlanda",
+    "Origine: Irlanda",
+    "Origem: Irlanda",
+    "ถิ่นกำเนิด: ไอร์แลนด์",
+    "Asal: Irlandia"
+  ],
+  "Rich chestnut red coat and breed-specific features": [
+    "毛色：浓郁的栗红色",
+    "毛色：濃郁的栗紅色",
+    "털색: 짙은 밤색을 띤 적색",
+    "Robe : Rouge châtain intense",
+    "Fellfarbe: Sattes Kastanienrot",
+    "Pelaje: Rojo castaño intenso",
+    "Mantello: Rosso castano intenso",
+    "Pelagem: Vermelho-castanho intenso",
+    "สีขน: แดงเกาลัดเข้ม",
+    "Warna bulu: Merah kastanye pekat"
+  ],
+  "White with belton flecking coat and breed-specific features": [
+    "毛色：白底带细小色斑",
+    "毛色：白底帶細小色斑",
+    "털색: 흰 바탕에 잔점무늬",
+    "Robe : Blanc moucheté (belton)",
+    "Fellfarbe: Weiß mit Belton-Tüpfelung",
+    "Pelaje: Blanco moteado (belton)",
+    "Mantello: Bianco con picchiettature belton",
+    "Pelagem: Branco salpicado (belton)",
+    "สีขน: พื้นขาวมีจุดเล็กแบบเบลตัน",
+    "Warna bulu: Putih berbintik halus (belton)"
+  ],
+  "Silver, roe-gray, mouse-gray": [
+    "银色、鹿灰色、鼠灰色",
+    "銀色、鹿灰色、鼠灰色",
+    "은색, 노루빛 회색, 쥐색",
+    "argenté, gris chevreuil, gris souris",
+    "Silber, Rehgrau, Mausgrau",
+    "plateado, gris corzo, gris ratón",
+    "argento, grigio capriolo, grigio topo",
+    "prateado, cinza-corço, cinza-rato",
+    "เงิน, เทาอมสีน้ำตาล, เทาหนู",
+    "perak, abu-abu rusa, abu-abu tikus"
+  ],
+  "Silver, roe-gray, mouse-gray coat and breed-specific features": [
+    "毛色：银色、鹿灰色、鼠灰色",
+    "毛色：銀色、鹿灰色、鼠灰色",
+    "털색: 은색, 노루빛 회색, 쥐색",
+    "Robe : argenté, gris chevreuil, gris souris",
+    "Fellfarbe: Silber, Rehgrau, Mausgrau",
+    "Pelaje: plateado, gris corzo, gris ratón",
+    "Mantello: argento, grigio capriolo, grigio topo",
+    "Pelagem: prateado, cinza-corço, cinza-rato",
+    "สีขน: เงิน, เทาอมสีน้ำตาล, เทาหนู",
+    "Warna bulu: perak, abu-abu rusa, abu-abu tikus"
+  ],
+  "Liver or liver and white": [
+    "肝褐色或肝褐色与白色",
+    "肝褐色或肝褐色與白色",
+    "간색 또는 간색·흰색",
+    "foie ou foie et blanc",
+    "Leberbraun oder Leberbraun und Weiß",
+    "hígado o hígado y blanco",
+    "fegato o fegato e bianco",
+    "fígado ou fígado e branco",
+    "น้ำตาลตับ หรือ น้ำตาลตับ และ ขาว",
+    "cokelat hati atau cokelat hati dan putih"
+  ],
+  "Liver or liver and white coat and breed-specific features": [
+    "毛色：肝褐色或肝褐色与白色",
+    "毛色：肝褐色或肝褐色與白色",
+    "털색: 간색 또는 간색·흰색",
+    "Robe : foie ou foie et blanc",
+    "Fellfarbe: Leberbraun oder Leberbraun und Weiß",
+    "Pelaje: hígado o hígado y blanco",
+    "Mantello: fegato o fegato e bianco",
+    "Pelagem: fígado ou fígado e branco",
+    "สีขน: น้ำตาลตับ หรือ น้ำตาลตับ และ ขาว",
+    "Warna bulu: cokelat hati atau cokelat hati dan putih"
+  ],
+  "Orange and white, liver and white": [
+    "橙色与白色、肝褐色与白色",
+    "橙色與白色、肝褐色與白色",
+    "주황색·흰색, 간색·흰색",
+    "orange et blanc, foie et blanc",
+    "Orange und Weiß, Leberbraun und Weiß",
+    "naranja y blanco, hígado y blanco",
+    "arancio e bianco, fegato e bianco",
+    "laranja e branco, fígado e branco",
+    "ส้ม และ ขาว, น้ำตาลตับ และ ขาว",
+    "jingga dan putih, cokelat hati dan putih"
+  ],
+  "Orange and white, liver and white coat and breed-specific features": [
+    "毛色：橙色与白色、肝褐色与白色",
+    "毛色：橙色與白色、肝褐色與白色",
+    "털색: 주황색·흰색, 간색·흰색",
+    "Robe : orange et blanc, foie et blanc",
+    "Fellfarbe: Orange und Weiß, Leberbraun und Weiß",
+    "Pelaje: naranja y blanco, hígado y blanco",
+    "Mantello: arancio e bianco, fegato e bianco",
+    "Pelagem: laranja e branco, fígado e branco",
+    "สีขน: ส้ม และ ขาว, น้ำตาลตับ และ ขาว",
+    "Warna bulu: jingga dan putih, cokelat hati dan putih"
+  ],
+  "Lemon, orange, liver, black and more": [
+    "柠檬色、橙色、肝褐色、黑色等",
+    "檸檬色、橙色、肝褐色、黑色等",
+    "레몬색, 주황색, 간색, 검정 등",
+    "citron, orange, foie, noir entre autres",
+    "Zitronengelb, Orange, Leberbraun, Schwarz u. a.",
+    "limón, naranja, hígado, negro y otros",
+    "limone, arancio, fegato, nero e altri",
+    "limão, laranja, fígado, preto e outras",
+    "เลมอน, ส้ม, น้ำตาลตับ, ดำ เป็นต้น",
+    "kuning lemon, jingga, cokelat hati, hitam, dan lainnya"
+  ],
+  "Lemon, orange, liver, black and more coat and breed-specific features": [
+    "毛色：柠檬色、橙色、肝褐色、黑色等",
+    "毛色：檸檬色、橙色、肝褐色、黑色等",
+    "털색: 레몬색, 주황색, 간색, 검정 등",
+    "Robe : citron, orange, foie, noir entre autres",
+    "Fellfarbe: Zitronengelb, Orange, Leberbraun, Schwarz u. a.",
+    "Pelaje: limón, naranja, hígado, negro y otros",
+    "Mantello: limone, arancio, fegato, nero e altri",
+    "Pelagem: limão, laranja, fígado, preto e outras",
+    "สีขน: เลมอน, ส้ม, น้ำตาลตับ, ดำ เป็นต้น",
+    "Warna bulu: kuning lemon, jingga, cokelat hati, hitam, dan lainnya"
+  ],
+  "Brown, sedge, deadgrass": [
+    "棕色、莎草色、枯草色",
+    "棕色、莎草色、枯草色",
+    "갈색, 사초색, 마른 풀색",
+    "brun, couleur de carex, herbe sèche",
+    "Braun, Seggenfarben, Trockenes Gras",
+    "marrón, color junco, hierba seca",
+    "marrone, color giunco, erba secca",
+    "marrom, cor de junco, erva seca",
+    "น้ำตาล, สีกก, สีหญ้าแห้ง",
+    "cokelat, warna teki, warna rumput kering"
+  ],
+  "Brown, sedge, deadgrass coat and breed-specific features": [
+    "毛色：棕色、莎草色、枯草色",
+    "毛色：棕色、莎草色、枯草色",
+    "털색: 갈색, 사초색, 마른 풀색",
+    "Robe : brun, couleur de carex, herbe sèche",
+    "Fellfarbe: Braun, Seggenfarben, Trockenes Gras",
+    "Pelaje: marrón, color junco, hierba seca",
+    "Mantello: marrone, color giunco, erba secca",
+    "Pelagem: marrom, cor de junco, erva seca",
+    "สีขน: น้ำตาล, สีกก, สีหญ้าแห้ง",
+    "Warna bulu: cokelat, warna teki, warna rumput kering"
+  ],
+  "Black or liver": [
+    "黑色或肝褐色",
+    "黑色或肝褐色",
+    "검정 또는 간색",
+    "noir ou foie",
+    "Schwarz oder Leberbraun",
+    "negro o hígado",
+    "nero o fegato",
+    "preto ou fígado",
+    "ดำ หรือ น้ำตาลตับ",
+    "hitam atau cokelat hati"
+  ],
+  "Black or liver coat and breed-specific features": [
+    "毛色：黑色或肝褐色",
+    "毛色：黑色或肝褐色",
+    "털색: 검정 또는 간색",
+    "Robe : noir ou foie",
+    "Fellfarbe: Schwarz oder Leberbraun",
+    "Pelaje: negro o hígado",
+    "Mantello: nero o fegato",
+    "Pelagem: preto ou fígado",
+    "สีขน: ดำ หรือ น้ำตาลตับ",
+    "Warna bulu: hitam atau cokelat hati"
+  ],
+  "A breed originating in Canada.": [
+    "原产地：加拿大",
+    "原產地：加拿大",
+    "원산지: 캐나다",
+    "Origine : Canada",
+    "Herkunft: Kanada",
+    "Origen: Canadá",
+    "Origine: Canada",
+    "Origem: Canadá",
+    "ถิ่นกำเนิด: แคนาดา",
+    "Asal: Kanada"
+  ],
+  "Red to orange, with possible white markings coat and breed-specific features": [
+    "毛色：红色至橙色，可有白斑",
+    "毛色：紅色至橙色，可有白斑",
+    "털색: 적색에서 주황색까지, 흰 무늬가 있기도 함",
+    "Robe : Du roux à l’orange, parfois marqué de blanc",
+    "Fellfarbe: Rot bis Orange, teils mit weißen Abzeichen",
+    "Pelaje: De rojo a naranja, a veces con marcas blancas",
+    "Mantello: Dal rosso all’arancio, talvolta con macchie bianche",
+    "Pelagem: Do vermelho ao laranja, às vezes com marcas brancas",
+    "สีขน: แดงถึงส้ม อาจมีแต้มขาว",
+    "Warna bulu: Merah hingga jingga, terkadang dengan bercak putih"
+  ],
+  "A breed originating in Hungary.": [
+    "原产地：匈牙利",
+    "原產地：匈牙利",
+    "원산지: 헝가리",
+    "Origine : Hongrie",
+    "Herkunft: Ungarn",
+    "Origen: Hungría",
+    "Origine: Ungheria",
+    "Origem: Hungria",
+    "ถิ่นกำเนิด: ฮังการี",
+    "Asal: Hungaria"
+  ],
+  "A breed originating in Finland.": [
+    "原产地：芬兰",
+    "原產地：芬蘭",
+    "원산지: 핀란드",
+    "Origine : Finlande",
+    "Herkunft: Finnland",
+    "Origen: Finlandia",
+    "Origine: Finlandia",
+    "Origem: Finlândia",
+    "ถิ่นกำเนิด: ฟินแลนด์",
+    "Asal: Finlandia"
+  ],
+  "Red to golden-red coat and breed-specific features": [
+    "毛色：红色至金红色",
+    "毛色：紅色至金紅色",
+    "털색: 적색부터 황금빛 적색까지",
+    "Robe : Du roux au roux doré",
+    "Fellfarbe: Rot bis Goldrot",
+    "Pelaje: De rojo a rojo dorado",
+    "Mantello: Dal rosso al rosso dorato",
+    "Pelagem: Do vermelho ao vermelho-dourado",
+    "สีขน: สีแดงถึงแดงอมทอง",
+    "Warna bulu: Merah hingga merah keemasan"
+  ],
+  "A breed originating in Norway.": [
+    "原产地：挪威",
+    "原產地：挪威",
+    "원산지: 노르웨이",
+    "Origine : Norvège",
+    "Herkunft: Norwegen",
+    "Origen: Noruega",
+    "Origine: Norvegia",
+    "Origem: Noruega",
+    "ถิ่นกำเนิด: นอร์เวย์",
+    "Asal: Norwegia"
+  ],
+  "Gray coat and breed-specific features": [
+    "毛色：灰色",
+    "毛色：灰色",
+    "털색: 회색",
+    "Robe : Gris",
+    "Fellfarbe: Grau",
+    "Pelaje: Gris",
+    "Mantello: Grigio",
+    "Pelagem: Cinza",
+    "สีขน: สีเทา",
+    "Warna bulu: Abu-abu"
+  ],
+  "Gray, brindle, red, black and more": [
+    "灰色、虎斑、红色、黑色等",
+    "灰色、虎斑、紅色、黑色等",
+    "회색, 호랑무늬, 적색, 검정 등",
+    "gris, bringé, roux, noir entre autres",
+    "Grau, Gestromt, Rot, Schwarz u. a.",
+    "gris, atigrado, rojo, negro y otros",
+    "grigio, tigrato, rosso, nero e altri",
+    "cinza, tigrado, vermelho, preto e outras",
+    "เทา, ลายเสือ, แดง, ดำ เป็นต้น",
+    "abu-abu, belang harimau, merah, hitam, dan lainnya"
+  ],
+  "Gray, brindle, red, black and more coat and breed-specific features": [
+    "毛色：灰色、虎斑、红色、黑色等",
+    "毛色：灰色、虎斑、紅色、黑色等",
+    "털색: 회색, 호랑무늬, 적색, 검정 등",
+    "Robe : gris, bringé, roux, noir entre autres",
+    "Fellfarbe: Grau, Gestromt, Rot, Schwarz u. a.",
+    "Pelaje: gris, atigrado, rojo, negro y otros",
+    "Mantello: grigio, tigrato, rosso, nero e altri",
+    "Pelagem: cinza, tigrado, vermelho, preto e outras",
+    "สีขน: เทา, ลายเสือ, แดง, ดำ เป็นต้น",
+    "Warna bulu: abu-abu, belang harimau, merah, hitam, dan lainnya"
+  ],
+  "Blue-gray, brindle, yellow and more": [
+    "蓝灰色、虎斑、黄色等",
+    "藍灰色、虎斑、黃色等",
+    "청회색, 호랑무늬, 노란색 등",
+    "gris bleu, bringé, jaune entre autres",
+    "Blaugrau, Gestromt, Gelb u. a.",
+    "gris azulado, atigrado, amarillo y otros",
+    "grigio-blu, tigrato, giallo e altri",
+    "cinza-azulado, tigrado, amarelo e outras",
+    "เทาอมฟ้า, ลายเสือ, เหลือง เป็นต้น",
+    "abu-abu kebiruan, belang harimau, kuning, dan lainnya"
+  ],
+  "Blue-gray, brindle, yellow and more coat and breed-specific features": [
+    "毛色：蓝灰色、虎斑、黄色等",
+    "毛色：藍灰色、虎斑、黃色等",
+    "털색: 청회색, 호랑무늬, 노란색 등",
+    "Robe : gris bleu, bringé, jaune entre autres",
+    "Fellfarbe: Blaugrau, Gestromt, Gelb u. a.",
+    "Pelaje: gris azulado, atigrado, amarillo y otros",
+    "Mantello: grigio-blu, tigrato, giallo e altri",
+    "Pelagem: cinza-azulado, tigrado, amarelo e outras",
+    "สีขน: เทาอมฟ้า, ลายเสือ, เหลือง เป็นต้น",
+    "Warna bulu: abu-abu kebiruan, belang harimau, kuning, dan lainnya"
+  ],
+  "Grizzle and tan, blue and tan": [
+    "灰杂色与黄褐色、蓝色与黄褐色",
+    "灰雜色與黃褐色、藍色與黃褐色",
+    "그리즐·황갈색, 청색·황갈색",
+    "grisonné et feu, bleu et feu",
+    "Grizzle und Lohfarben, Blau und Lohfarben",
+    "gris entrepelado y fuego, azul y fuego",
+    "grigiastro e focato, blu e focato",
+    "grisalho e canela, azul e canela",
+    "เทาแซม และ น้ำตาลแทน, บลู และ น้ำตาลแทน",
+    "abu-abu campuran dan cokelat tan, biru dan cokelat tan"
+  ],
+  "Grizzle and tan, blue and tan coat and breed-specific features": [
+    "毛色：灰杂色与黄褐色、蓝色与黄褐色",
+    "毛色：灰雜色與黃褐色、藍色與黃褐色",
+    "털색: 그리즐·황갈색, 청색·황갈색",
+    "Robe : grisonné et feu, bleu et feu",
+    "Fellfarbe: Grizzle und Lohfarben, Blau und Lohfarben",
+    "Pelaje: gris entrepelado y fuego, azul y fuego",
+    "Mantello: grigiastro e focato, blu e focato",
+    "Pelagem: grisalho e canela, azul e canela",
+    "สีขน: เทาแซม และ น้ำตาลแทน, บลู และ น้ำตาลแทน",
+    "Warna bulu: abu-abu campuran dan cokelat tan, biru dan cokelat tan"
+  ],
+  "Cream, wheaten, red, gray and more": [
+    "奶油色、小麦色、红色、灰色等",
+    "奶油色、小麥色、紅色、灰色等",
+    "크림색, 밀색, 적색, 회색 등",
+    "crème, froment, roux, gris entre autres",
+    "Creme, Weizenfarben, Rot, Grau u. a.",
+    "crema, trigo, rojo, gris y otros",
+    "crema, grano, rosso, grigio e altri",
+    "creme, trigo, vermelho, cinza e outras",
+    "ครีม, สีข้าวสาลี, แดง, เทา เป็นต้น",
+    "krem, warna gandum, merah, abu-abu, dan lainnya"
+  ],
+  "Cream, wheaten, red, gray and more coat and breed-specific features": [
+    "毛色：奶油色、小麦色、红色、灰色等",
+    "毛色：奶油色、小麥色、紅色、灰色等",
+    "털색: 크림색, 밀색, 적색, 회색 등",
+    "Robe : crème, froment, roux, gris entre autres",
+    "Fellfarbe: Creme, Weizenfarben, Rot, Grau u. a.",
+    "Pelaje: crema, trigo, rojo, gris y otros",
+    "Mantello: crema, grano, rosso, grigio e altri",
+    "Pelagem: creme, trigo, vermelho, cinza e outras",
+    "สีขน: ครีม, สีข้าวสาลี, แดง, เทา เป็นต้น",
+    "Warna bulu: krem, warna gandum, merah, abu-abu, dan lainnya"
+  ],
+  "Red, wheaten, black and tan": [
+    "红色、小麦色、黑色与黄褐色",
+    "紅色、小麥色、黑色與黃褐色",
+    "적색, 밀색, 검정·황갈색",
+    "roux, froment, noir et feu",
+    "Rot, Weizenfarben, Schwarz und Lohfarben",
+    "rojo, trigo, negro y fuego",
+    "rosso, grano, nero e focato",
+    "vermelho, trigo, preto e canela",
+    "แดง, สีข้าวสาลี, ดำ และ น้ำตาลแทน",
+    "merah, warna gandum, hitam dan cokelat tan"
+  ],
+  "Red, wheaten, black and tan coat and breed-specific features": [
+    "毛色：红色、小麦色、黑色与黄褐色",
+    "毛色：紅色、小麥色、黑色與黃褐色",
+    "털색: 적색, 밀색, 검정·황갈색",
+    "Robe : roux, froment, noir et feu",
+    "Fellfarbe: Rot, Weizenfarben, Schwarz und Lohfarben",
+    "Pelaje: rojo, trigo, negro y fuego",
+    "Mantello: rosso, grano, nero e focato",
+    "Pelagem: vermelho, trigo, preto e canela",
+    "สีขน: แดง, สีข้าวสาลี, ดำ และ น้ำตาลแทน",
+    "Warna bulu: merah, warna gandum, hitam dan cokelat tan"
+  ],
+  "Black and tan, grizzle and tan": [
+    "黑色与黄褐色、灰杂色与黄褐色",
+    "黑色與黃褐色、灰雜色與黃褐色",
+    "검정·황갈색, 그리즐·황갈색",
+    "noir et feu, grisonné et feu",
+    "Schwarz und Lohfarben, Grizzle und Lohfarben",
+    "negro y fuego, gris entrepelado y fuego",
+    "nero e focato, grigiastro e focato",
+    "preto e canela, grisalho e canela",
+    "ดำ และ น้ำตาลแทน, เทาแซม และ น้ำตาลแทน",
+    "hitam dan cokelat tan, abu-abu campuran dan cokelat tan"
+  ],
+  "Black and tan, grizzle and tan coat and breed-specific features": [
+    "毛色：黑色与黄褐色、灰杂色与黄褐色",
+    "毛色：黑色與黃褐色、灰雜色與黃褐色",
+    "털색: 검정·황갈색, 그리즐·황갈색",
+    "Robe : noir et feu, grisonné et feu",
+    "Fellfarbe: Schwarz und Lohfarben, Grizzle und Lohfarben",
+    "Pelaje: negro y fuego, gris entrepelado y fuego",
+    "Mantello: nero e focato, grigiastro e focato",
+    "Pelagem: preto e canela, grisalho e canela",
+    "สีขน: ดำ และ น้ำตาลแทน, เทาแซม และ น้ำตาลแทน",
+    "Warna bulu: hitam dan cokelat tan, abu-abu campuran dan cokelat tan"
+  ],
+  "Black and tan or grizzle and tan": [
+    "黑色与黄褐色或灰杂色与黄褐色",
+    "黑色與黃褐色或灰雜色與黃褐色",
+    "검정·황갈색 또는 그리즐·황갈색",
+    "noir et feu ou grisonné et feu",
+    "Schwarz und Lohfarben oder Grizzle und Lohfarben",
+    "negro y fuego o gris entrepelado y fuego",
+    "nero e focato o grigiastro e focato",
+    "preto e canela ou grisalho e canela",
+    "ดำ และ น้ำตาลแทน หรือ เทาแซม และ น้ำตาลแทน",
+    "hitam dan cokelat tan atau abu-abu campuran dan cokelat tan"
+  ],
+  "Black and tan or grizzle and tan coat and breed-specific features": [
+    "毛色：黑色与黄褐色或灰杂色与黄褐色",
+    "毛色：黑色與黃褐色或灰雜色與黃褐色",
+    "털색: 검정·황갈색 또는 그리즐·황갈색",
+    "Robe : noir et feu ou grisonné et feu",
+    "Fellfarbe: Schwarz und Lohfarben oder Grizzle und Lohfarben",
+    "Pelaje: negro y fuego o gris entrepelado y fuego",
+    "Mantello: nero e focato o grigiastro e focato",
+    "Pelagem: preto e canela ou grisalho e canela",
+    "สีขน: ดำ และ น้ำตาลแทน หรือ เทาแซม และ น้ำตาลแทน",
+    "Warna bulu: hitam dan cokelat tan atau abu-abu campuran dan cokelat tan"
+  ],
+  "Shades of blue coat and breed-specific features": [
+    "毛色：深浅不同的蓝色",
+    "毛色：深淺不同的藍色",
+    "털색: 다양한 농도의 청색",
+    "Robe : Nuances de bleu",
+    "Fellfarbe: Verschiedene Blautöne",
+    "Pelaje: Tonos de azul",
+    "Mantello: Sfumature di blu",
+    "Pelagem: Tons de azul",
+    "สีขน: สีบลูหลายเฉด",
+    "Warna bulu: Berbagai nuansa biru"
+  ],
+  "Wheaten": [
+    "小麦色",
+    "小麥色",
+    "밀색",
+    "froment",
+    "Weizenfarben",
+    "trigo",
+    "grano",
+    "trigo",
+    "สีข้าวสาลี",
+    "warna gandum"
+  ],
+  "Wheaten coat and breed-specific features": [
+    "毛色：小麦色",
+    "毛色：小麥色",
+    "털색: 밀색",
+    "Robe : froment",
+    "Fellfarbe: Weizenfarben",
+    "Pelaje: trigo",
+    "Mantello: grano",
+    "Pelagem: trigo",
+    "สีขน: สีข้าวสาลี",
+    "Warna bulu: warna gandum"
+  ],
+  "Pepper and salt or black": [
+    "椒盐色或黑色",
+    "椒鹽色或黑色",
+    "솔트 앤 페퍼 또는 검정",
+    "poivre et sel ou noir",
+    "Pfeffersalz oder Schwarz",
+    "sal y pimienta o negro",
+    "pepe e sale o nero",
+    "sal e pimenta ou preto",
+    "เกลือพริกไทย หรือ ดำ",
+    "merica dan garam atau hitam"
+  ],
+  "Pepper and salt or black coat and breed-specific features": [
+    "毛色：椒盐色或黑色",
+    "毛色：椒鹽色或黑色",
+    "털색: 솔트 앤 페퍼 또는 검정",
+    "Robe : poivre et sel ou noir",
+    "Fellfarbe: Pfeffersalz oder Schwarz",
+    "Pelaje: sal y pimienta o negro",
+    "Mantello: pepe e sale o nero",
+    "Pelagem: sal e pimenta ou preto",
+    "สีขน: เกลือพริกไทย หรือ ดำ",
+    "Warna bulu: merica dan garam atau hitam"
+  ],
+  "Black, brown, white and more": [
+    "黑色、棕色、白色等",
+    "黑色、棕色、白色等",
+    "검정, 갈색, 흰색 등",
+    "noir, brun, blanc entre autres",
+    "Schwarz, Braun, Weiß u. a.",
+    "negro, marrón, blanco y otros",
+    "nero, marrone, bianco e altri",
+    "preto, marrom, branco e outras",
+    "ดำ, น้ำตาล, ขาว เป็นต้น",
+    "hitam, cokelat, putih, dan lainnya"
+  ],
+  "A breed originating in Portugal.": [
+    "原产地：葡萄牙",
+    "原產地：葡萄牙",
+    "원산지: 포르투갈",
+    "Origine : Portugal",
+    "Herkunft: Portugal",
+    "Origen: Portugal",
+    "Origine: Portogallo",
+    "Origem: Portugal",
+    "ถิ่นกำเนิด: โปรตุเกส",
+    "Asal: Portugal"
+  ],
+  "Black, brown, white and more coat and breed-specific features": [
+    "毛色：黑色、棕色、白色等",
+    "毛色：黑色、棕色、白色等",
+    "털색: 검정, 갈색, 흰색 등",
+    "Robe : noir, brun, blanc entre autres",
+    "Fellfarbe: Schwarz, Braun, Weiß u. a.",
+    "Pelaje: negro, marrón, blanco y otros",
+    "Mantello: nero, marrone, bianco e altri",
+    "Pelagem: preto, marrom, branco e outras",
+    "สีขน: ดำ, น้ำตาล, ขาว เป็นต้น",
+    "Warna bulu: hitam, cokelat, putih, dan lainnya"
+  ]
+});
+
+Object.assign(translations, {
+  "Long feathering": [
+    "长饰毛",
+    "長飾毛",
+    "긴 장식털",
+    "Longues franges",
+    "Lange Befederung",
+    "Flecos largos",
+    "Frange lunghe",
+    "Franjas longas",
+    "ขนประดับยาว",
+    "Bulu hias panjang"
+  ],
+  "Long, slender muzzle": [
+    "细长的口吻",
+    "細長的口吻",
+    "길고 가는 주둥이",
+    "Museau long et fin",
+    "Langer, schmaler Fang",
+    "Hocico largo y fino",
+    "Muso lungo e sottile",
+    "Focinho longo e fino",
+    "ปากเรียวยาว",
+    "Moncong panjang dan ramping"
+  ],
+  "Muscular build": [
+    "肌肉发达",
+    "肌肉發達",
+    "근육질 체형",
+    "Corps musclé",
+    "Muskulöser Körperbau",
+    "Cuerpo musculoso",
+    "Corpo muscoloso",
+    "Corpo musculoso",
+    "ลำตัวมีกล้ามเนื้อ",
+    "Tubuh berotot"
+  ],
+  "Thick double coat": [
+    "浓密的双层被毛",
+    "濃密的雙層被毛",
+    "두꺼운 이중모",
+    "Fourrure double et épaisse",
+    "Dichtes Doppelfell",
+    "Manto doble y espeso",
+    "Doppio mantello folto",
+    "Pelagem dupla e densa",
+    "ขนสองชั้นหนาแน่น",
+    "Bulu ganda yang tebal"
+  ],
+  "Long hair falls over the face": [
+    "长毛垂覆脸部",
+    "長毛垂覆臉部",
+    "얼굴을 덮는 긴 털",
+    "De longs poils retombent sur la face",
+    "Langes Haar fällt ins Gesicht",
+    "Pelo largo sobre la cara",
+    "Pelo lungo che ricade sul muso",
+    "Pelos longos caem sobre o rosto",
+    "ขนยาวปรกใบหน้า",
+    "Bulu panjang menutupi wajah"
+  ],
+  "Long pendant ears": [
+    "长长的垂耳",
+    "長長的垂耳",
+    "길게 늘어진 귀",
+    "Longues oreilles tombantes",
+    "Lange Hängeohren",
+    "Orejas largas y caídas",
+    "Orecchie lunghe e pendenti",
+    "Orelhas longas e caídas",
+    "ใบหูยาวห้อยลง",
+    "Telinga panjang terkulai"
+  ],
+  "Deep chest and long legs": [
+    "胸深腿长",
+    "胸深腿長",
+    "깊은 가슴과 긴 다리",
+    "Poitrine profonde et longues pattes",
+    "Tiefer Brustkorb und lange Beine",
+    "Pecho profundo y patas largas",
+    "Torace profondo e zampe lunghe",
+    "Peito profundo e pernas longas",
+    "อกลึกและขายาว",
+    "Dada dalam dan kaki panjang"
+  ],
+  "A ridge of hair grows against the coat along the back": [
+    "背部有一条逆向生长的毛脊",
+    "背部有一條逆向生長的毛脊",
+    "등에 털이 반대 방향으로 자라는 줄이 있음",
+    "Une bande de poils pousse à rebours le long du dos",
+    "Ein Haarstreifen auf dem Rücken wächst gegen den Strich",
+    "Una franja de pelo crece a contrapelo en el lomo",
+    "Una striscia di pelo cresce in senso inverso sul dorso",
+    "Uma faixa de pelos cresce ao contrário no dorso",
+    "มีแนวขนย้อนบนสันหลัง",
+    "Sejalur bulu di punggung tumbuh berlawanan arah"
+  ],
+  "Broad head and short muzzle": [
+    "头宽，口吻短",
+    "頭寬，口吻短",
+    "넓은 머리와 짧은 주둥이",
+    "Tête large et museau court",
+    "Breiter Kopf und kurzer Fang",
+    "Cabeza ancha y hocico corto",
+    "Testa larga e muso corto",
+    "Cabeça larga e focinho curto",
+    "หัวกว้างและปากสั้น",
+    "Kepala lebar dan moncong pendek"
+  ],
+  "Soft, cotton-like coat": [
+    "棉絮般柔软的被毛",
+    "棉絮般柔軟的被毛",
+    "솜처럼 부드러운 털",
+    "Poil doux comme du coton",
+    "Weiches, baumwollartiges Fell",
+    "Pelaje suave como el algodón",
+    "Pelo morbido come il cotone",
+    "Pelagem macia como algodão",
+    "ขนนุ่มคล้ายสำลี",
+    "Bulu lembut seperti kapas"
+  ],
+  "Egg-shaped head": [
+    "卵形头部",
+    "卵形頭部",
+    "달걀 모양 머리",
+    "Tête en forme d’œuf",
+    "Eiförmiger Kopf",
+    "Cabeza en forma de huevo",
+    "Testa a forma di uovo",
+    "Cabeça em forma de ovo",
+    "หัวรูปไข่",
+    "Kepala berbentuk telur"
+  ],
+  "Wrinkled face": [
+    "面部有皱纹",
+    "臉部有皺紋",
+    "주름진 얼굴",
+    "Face plissée",
+    "Faltiges Gesicht",
+    "Cara arrugada",
+    "Muso rugoso",
+    "Rosto enrugado",
+    "ใบหน้ามีรอยย่น",
+    "Wajah berkerut"
+  ],
+  "Mane around the chest": [
+    "胸前有鬃毛",
+    "胸前有鬃毛",
+    "가슴 둘레의 갈기털",
+    "Crinière sur le poitrail",
+    "Mähne an der Brust",
+    "Melena en el pecho",
+    "Criniera sul petto",
+    "Juba no peito",
+    "มีขนแผงอก",
+    "Surai di dada"
+  ],
+  "Silky fur": [
+    "丝滑的被毛",
+    "絲滑的被毛",
+    "비단처럼 부드러운 털",
+    "Pelage soyeux",
+    "Seidiges Fell",
+    "Pelaje sedoso",
+    "Mantello setoso",
+    "Pelagem sedosa",
+    "ขนนุ่มลื่นเหมือนไหม",
+    "Bulu sehalus sutra"
+  ],
+  "Water-resistant coat": [
+    "被毛能防水",
+    "被毛能防水",
+    "물을 튕겨 내는 털",
+    "Pelage résistant à l’eau",
+    "Wasserabweisendes Fell",
+    "Pelaje resistente al agua",
+    "Mantello resistente all’acqua",
+    "Pelagem resistente à água",
+    "ขนช่วยกันน้ำ",
+    "Bulu tahan air"
+  ],
+  "Dense curls": [
+    "浓密的卷毛",
+    "濃密的捲毛",
+    "촘촘한 곱슬털",
+    "Boucles serrées",
+    "Dichte Locken",
+    "Rizos densos",
+    "Ricci fitti",
+    "Cachos densos",
+    "ขนหยิกแน่น",
+    "Bulu keriting rapat"
+  ],
+  "Corded coat": [
+    "绳索状被毛",
+    "繩索狀被毛",
+    "끈처럼 꼬인 털",
+    "Poil cordé",
+    "Schnürenfell",
+    "Pelaje en cordones",
+    "Mantello a corde",
+    "Pelagem em cordões",
+    "ขนจับเป็นเส้นเชือก",
+    "Bulu berbentuk untaian tali"
+  ],
+  "Harsh-textured coat": [
+    "粗硬的被毛",
+    "粗硬的被毛",
+    "거친 털",
+    "Poil rêche",
+    "Raues Fell",
+    "Pelo áspero",
+    "Pelo ruvido",
+    "Pelo áspero",
+    "ขนหยาบ",
+    "Bulu kasar"
+  ],
+  "Bushy eyebrows and beard": [
+    "浓眉和胡须",
+    "濃眉和鬍鬚",
+    "덥수룩한 눈썹과 수염",
+    "Sourcils fournis et barbe",
+    "Buschige Brauen und Bart",
+    "Cejas pobladas y barba",
+    "Sopracciglia folte e barba",
+    "Sobrancelhas espessas e barba",
+    "ขนคิ้วและเคราดก",
+    "Alis lebat dan janggut"
+  ],
+  "Small, erect ears": [
+    "小而直立的耳朵",
+    "小而直立的耳朵",
+    "작게 선 귀",
+    "Petites oreilles dressées",
+    "Kleine Stehohren",
+    "Orejas pequeñas y erguidas",
+    "Orecchie piccole ed erette",
+    "Orelhas pequenas e eretas",
+    "หูตั้งขนาดเล็ก",
+    "Telinga kecil tegak"
+  ],
+  "Folded ears": [
+    "折耳",
+    "摺耳",
+    "접힌 귀",
+    "Oreilles repliées",
+    "Kippohren",
+    "Orejas plegadas",
+    "Orecchie ripiegate",
+    "Orelhas dobradas",
+    "หูพับ",
+    "Telinga terlipat"
+  ],
+  "Bushy tail": [
+    "蓬松的尾巴",
+    "蓬鬆的尾巴",
+    "풍성한 꼬리",
+    "Queue touffue",
+    "Buschige Rute",
+    "Cola tupida",
+    "Coda folta",
+    "Cauda felpuda",
+    "หางเป็นพวง",
+    "Ekor berbulu lebat"
+  ]
+});

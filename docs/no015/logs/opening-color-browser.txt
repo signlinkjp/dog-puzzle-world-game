@@ -1,0 +1,1 @@
+PASS: opening with denied sessionStorage, skip, one-per-document, auto-close, reduced motion, touch drag/placement/undo on EASY/NORMAL/HARD; exact destination color sampled in Chromium

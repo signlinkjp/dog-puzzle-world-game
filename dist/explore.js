@@ -104,7 +104,7 @@ function renderNoHint(){
   const list=document.createElement('div');list.className='list';app.append(list);
   for(const s of stages.filter(s=>s.coat==='classic'&&s.pose===0)){
     const best=save.records?.[s.id];
-    button(name(s.dog)+' · '+(best?tr('最少操作 ','Best moves ')+best:pose(s.pose)),()=>start(s,'nohint'),list);
+    button(stageTitle(s)+name(s.dog)+' · '+(best?tr('最少操作 ','Best moves ')+best:pose(s.pose)),()=>start(s,'nohint'),list);
   }
 }
 function solutionAlbum(stage){
@@ -148,15 +148,18 @@ function opening(){
   const icon=document.createElement('img');icon.className='opening-icon';icon.src='icon.svg';icon.alt='';
   const pup=document.createElement('canvas');pup.setAttribute('aria-hidden','true');art(pup,stageFor(0,0));
   const mosaic=document.createElement('div');mosaic.className='opening-mosaic';mosaic.append(pup);
+  const photo=portraitImage(stageFor(0,0),'thumb');
+  if(photo){photo.loading='eager';photo.classList.add('opening-photo');photo.hidden=true;photo.addEventListener('load',()=>{photo.hidden=false;},{once:true});mosaic.append(photo);if(photo.complete&&photo.naturalWidth)photo.hidden=false;}
   const heading=document.createElement('h1');heading.className='opening-title';heading.textContent='DOG PUZZLE WORLD';
   const loading=document.createElement('div');loading.className='opening-progress';loading.setAttribute('aria-hidden','true');
   splash.append(mark,icon,mosaic,heading,loading);
-  let timer;const close=()=>{clearTimeout(timer);if(splash.open)splash.close();splash.remove();};
+  let timer,frame;const close=()=>{clearTimeout(timer);if(frame)cancelAnimationFrame(frame);if(splash.open)splash.close();splash.remove();};
   button(tr('演出をスキップ','Skip animation'),close,splash,'secondary opening-skip');
   document.body.append(splash);
   splash.addEventListener('cancel',e=>{e.preventDefault();close();},{once:true});
   try{splash.showModal();}catch{close();return;}
-  timer=setTimeout(close,reduced?650:2400);
+  // Start the full display interval after the first painted frame.
+  frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{if(splash.open)timer=setTimeout(close,3800);});});
 }
 function countryFlag(code){return String.fromCodePoint(...Array.from(code,c=>c.charCodeAt(0)+127397));}
 function countryName(code){return new Intl.DisplayNames([languageCodes[save.settings.lang]],{type:'region'}).of(code);}
@@ -187,6 +190,19 @@ function collectionExtras(owned){
   }
   const last=Array.isArray(save.park.recent)?owned.find(s=>s.id===save.park.recent[0]):null;
   if(last)button(tr('最近の獲得','Latest discovery')+' · '+name(last.dog)+' · '+pose(last.pose),()=>show('book-dog',last.dog),panel,'secondary');
-  const next=stages.find(s=>s.difficulty===0&&!save.clears[s.id])||stages.find(s=>!save.clears[s.id]);
+  const next=catalogStages.find(s=>s.difficulty===0&&accessibleStage(s)&&!save.clears[s.id])||catalogStages.find(s=>accessibleStage(s)&&!save.clears[s.id]);
   if(next)button(tr('次のおすすめ','Try next')+' · '+name(next.dog),()=>start(next),panel,'secondary');
 }
+
+regions[0][2].push(...[20, 37]);
+regions[1][2].push(...[19, 21, 22, 23, 26, 27, 28, 30, 31, 32, 33, 34, 35, 38]);
+regions[2][2].push(...[24, 29, 36]);
+regions[4][2].push(...[39]);
+regions[6][2].push(...[25]);
+// No.014追加のPro犬種を原産地域の図鑑フィルターへ登録する。
+regions[0][2].push(...[52, 54, 55, 56, 57, 65]);
+regions[1][2].push(...[41, 42, 43, 45, 47, 48, 49, 50, 60, 61, 62, 63, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 80, 81, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99]);
+regions[2][2].push(...[40, 46, 64, 79, 82]);
+regions[3][2].push(...[58]);
+regions[4][2].push(...[51, 53, 59]);
+regions[6][2].push(...[44]);

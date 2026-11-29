@@ -1,0 +1,2 @@
+Browser image decodes: 204
+PASS: actual Chromium DOM/Canvas, solved Shiba stage, reward, book, viewer zoom, representative decoded images; 144 layout cases (320/390/430 × 12 languages × 2 sizes × 2 screens); inlined local asset adapter, not native WKWebView

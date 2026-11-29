@@ -1,0 +1,45 @@
+TAP version 13
+# PASS: 103 EASY and 125 NORMAL stages neutral in tray, reveal destination coat on board; 168 HARD+ stages keep coat colors; 16 pure unchanged; all 412 hints show target, never place; EASY/NORMAL keep orientation, rotations keep target, nohint stays disabled.
+# Subtest: tests/easy-neutral.cjs
+ok 1 - tests/easy-neutral.cjs
+  ---
+  duration_ms: 2517.96885
+  type: 'test'
+  ...
+# PASS: all 396 dog boards show exact pale coat mosaic; placed cells fully opaque; nohint and 16 pure challenge boards unchanged (Canvas mock).
+# Subtest: tests/guide-render.cjs
+ok 2 - tests/guide-render.cjs
+  ---
+  duration_ms: 3168.0639
+  type: 'test'
+  ...
+# PASS: service worker returns the game and every portrait with fetch disabled
+# Subtest: tests/portrait-offline.cjs
+ok 3 - tests/portrait-offline.cjs
+  ---
+  duration_ms: 77.250889
+  type: 'test'
+  ...
+# Representative stand-photo coverage: 100 / 100 Missing: 
+# Subtest: tests/portrait-release-gate.cjs
+ok 4 - tests/portrait-release-gate.cjs
+  ---
+  duration_ms: 244.751962
+  type: 'test'
+  ...
+# PASS: 346 active / 50 archived / 16 pure challenges, 100 breeds (19 free / 81 Pro), 3 poses for every new breed; save import cannot grant Pro; mock verified entitlement and revocation gate; {"good":412,"bad":11577,"wrongFull":3449}
+# Subtest: tests/release-gates.cjs
+ok 5 - tests/release-gates.cjs
+  ---
+  duration_ms: 4119.403116
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4461.671541

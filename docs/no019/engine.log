@@ -1,0 +1,2 @@
+PASS: 412 valid tilings; all 16 pure challenges identical; artwork, mask and stage IDs preserved; revision 0/1/2/3 and corrupted-save fallback; `122` revised dog stages.
+PASS: legacy import, startup, persist and fixed strong handling values

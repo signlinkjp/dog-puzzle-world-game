@@ -9,7 +9,7 @@ for(const file of ['stages.js','breeds.js','i18n.js','locales.js','engine.js','w
 run(fs.readFileSync('dist/game.js','utf8').split("$('brand').onclick")[0]);
 run(`refresh=()=>{};status=()=>{};saveBoard=()=>{};globalThis.setup=(i,mode='normal')=>{const stage=window.STAGES[i];game={stage,mode,mask:new Map(stage.pixels.map(([x,y,d])=>[key(x,y),d])),pieces:initialPieces(stage),history:[],selected:0,moves:0,zoom:1,pan:[0,0],hint:null,tray:{unused:true,shape:'',color:'',sort:'original'}};};`);
 let easy=0,normal=0,colored=0,pure=0;
-for(let i=0;i<169;i++){
+for(let i=0;i<run("window.STAGES.length");i++){
  run(`setup(${i})`); const neutral=run('neutralDifficulty(game.stage)'),challenge=run('!!game.stage.challenge');
  const level=run("difficulty(game.stage)");
  assert.equal(neutral,!challenge&&level<=1);
@@ -42,4 +42,4 @@ for(let i=0;i<169;i++){
   }
  }
 }
-assert(easy===22&&normal>0&&colored>0&&pure===16&&easy+normal+colored===153);console.log(`PASS: ${easy} EASY and ${normal} NORMAL stages neutral in tray, reveal destination coat on board; ${colored} HARD+ stages keep coat colors; ${pure} pure unchanged; all 169 hints show target, never place; EASY/NORMAL keep orientation, rotations keep target, nohint stays disabled.`);
+assert(easy===103&&normal>=60&&colored>=60&&pure===16&&easy+normal+colored===396);console.log(`PASS: ${easy} EASY and ${normal} NORMAL stages neutral in tray, reveal destination coat on board; ${colored} HARD+ stages keep coat colors; ${pure} pure unchanged; all 412 hints show target, never place; EASY/NORMAL keep orientation, rotations keep target, nohint stays disabled.`);

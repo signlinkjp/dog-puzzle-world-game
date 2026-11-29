@@ -1,0 +1,18 @@
+{
+  "browser": "141.0.7390.0",
+  "viewport": "390x844",
+  "layoutSamples": 576,
+  "overflow": [],
+  "proStandingRewards": 81,
+  "heapBytes": {
+    "usedSize": 20530640,
+    "totalSize": 34332672,
+    "embedderHeapUsedSize": 42624680,
+    "backingStorageSize": 8937190
+  },
+  "offlineImageLoad": {
+    "decoded": 468,
+    "elapsedMs": 3496
+  },
+  "pageErrors": []
+}

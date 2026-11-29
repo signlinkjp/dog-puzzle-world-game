@@ -1,6 +1,6 @@
-# DOG PUZZLE WORLD iOS TestFlight（Build 1）
+# DOG PUZZLE WORLD iOS TestFlight（現行 Build 7 / Version 1.0.0）
 # ============================================================
-# DOG PUZZLE WORLD v1.0.0（Build 1）を TestFlight へ配信するワークフロー。
+# DOG PUZZLE WORLD v1.0.0（現行 Build 7・No.019）を TestFlight へ配信するワークフロー。
 # リポジトリ: https://github.com/signlinkjp/dog-puzzle-world-game
 #
 # 置き場所:
@@ -119,7 +119,7 @@ jobs:
           done
           echo "syntax OK"
 
-      - name: Guard the puzzle data (153 stages / 16 pentomino / 19 breeds / 12 languages)
+      - name: Guard the puzzle data (396 dog stages / 16 pentomino / 100 breeds / 12 languages)
         run: |
           set -euo pipefail
           node - <<'JS'
@@ -133,11 +133,15 @@ jobs:
           const stages = all.filter((s) => !s.challenge);
           const challenges = all.filter((s) => s.challenge);
           const breeds = context.window.BREEDS;
-          if (all.length !== 169) throw new Error('boards: ' + all.length);
-          if (stages.length !== 153) throw new Error('stages: ' + stages.length);
+          if (all.length !== 412) throw new Error('boards: ' + all.length);
+          if (stages.length !== 396) throw new Error('dog stages: ' + stages.length);
           if (challenges.length !== 16) throw new Error('pentomino boards: ' + challenges.length);
           if (new Set(all.map((s) => s.id)).size !== all.length) throw new Error('duplicate stage id');
-          if (!Array.isArray(breeds) || breeds.length !== 19) throw new Error('breeds: ' + (breeds && breeds.length));
+          if (!Array.isArray(breeds) || breeds.length !== 100) throw new Error('breeds: ' + (breeds && breeds.length));
+          const catalog = stages.filter((s) => s.pose >= 0 && s.pose < 5);
+          if (catalog.length !== 346) throw new Error('active catalog: ' + catalog.length);
+          const free = new Set(Array.from({ length: 19 }, (_, i) => i));
+          if (stages.filter((s) => free.has(s.dog)).length !== 153) throw new Error('free breed stages: ' + stages.filter((s) => free.has(s.dog)).length);
           for (const stage of all) {
             if (!stage.pixels.length || !stage.solution.length) throw new Error('empty stage ' + stage.id);
             for (const piece of stage.solution) {
@@ -151,7 +155,7 @@ jobs:
           for (const code of ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'fr', 'de', 'es', 'it', 'pt', 'th', 'id']) {
             if (!codes[1].includes("'" + code + "'")) throw new Error('missing language ' + code);
           }
-          console.log('data OK: ' + stages.length + ' dog stages + ' + challenges.length + ' pentomino boards (169 total), 19 breeds, 12 languages');
+          console.log('data OK: ' + stages.length + ' dog stages + ' + challenges.length + ' pentomino boards (' + all.length + ' total), 100 breeds, 12 languages');
           JS
 
       - name: Guard the iOS contract (Info.plist, privacy, icon, pbxproj, Web parity)

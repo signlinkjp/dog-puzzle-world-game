@@ -70,3 +70,32 @@
 .opening-v8.still *, .opening-v8.still *::after{animation:none!important;opacity:1;transform:none;clip-path:none}
 @media(prefers-reduced-motion:reduce){.opening-v8 *, .opening-v8 *::after{animation:none!important;opacity:1;transform:none;clip-path:none}}
 @media(max-height:420px){.opening-v8[open]{gap:5px}.opening-v8 .opening-mosaic{width:min(36vw,130px)}.opening-v8 .opening-icon{width:35px}.opening-v8 .opening-title{font-size:1.25rem}}
+
+/* No.009 — keep native scroll on tray whitespace, never on a piece. */
+.tray .piece,.tray.expanded .piece{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.tray .piece>*{pointer-events:none}
+.tray:not(.expanded){touch-action:pan-x; padding-bottom:18px;gap:9px}
+.tray.expanded{touch-action:pan-y; padding-right:25px;gap:9px;max-height:210px;scrollbar-width:thin}
+.tray .piece.held{cursor:grabbing;outline:2px solid #326d60;outline-offset:-2px;background:#fff0b9}
+.ghost{left:0;top:0;will-change:transform}
+.hero-art .hero-photo{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #ffffff65;box-shadow:0 8px 22px #163e3060}
+.hero-art canvas[hidden],.hero-photo[hidden],.opening-photo[hidden]{display:none!important}
+.hero h1{font-size:clamp(1.38rem,5vw,3rem);line-height:1.22;letter-spacing:-.035em;overflow-wrap:normal}
+.hero .practice{color:#24463d}
+.opening-v8 .opening-mosaic{position:relative;overflow:hidden;aspect-ratio:1.26;display:grid;place-items:center}
+.opening-v8 .opening-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f6e9db;animation:op-photo .65s 1.25s both}
+@keyframes op-photo{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.opening-v8 .opening-title{animation-delay:.55s}
+.opening-v8 .opening-progress::after{animation-duration:3.8s}
+.share-dialog{width:min(92vw,460px);max-width:92vw;border:1px solid #d5e3d7;border-radius:22px;padding:18px}
+.share-dialog textarea{display:block;width:100%;margin:12px 0;resize:vertical;font:inherit;padding:10px;border:1px solid #ccd8ce;border-radius:10px;overflow-wrap:anywhere}
+.share-dialog::backdrop{background:#203f3980}
+
+/* No.010: return destination feedback without changing layout or snap strength. */
+.tray.return-ready,.traybar.return-ready{outline:2px solid #26765e;outline-offset:2px;background:#dcefe1;border-radius:12px}
+.traybar.return-ready #selection-preview{box-shadow:inset 0 0 0 2px #26765e}
+
+/* Hint choice remains visible at all text sizes; hidden controls take no space. */
+.controls button[hidden]{display:none!important}
+.hint-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px}
+.hint-toggle input{width:24px;height:24px;flex:none;accent-color:#6343c0}

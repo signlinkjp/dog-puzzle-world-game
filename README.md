@@ -1,6 +1,41 @@
-# DOG PUZZLE WORLD v0.5.0
+# DOG PUZZLE WORLD — 現行 Build 7（No.019）
 
-`python3 -m http.server 8000 --directory dist` を実行し、`http://localhost:8000/` を開きます。v0.5.0のWebゲームと同梱資産を含む復元用ソースです。iOSプロジェクトは本番設定（`jp.signlink.DogPuzzleWorld` / Team `TGBNH8WJV6` / Version 1.0.0 / Build 3 / 自動署名）で、TestFlight配信用ワークフローは `docs/ios-testflight.yml` にあります（`.github/workflows/` へはGitHub画面で貼り付け）。
+出荷対象は Version `1.0.0` / Build `7`（`CURRENT_PROJECT_VERSION = 7`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。`.github/workflows/` は変更していません。
+
+## 内容（No.014〜No.019 の積み上げ）
+
+- 犬種100（無料19＋Pro 81）。犬ステージ定義396（現行カタログ346＋履歴50）と純ペントミノ16で、盤面定義は合計412。無料19犬種の153ステージは従来どおり。
+- 写真234枚（100犬種それぞれの代表写真を含む）・WebP 468（フル＋サムネイル）・Pro用アイコン風ポーズ243。
+- 12言語・翻訳キー707。ヒントは設定画面とステージ開始前のON・OFF切替（No.017）。ONでは薄い完成予想図とヒントボタン、OFFでは非表示。純ペントミノとノーヒントチャレンジは従来どおり。
+- Proは買い切り（`jp.signlink.DogPuzzleWorld.pro`）。権限はStoreKitの検証済み非消耗型取引だけを根拠にし、セーブデータからの付与はできません。共有シート（`shareApp`）と問い合わせ `mailto:` に対応。
+- 起動オープニングは T-maks / 犬 / ロゴ（No.008）に柴犬の写真を重ねる形（No.017）。1ドキュメント1回・3.8秒・スキップ可、視差効果を減らす設定では静止。
+- No.019はNo.018監査の指摘に対し、複数頭が写っていた13枚（`40-1` `41-1` `42-1` `49-1` `50-1` `53-1` `61-1` `62-1` `63-1` `65-1` `68-1` `87-1` `88-1`）を既存パネルの切り出しで単独立ち姿に変更。原画像の犬は生成・再描画せず、写真風AI生成の表記は維持しています。座標と新旧ハッシュは `docs/no019/crop-manifest.json`。
+
+## 検証
+
+```sh
+node test.cjs                                   # 412盤面・改訂0/1/2/3・旧セーブ復元
+node --test tests/*.cjs                          # 5件（guide-render / easy-neutral / portrait-offline / portrait-release-gate / release-gates）
+node scripts/locale-audit.cjs --strict           # 707キー・12言語
+python3 tests/no015-assets.py                    # 412定義 / 468 WebP / 234写真 / 243アイコン
+python3 scripts/sync-ios.py && python3 scripts/check-delivery.py
+python3 tests/no015-browser.py                   # 576画面・オフライン468枚
+python3 tests/release-browser.py                 # 468画面・Pro購入/復元・色判定
+python3 tests/no019-browser.py                   # ヒント切替・576画面
+python3 tests/no019-inline.py                    # 同じ検査のインライン版（模擬storage）
+```
+
+ブラウザ系テストのChromiumは `CHROMIUM_PATH` で指定します（既定は `/usr/bin/chromium`）。Chromiumで実画面を撮るため、iPhone実機・StoreKit実購入・実機オフライン起動の代用にはなりません。
+
+## 注意：v0.5.0系の再生成スクリプト
+
+`generate.py` / `generate-v3.py` / `generate-v4.py` / `generate-v5.py` / `expand.py` と `scripts/puzzle-diversity.py` は**v0.5.0（169盤面・19犬種）系**の再生成用です。現行の412盤面・100犬種データはNo.014以降の成果物なので、これらを実行すると `dist/stages.js` が169盤面に戻ります。実行しないでください。`v060-stages.js` は現行 `dist/stages.js` と同一のスナップショット（次回修正の比較基準）です。
+
+TestFlight配信用ワークフローの貼り付け用コピーは `docs/ios-testflight.yml` です（データガードの期待値を412盤面・100犬種へ更新済み）。
+
+## 旧版の記録（v0.5.0 / Build 3 時点）
+
+`python3 -m http.server 8000 --directory dist` を実行し、`http://localhost:8000/` を開きます。v0.5.0のWebゲームと同梱資産を含む復元用ソースです。当時のiOSプロジェクトは本番設定（`jp.signlink.DogPuzzleWorld` / Team `TGBNH8WJV6` / Version 1.0.0 / Build 3 / 自動署名）で、TestFlight配信用ワークフローは `docs/ios-testflight.yml` にあります（`.github/workflows/` へはGitHub画面で貼り付け）。
 
 ## 追加内容
 

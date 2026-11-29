@@ -1,3 +1,4 @@
+import os
 """Browser smoke with inlined local assets and simulated storage (not a native iPhone test)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -14,7 +15,7 @@ assetmap['icon.svg']='data:image/svg+xml;base64,'+base64.b64encode((root/'icon.s
 adapter='<script>const mem={};Object.defineProperty(window,"localStorage",{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=String(v),removeItem:k=>delete mem[k]}});const assets='+json.dumps(assetmap)+';const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{get:d.get,set(v){d.set.call(this,assets[v]||v)}});</script>'
 html=head+'</head>'+body.replace('</body>',adapter+''.join(scripts)+'</body>')
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
+    b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM',os.environ.get('CHROMIUM_PATH','/usr/bin/chromium')),args=['--no-sandbox','--disable-dev-shm-usage'])
     page=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ja-JP')
     page.set_default_timeout(7000)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -40,7 +41,7 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('.card[data-stage-id=\"0-0\"] img')?.naturalWidth>0")
     assert page.evaluate('save.clears[stages[0].id]')
     # Decode representative original WebP assets via browser data URLs.
-    n=page.evaluate('''async()=>{let n=0;for(const s of stages.filter((s,i)=>i===0||i===stages.length-1||s.pose===1&&s.coat==="classic")){for(const size of ['thumb','full']){const im=portraitImage(s,size);im.loading='eager';try{await im.decode()}catch(e){throw Error(s.id+' '+size+' '+e.message)}if(!im.naturalWidth)throw Error(s.id);n++;}}return n}''')
+    n=page.evaluate('''async()=>{let n=0;for(const s of stages.filter((s,i)=>i===0||s.id==="18-1-sable-gray"||s.pose===1&&s.coat==="classic")){for(const size of ['thumb','full']){const im=portraitImage(s,size);im.loading='eager';try{await im.decode()}catch(e){throw Error(s.id+' '+size+' '+e.message)}if(!im.naturalWidth)throw Error(s.id);n++;}}return n}''')
     print('Representative browser decodes:',n,flush=True)
     assert n>0
     assert not errors,errors

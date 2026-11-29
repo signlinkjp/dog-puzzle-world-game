@@ -1,0 +1,2 @@
+Screens: {'n': 468, 'failures': []}
+PASS: 100-breed region catalog / Pro entry / purchase and restore bridge simulation / gate / wrong-color rejection and correct completion / reward photo / old gallery / help settings
