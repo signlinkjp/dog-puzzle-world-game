@@ -84,7 +84,13 @@
 
 TestFlight（Sandbox）で実際に購入・復元するには、App Store Connect の本アプリに同じ商品IDの非消耗型IAPを登録し、Build 9を配信してからPro画面で操作する。コード側の未実装はなし。実購入の確認はこのリポジトリ外の作業。
 
-## 9. 検証結果
+## 9. 納品メモ（リポジトリ外の作業）
+
+- `.github/workflows/ios-testflight.yml` は GitHub 連携の権限（workflows 権限なし）で直接 push できないため、**Build 9 を発火する前に `docs/ios-testflight.yml` の内容を GitHub 画面で貼り替える**必要があります。貼り替え前のワークフローは表示名 `DOG PUZZLE WORLD` を検査するため、そのまま実行すると preflight で失敗します。
+- App Store Connect に非消耗型IAP `jp.signlink.DogPuzzleWorld.pro` を登録してから、TestFlight で購入・復元を確認してください。
+- アイコン原本：`/workspace/downloads/dog-puzzle-icon-2.png`。ストア用スクリーンショットは検証済みビルドから撮り直してください。
+
+## 10. 検証結果
 
 - `node test.cjs`：PASS（412盤面、改訂0/1/2/3、旧セーブ復元、代表写真の犬種解決）
 - `node --test tests/*.cjs`：6/6 PASS（新規 `pento-dogs-contract.cjs` を含む）
