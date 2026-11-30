@@ -1,6 +1,7 @@
 'use strict';
-// PENTO DOGS Build 9 release contract: one real photo per breed, real-photo quiz,
-// share on home and on the clear result, scrollable expanded tray, and the Pro line.
+// PENTO DOGS Build 10 release contract: one real photo per breed, real-photo quiz,
+// share on home and on the clear result, a collapsed tray that swipes sideways and an
+// expanded tray that scrolls down, and the Pro line.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -20,7 +21,7 @@ assert.deepEqual(manifest.icons.map(icon => icon.src), ['icon-192.png', 'icon-51
 assert.match(read('ios/DogPuzzleWorld/Info.plist'), /<key>CFBundleDisplayName<\/key><string>PENTO DOGS<\/string>/);
 assert.match(read('dist/explore.js'), /textContent='PENTO DOGS'/);
 assert.match(read('dist/native.js'), /const appName='PENTO DOGS'/);
-assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 9;/);
+assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 10;/);
 for (const size of [192, 512]) {
   const png = fs.readFileSync(path.join(root, `dist/icon-${size}.png`));
   assert.equal(png.readUInt32BE(16), size);
@@ -93,6 +94,17 @@ assert.match(read('dist/world.js'), /tr\('ピース一覧を下へスクロー�
 assert.match(read('dist/world.js'), /toggle\.id='tray-expand'/);
 assert.equal(run(`translations['Scroll piece list down'].length === 10 && translations['Scroll piece list up'].length === 10`), true);
 
+// --- Collapsed tray swipes sideways (Build 10, No.021) ------------------------
+assert.match(css, /\.tray:not\(\.expanded\)\{[^}]*overflow-x:auto/);
+assert.match(css, /\.tray:not\(\.expanded\)\{[^}]*overflow-y:hidden/);
+assert.match(css, /\.tray \.piece,\.tray\.expanded \.piece\{[^}]*touch-action:none/);
+assert.match(game, /swipeCandidate=e\.pointerType==='touch'&&!game\.tray\.expanded&&tray\.scrollWidth>tray\.clientWidth/);
+assert.match(game, /if\(Math\.hypot\(dx,dy\)<7\)return;/);
+assert.match(game, /if\(Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.2\)\{d\.scrolling=true;suppressTouchClick=true;\}/);
+assert.match(game, /if\(d\.scrolling\)\{tray\.scrollLeft=d\.scrollStart-\(e\.clientX-d\.start\[0\]\);return;\}/);
+assert.match(game, /if\(d\.swipeCandidate&&!d\.active\)\{selectPiece\(i\);cancelDrag\(\);return;\}/);
+assert.match(game, /d\.swipeCandidate=false;selectPiece\(i\);tile\.classList\.add\('held'\)/);
+
 // --- Pro boundary (free 50 / Pro 312 active boards) ---------------------------
 assert.equal(run('freeBreedIds.size'), 19);
 assert.equal(run('breeds.filter(b => b.proOnly).length'), 81);
@@ -114,4 +126,4 @@ assert.equal(run('catalogStages.filter(s => s.dog < 19 && s.pose >= 2).every(req
 assert.equal(run('catalogStages.filter(s => s.dog >= 19).every(requiresPro)'), true);
 // The Pro screen's own arithmetic.
 assert.equal(run(`(() => { const free = catalogStages.filter(s => !requiresPro(s)).length + challenges.filter(s => !requiresPro(s)).length; const total = catalogStages.length + challenges.length; return free === 50 && total === 362 && freeBreedIds.size === 19 && breeds.length === 100; })()`), true);
-console.log('PASS: PENTO DOGS contract — name, icon, 100 photos/200 WebP, photo quiz, home+result share (12 languages), scrollable expanded tray, free 50 / Pro 312 (362 active), archived 50.');
+console.log('PASS: PENTO DOGS contract — name, icon, 100 photos/200 WebP, photo quiz, home+result share (12 languages), collapsed tray sideways swipe, scrollable expanded tray, free 50 / Pro 312 (362 active), archived 50.');

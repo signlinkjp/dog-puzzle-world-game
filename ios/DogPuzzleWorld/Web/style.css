@@ -74,7 +74,7 @@
 /* No.009 — keep native scroll on tray whitespace, never on a piece. */
 .tray .piece,.tray.expanded .piece{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .tray .piece>*{pointer-events:none}
-.tray:not(.expanded){touch-action:pan-x; padding-bottom:18px;gap:9px}
+.tray:not(.expanded){touch-action:pan-x; padding-bottom:18px;gap:9px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
 .tray.expanded{touch-action:pan-y; padding-right:25px;gap:9px;max-height:210px;scrollbar-width:thin}
 .tray .piece.held{cursor:grabbing;outline:2px solid #326d60;outline-offset:-2px;background:#fff0b9}
 .ghost{left:0;top:0;will-change:transform}
@@ -114,6 +114,11 @@
 /* The clear result carries both the encyclopedia link and the share action. */
 #celebrate .row{margin-top:4px}
 #celebrate .row button{flex:1 1 130px}
+/* Build 10: the collapsed tray is a horizontal strip; the expanded tray stays a
+   vertical grid. Tiles keep touch-action:none so the swipe in game.js decides
+   between sideways scrolling and an exact drag, and the two axes never fight. */
+.tray:not(.expanded)::-webkit-scrollbar{height:6px}
+.tray:not(.expanded)::-webkit-scrollbar-thumb{background:#b9c6b4;border-radius:3px}
 /* Narrow phones with extra-large text: the tray bar may wrap instead of overflowing. */
 .traybar{flex-wrap:wrap;row-gap:4px}
 .traybar strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

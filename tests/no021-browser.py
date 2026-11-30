@@ -108,6 +108,27 @@ try:
             page.evaluate("l=>{save.settings.lang=l;show('settings');}", lang)
         assert not errs, errs
         print('PASS expanded tray: overflow-y auto + -webkit-overflow-scrolling touch + pan-y gutter, ▲/▼ buttons scroll, 7-step touch swipe scrolls, pieces keep touch-action none; 12-language labels', flush=True)
+
+        # --- Collapsed strip: a sideways swipe on a tile scrolls it (Build 10) ---
+        page.evaluate("show('home');proState.entitled=true;start(catalogStages.find(s=>s.solution.length===20))")
+        page.wait_for_timeout(150)
+        assert tray.evaluate("e=>getComputedStyle(e).overflowX") == 'auto'
+        assert tray.evaluate("e=>getComputedStyle(e).overflowY") == 'hidden'
+        assert tray.evaluate("e=>e.scrollLeft===0&&!e.classList.contains('expanded')")
+        page.evaluate('selectPiece(0);$("tray").scrollLeft=0')
+        box = tray.bounding_box()
+        x = box['x'] + box['width'] * .55; y = box['y'] + box['height'] / 2
+        def sendxy(kind, xx=None, yy=None):
+            cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [] if xx is None else [{'x': xx, 'y': yy, 'id': 1, 'radiusX': 2, 'radiusY': 2}]})
+        sendxy('touchStart', x, y)
+        for step in range(1, 9):
+            sendxy('touchMove', x - step * 22, y)
+        sendxy('touchEnd'); page.wait_for_timeout(200)
+        assert page.evaluate("$('tray').scrollLeft") > 120, page.evaluate("$('tray').scrollLeft")
+        assert page.evaluate('game.selected===0&&!game.drag&&!game.hover')
+        assert page.evaluate('game.pieces.every(p=>!p.at)')
+        page.screenshot(path=str(OUT / 'no021-collapsed-swipe.png'))
+        print('PASS collapsed tray: a sideways touch swipe started on a tile scrolls the strip without selecting, dragging or placing', flush=True)
         b.close()
 finally:
     server.terminate()

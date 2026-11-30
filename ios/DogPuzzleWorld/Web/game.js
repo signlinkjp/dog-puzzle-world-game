@@ -597,7 +597,8 @@ function place(i,target){
 function renderTray(){
   const tray=$('tray'),scroll=tray.scrollLeft,scrollTop=tray.scrollTop;tray.replaceChildren();
   for(const [i,p] of trayEntries()){
-    const tile=button('',()=>selectPiece(i),tray,'piece'+(p.at?' used':''));
+    let suppressTouchClick=false;
+    const tile=button('',e=>{if(suppressTouchClick&&e.detail!==0){suppressTouchClick=false;return;}selectPiece(i);},tray,'piece'+(p.at?' used':''));
     tile.dataset.piece=i;
     tile.setAttribute('aria-pressed',String(i===game.selected));
     tile.setAttribute('aria-label',tr('ピース ','Piece ')+(i+1)+(p.at?tr('、配置済み',', placed'):'')+' '+p.label);
@@ -609,12 +610,34 @@ function renderTray(){
     tile.onpointerdown=e=>{
       if(!game||game.drag||game.completing||game.completed||!e.isPrimary||e.button!==0)return;
       e.preventDefault();
-      selectPiece(i);
+      suppressTouchClick=false;
+      // Build 10: a sideways touch swipe started on a tile of the collapsed strip
+      // scrolls the tray instead of selecting or dragging the piece.
+      const swipeCandidate=e.pointerType==='touch'&&!game.tray.expanded&&tray.scrollWidth>tray.clientWidth;
+      if(!swipeCandidate)selectPiece(i);
       tile.setPointerCapture(e.pointerId);
-      game.drag={id:e.pointerId,i,start:[e.clientX,e.clientY],fromTray:true,tile};
-      tile.classList.add('held');
+      game.drag={id:e.pointerId,i,start:[e.clientX,e.clientY],fromTray:true,tile,swipeCandidate,scrollStart:tray.scrollLeft};
+      if(!swipeCandidate)tile.classList.add('held');
     };
-    tile.onpointermove=dragMove;tile.onpointerup=dragEnd;
+    tile.onpointermove=e=>{
+      const d=game?.drag;
+      if(!d||d.id!==e.pointerId)return;
+      if(d.swipeCandidate&&!d.active&&!d.scrolling){
+        const dx=e.clientX-d.start[0],dy=e.clientY-d.start[1];
+        if(Math.hypot(dx,dy)<7)return;
+        if(Math.abs(dx)>Math.abs(dy)*1.2){d.scrolling=true;suppressTouchClick=true;}
+        else{d.swipeCandidate=false;selectPiece(i);tile.classList.add('held');}
+      }
+      if(d.scrolling){tray.scrollLeft=d.scrollStart-(e.clientX-d.start[0]);return;}
+      dragMove(e);
+    };
+    tile.onpointerup=e=>{
+      const d=game?.drag;
+      if(!d||d.id!==e.pointerId)return;
+      if(d.scrolling){suppressTouchClick=true;cancelDrag();return;}
+      if(d.swipeCandidate&&!d.active){selectPiece(i);cancelDrag();return;}
+      dragEnd(e);
+    };
     tile.onpointercancel=tile.onlostpointercapture=e=>{if(game?.drag?.id===e.pointerId)cancelDrag();};
   }
   tray.scrollLeft=scroll;tray.scrollTop=scrollTop;

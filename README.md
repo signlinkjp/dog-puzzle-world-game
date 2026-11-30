@@ -1,6 +1,6 @@
-# PENTO DOGS — 現行 Build 9（No.021）
+# PENTO DOGS — 現行 Build 10（No.021）
 
-出荷対象は Version `1.0.0` / Build `9`（`CURRENT_PROJECT_VERSION = 9`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
+出荷対象は Version `1.0.0` / Build `10`（`CURRENT_PROJECT_VERSION = 10`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
 
 ## 内容（No.014〜No.021 の積み上げ）
 
@@ -9,6 +9,7 @@
 - **クイズはリアル写真出題**。シルエット問題を廃止し、全問で犬種の代表写真を表示（正解が名前の問題では写真のaltを「犬の写真」にして答えを隠す）。出題は名前・原産国・国旗・毛色・特徴・仕事・耳・しっぽ・歴史・体格区分の10種類で、回答後に図鑑の豆知識と「図鑑で見る」を表示します。
 - **シェア**：ホームのシェアタイルとクリア結果画面の「結果をシェア」。iOSは `shareApp`（ネイティブ共有シート）、Webは `navigator.share`、非対応環境はクリップボード／手動コピーのダイアログへフォールバック。文言は `PENTO DOGS`＋結果（犬種・ポーズ・難易度）で、12言語のUIラベルに対応。
 - **ピース一覧の下スクロール**：展開時のトレイに `overflow-y:auto`・`-webkit-overflow-scrolling:touch`・`touch-action:pan-y`・`max-height` を指定し、右40px・下52pxのスクロール用余白と ▲▼ ボタンを追加。ピース自体は `touch-action:none` のままなのでドラッグ精度は変わりません。
+- **たたんだトレイの横スワイプ**（Build 10 / No.021 の残項目）：たたんだ状態のトレイは `overflow-x:auto`・`overflow-y:hidden` の横スクロール帯にし、ピース上のタッチスワイプを7px待ってから判定（`|dx| > 1.2|dy|` なら横スクロール、それ以外は従来のドラッグ）。スワイプは選択も配置も起こさず、タップは従来どおり選択。展開時は縦スクロールのままなので、横と縦のスクロールが競合しません。
 - Proは買い切り（`jp.signlink.DogPuzzleWorld.pro`）。権限はStoreKit 2の検証済み非消耗型取引だけを根拠にし、セーブデータからの付与はできません。起動時は同期せず、購入・復元・更新はPro画面から実行します。
 - 起動オープニングは T-maks / 犬 / ロゴ（No.008）に柴犬の写真を重ねる形（No.017）。1ドキュメント1回・3.8秒・スキップ可、視差効果を減らす設定では静止。
 - アイコンは No.021 のコーギー×カラフルピース（`downloads/dog-puzzle-icon-2.png`）から、iOS `AppIcon` 1024×1024 不透明RGB、PWA `icon-192.png` / `icon-512.png`、ヘッダー用 `icon.svg`（192px PNG埋め込み）、起動画面 `LaunchMark`（角丸240px）を生成。
@@ -43,8 +44,9 @@ python3 tests/release-browser.py                 # 468画面・Pro購入/復元�
 python3 tests/no019-browser.py                   # ヒント切替・576画面
 python3 tests/no019-inline.py                    # 同じ検査のインライン版（模擬storage）
 python3 tests/no020-book-browser.py              # 図鑑代表写真100枚・未購入状態・72レイアウト
-python3 tests/no021-browser.py                   # 写真クイズ・結果シェア・展開トレイのタッチスクロール
-python3 tests/no021-webkit.py                    # WebKitで展開トレイのスクロール・写真クイズ・シェア
+python3 tests/no021-browser.py                   # 写真クイズ・結果シェア・展開/折りたたみトレイのタッチスクロール
+python3 tests/tray-scroll-browser.py             # 折りたたみトレイの横スワイプとドラッグの切り分け
+python3 tests/no021-webkit.py                    # WebKitで展開トレイのスクロール・折りたたみ横スワイプ・写真クイズ・シェア
 ```
 
 ブラウザ系テストのChromiumは `CHROMIUM_PATH` で指定します。WebKitは依存ライブラリが揃うホストで `WEBKIT_PATH`（Playwright同梱の `minibrowser-wpe/MiniBrowser` ラッパー等）を指定して実行します。Chromium/WebKitの実画面による確認であり、iPhone実機・StoreKit実購入・実機オフライン起動の代用にはなりません。
