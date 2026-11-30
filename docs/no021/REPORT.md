@@ -30,7 +30,7 @@
 - 代表写真：各犬種のクラシック立ち姿（pose 1、key `{dog}-1`）。全100犬種に存在することを `portrait-release-gate.cjs` と `pento-dogs-contract.cjs` で固定。
 - 図鑑一覧・図鑑詳細・クリア演出・クイズの写真は `portraitFor(stage)` が犬種単位で解決するため、ポーズや毛色が違うステージでも同じ代表写真が表示される（リンク切れゼロ。全画像のSHA-256は `portraits.js` に保持）。
 - 対応表：`docs/no021/representative-photos.csv`（dog / breed / stage / full / thumb / bytes）
-- `dist` 合計：22.41MB → **13.83MB**（アイコン増加分を含む。写真だけで9.06MB削減）
+- `dist` 合計：22.41MB → **14.50MB**（アイコン増加分を含む。写真だけで9.06MB削減）
 - 生成スクリプト：`node scripts/representative-portraits.cjs`
 
 ## 4. クイズの実写出題
