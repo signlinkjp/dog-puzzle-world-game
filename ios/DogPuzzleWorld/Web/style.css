@@ -99,3 +99,24 @@
 .controls button[hidden]{display:none!important}
 .hint-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px}
 .hint-toggle input{width:24px;height:24px;flex:none;accent-color:#6343c0}
+
+/* PENTO DOGS — the expanded piece tray scrolls down with a finger on iOS WebKit too.
+   Pieces keep touch-action:none for exact dragging, so the tray reserves a wide
+   right/bottom gutter that always pans, and the tray bar adds ▲/▼ scroll buttons. */
+.tray.expanded{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;max-height:min(44dvh,280px);padding-right:40px;padding-bottom:52px;gap:10px;scrollbar-width:thin}
+.tray.expanded::-webkit-scrollbar{width:6px}
+.tray.expanded::-webkit-scrollbar-thumb{background:#b9c6b4;border-radius:3px}
+.trayscroll{display:flex;gap:3px}
+.trayscroll button{min-height:40px;width:40px;min-width:40px;padding:0;background:#dcead8;border:1px solid #c6d8c3;font-size:.85rem;line-height:1}
+.trayscroll button:active{background:#cfe4cb}
+/* Quiz questions use the real breed photograph instead of a silhouette or icon. */
+.quiz-photo{display:block;width:min(250px,74%);height:auto;aspect-ratio:1;object-fit:cover;margin:10px auto 2px;border-radius:18px;border:1px solid #e8decd;background:#f6ede3}
+/* The clear result carries both the encyclopedia link and the share action. */
+#celebrate .row{margin-top:4px}
+#celebrate .row button{flex:1 1 130px}
+/* Narrow phones with extra-large text: the tray bar may wrap instead of overflowing. */
+.traybar{flex-wrap:wrap;row-gap:4px}
+.traybar strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trayscroll{margin-left:auto}
+/* The result card can exceed a short phone screen; keep its buttons reachable. */
+#celebrate{max-height:calc(100dvh - 24px);overflow-y:auto}

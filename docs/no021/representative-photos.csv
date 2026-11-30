@@ -1,0 +1,101 @@
+dog,breed,stage,full,thumb,full_bytes,thumb_bytes
+0,"Shiba Inu",0-1,portrait-shiba-red-stand-full.webp,portrait-shiba-red-stand-thumb.webp,58550,4910
+1,"Akita",1-1,portrait-dog-01-classic-stand-full.webp,portrait-dog-01-classic-stand-thumb.webp,70168,5662
+2,"Chihuahua",2-1,portrait-dog-02-classic-stand-full.webp,portrait-dog-02-classic-stand-thumb.webp,67054,5874
+3,"Toy Poodle",3-1,portrait-dog-03-classic-stand-full.webp,portrait-dog-03-classic-stand-thumb.webp,79396,8526
+4,"Pomeranian",4-1,portrait-dog-04-classic-stand-full.webp,portrait-dog-04-classic-stand-thumb.webp,105318,7314
+5,"Dachshund",5-1,portrait-dog-05-classic-stand-full.webp,portrait-dog-05-classic-stand-thumb.webp,54456,5794
+6,"Pembroke Welsh Corgi",6-1,portrait-dog-06-classic-stand-full.webp,portrait-dog-06-classic-stand-thumb.webp,61862,5942
+7,"French Bulldog",7-1,portrait-dog-07-classic-stand-full.webp,portrait-dog-07-classic-stand-thumb.webp,82484,7480
+8,"Siberian Husky",8-1,portrait-dog-08-classic-stand-full.webp,portrait-dog-08-classic-stand-thumb.webp,67596,5828
+9,"Golden Retriever",9-1,portrait-dog-09-classic-stand-full.webp,portrait-dog-09-classic-stand-thumb.webp,61720,6598
+10,"Dalmatian",10-1,portrait-dog-10-classic-stand-full.webp,portrait-dog-10-classic-stand-thumb.webp,55344,7292
+11,"Beagle",11-1,portrait-dog-11-classic-stand-full.webp,portrait-dog-11-classic-stand-thumb.webp,66738,5730
+12,"Labrador Retriever",12-1,portrait-dog-12-classic-stand-full.webp,portrait-dog-12-classic-stand-thumb.webp,50884,5348
+13,"Border Collie",13-1,portrait-dog-13-classic-stand-full.webp,portrait-dog-13-classic-stand-thumb.webp,62438,6174
+14,"Pug",14-1,portrait-dog-14-classic-stand-full.webp,portrait-dog-14-classic-stand-thumb.webp,81962,6532
+15,"Samoyed",15-1,portrait-dog-15-classic-stand-full.webp,portrait-dog-15-classic-stand-thumb.webp,44332,4348
+16,"Papillon",16-1,portrait-dog-16-classic-stand-full.webp,portrait-dog-16-classic-stand-thumb.webp,74038,7346
+17,"Maltese",17-1,portrait-dog-17-classic-stand-full.webp,portrait-dog-17-classic-stand-thumb.webp,36114,3150
+18,"German Shepherd Dog",18-1,portrait-dog-18-classic-stand-full.webp,portrait-dog-18-classic-stand-thumb.webp,86410,7610
+19,"Yorkshire Terrier",19-1,portrait-dog-stage-19-1-full.webp,portrait-dog-stage-19-1-thumb.webp,91124,12196
+20,"Shih Tzu",20-1,portrait-dog-stage-20-1-full.webp,portrait-dog-stage-20-1-thumb.webp,76628,9188
+21,"Miniature Schnauzer",21-1,portrait-dog-stage-21-1-full.webp,portrait-dog-stage-21-1-thumb.webp,81766,10954
+22,"Bichon Frise",22-1,portrait-dog-stage-22-1-full.webp,portrait-dog-stage-22-1-thumb.webp,45186,6768
+23,"Cavalier King Charles Spaniel",23-1,portrait-dog-stage-23-1-full.webp,portrait-dog-stage-23-1-thumb.webp,50720,7342
+24,"Boston Terrier",24-1,portrait-dog-stage-24-1-full.webp,portrait-dog-stage-24-1-thumb.webp,47120,6450
+25,"Jack Russell Terrier",25-1,portrait-dog-stage-25-1-full.webp,portrait-dog-stage-25-1-thumb.webp,44838,5478
+26,"West Highland White Terrier",26-1,portrait-dog-stage-26-1-full.webp,portrait-dog-stage-26-1-thumb.webp,42836,5964
+27,"Scottish Terrier",27-1,portrait-dog-stage-27-1-full.webp,portrait-dog-stage-27-1-thumb.webp,77312,9362
+28,"English Cocker Spaniel",28-1,portrait-dog-stage-28-1-full.webp,portrait-dog-stage-28-1-thumb.webp,66282,9866
+29,"American Cocker Spaniel",29-1,portrait-dog-stage-29-1-full.webp,portrait-dog-stage-29-1-thumb.webp,77314,10000
+30,"Rottweiler",30-1,portrait-dog-stage-30-1-full.webp,portrait-dog-stage-30-1-thumb.webp,61884,7990
+31,"Dobermann",31-1,portrait-dog-stage-31-1-full.webp,portrait-dog-stage-31-1-thumb.webp,53140,7360
+32,"Boxer",32-1,portrait-dog-stage-32-1-full.webp,portrait-dog-stage-32-1-thumb.webp,50982,6460
+33,"Bernese Mountain Dog",33-1,portrait-dog-stage-33-1-full.webp,portrait-dog-stage-33-1-thumb.webp,56928,7574
+34,"Saint Bernard",34-1,portrait-dog-stage-34-1-full.webp,portrait-dog-stage-34-1-thumb.webp,53836,7348
+35,"Great Dane",35-1,portrait-dog-stage-35-1-full.webp,portrait-dog-stage-35-1-thumb.webp,43136,5392
+36,"Newfoundland",36-1,portrait-dog-stage-36-1-full.webp,portrait-dog-stage-36-1-thumb.webp,53220,6514
+37,"Chow Chow",37-1,portrait-dog-stage-37-1-full.webp,portrait-dog-stage-37-1-thumb.webp,81146,8032
+38,"Whippet",38-1,portrait-dog-stage-38-1-full.webp,portrait-dog-stage-38-1-thumb.webp,32508,4210
+39,"Basenji",39-1,portrait-dog-stage-39-1-full.webp,portrait-dog-stage-39-1-thumb.webp,47510,5202
+40,"Australian Shepherd",40-1,portrait-dog-stage-40-1-full.webp,portrait-dog-stage-40-1-thumb.webp,31712,5818
+41,"Shetland Sheepdog",41-1,portrait-dog-stage-41-1-full.webp,portrait-dog-stage-41-1-thumb.webp,28288,5218
+42,"Rough Collie",42-1,portrait-dog-stage-42-1-full.webp,portrait-dog-stage-42-1-thumb.webp,45716,7656
+43,"Belgian Shepherd Dog (Malinois)",43-1,portrait-dog-stage-43-1-full.webp,portrait-dog-stage-43-1-thumb.webp,62676,7362
+44,"Australian Cattle Dog",44-1,portrait-dog-stage-44-1-full.webp,portrait-dog-stage-44-1-thumb.webp,89652,9438
+45,"Old English Sheepdog",45-1,portrait-dog-stage-45-1-full.webp,portrait-dog-stage-45-1-thumb.webp,68472,6350
+46,"Alaskan Malamute",46-1,portrait-dog-stage-46-1-full.webp,portrait-dog-stage-46-1-thumb.webp,68224,7640
+47,"Great Pyrenees",47-1,portrait-dog-stage-47-1-full.webp,portrait-dog-stage-47-1-thumb.webp,43828,5104
+48,"Basset Hound",48-1,portrait-dog-stage-48-1-full.webp,portrait-dog-stage-48-1-thumb.webp,43698,6698
+49,"Bloodhound",49-1,portrait-dog-stage-49-1-full.webp,portrait-dog-stage-49-1-thumb.webp,35066,6030
+50,"Italian Greyhound",50-1,portrait-dog-stage-50-1-full.webp,portrait-dog-stage-50-1-thumb.webp,32450,5574
+51,"Rhodesian Ridgeback",51-1,portrait-dog-stage-51-1-full.webp,portrait-dog-stage-51-1-thumb.webp,50662,6290
+52,"Afghan Hound",52-1,portrait-dog-stage-52-1-full.webp,portrait-dog-stage-52-1-thumb.webp,57134,7206
+53,"Saluki",53-1,portrait-dog-stage-53-1-full.webp,portrait-dog-stage-53-1-thumb.webp,27274,4810
+54,"Japanese Spitz",54-1,portrait-dog-stage-54-1-full.webp,portrait-dog-stage-54-1-thumb.webp,34328,3720
+55,"Japanese Chin",55-1,portrait-dog-stage-55-1-full.webp,portrait-dog-stage-55-1-thumb.webp,44430,5520
+56,"Pekingese",56-1,portrait-dog-stage-56-1-full.webp,portrait-dog-stage-56-1-thumb.webp,83970,8054
+57,"Lhasa Apso",57-1,portrait-dog-stage-57-1-full.webp,portrait-dog-stage-57-1-thumb.webp,70496,7908
+58,"Havanese",58-1,portrait-dog-stage-58-1-full.webp,portrait-dog-stage-58-1-thumb.webp,67002,8676
+59,"Coton de Tulear",59-1,portrait-dog-stage-59-1-full.webp,portrait-dog-stage-59-1-thumb.webp,30616,3728
+60,"Bolognese",60-1,portrait-dog-stage-60-1-full.webp,portrait-dog-stage-60-1-thumb.webp,29282,4048
+61,"Bulldog",61-1,portrait-dog-stage-61-1-full.webp,portrait-dog-stage-61-1-thumb.webp,46334,8660
+62,"Bull Terrier",62-1,portrait-dog-stage-62-1-full.webp,portrait-dog-stage-62-1-thumb.webp,43568,7782
+63,"Staffordshire Bull Terrier",63-1,portrait-dog-stage-63-1-full.webp,portrait-dog-stage-63-1-thumb.webp,39288,6976
+64,"American Staffordshire Terrier",64-1,portrait-dog-stage-64-1-full.webp,portrait-dog-stage-64-1-thumb.webp,45890,5644
+65,"Chinese Shar-Pei",65-1,portrait-dog-stage-65-1-full.webp,portrait-dog-stage-65-1-thumb.webp,50226,7964
+66,"Bullmastiff",66-1,portrait-dog-stage-66-1-full.webp,portrait-dog-stage-66-1-thumb.webp,54436,6684
+67,"English Mastiff",67-1,portrait-dog-stage-67-1-full.webp,portrait-dog-stage-67-1-thumb.webp,56254,6964
+68,"Cane Corso",68-1,portrait-dog-stage-68-1-full.webp,portrait-dog-stage-68-1-thumb.webp,26036,5308
+69,"Dogo Argentino",69-1,portrait-dog-stage-69-1-full.webp,portrait-dog-stage-69-1-thumb.webp,27544,3880
+70,"Leonberger",70-1,portrait-dog-stage-70-1-full.webp,portrait-dog-stage-70-1-thumb.webp,60368,7882
+71,"Greater Swiss Mountain Dog",71-1,portrait-dog-stage-71-1-full.webp,portrait-dog-stage-71-1-thumb.webp,43430,6520
+72,"English Springer Spaniel",72-1,portrait-dog-stage-72-1-full.webp,portrait-dog-stage-72-1-thumb.webp,46806,7376
+73,"Irish Setter",73-1,portrait-dog-stage-73-1-full.webp,portrait-dog-stage-73-1-thumb.webp,52556,7558
+74,"English Setter",74-1,portrait-dog-stage-74-1-full.webp,portrait-dog-stage-74-1-thumb.webp,53784,8220
+75,"Weimaraner",75-1,portrait-dog-stage-75-1-full.webp,portrait-dog-stage-75-1-thumb.webp,46830,5056
+76,"German Shorthaired Pointer",76-1,portrait-dog-stage-76-1-full.webp,portrait-dog-stage-76-1-thumb.webp,61296,8498
+77,"Brittany",77-1,portrait-dog-stage-77-1-full.webp,portrait-dog-stage-77-1-thumb.webp,52176,7378
+78,"English Pointer",78-1,portrait-dog-stage-78-1-full.webp,portrait-dog-stage-78-1-thumb.webp,39952,6318
+79,"Chesapeake Bay Retriever",79-1,portrait-dog-stage-79-1-full.webp,portrait-dog-stage-79-1-thumb.webp,57708,7324
+80,"Flat-Coated Retriever",80-1,portrait-dog-stage-80-1-full.webp,portrait-dog-stage-80-1-thumb.webp,38340,5292
+81,"Curly-Coated Retriever",81-1,portrait-dog-stage-81-1-full.webp,portrait-dog-stage-81-1-thumb.webp,43856,6518
+82,"Nova Scotia Duck Tolling Retriever",82-1,portrait-dog-stage-82-1-full.webp,portrait-dog-stage-82-1-thumb.webp,49440,6370
+83,"Komondor",83-1,portrait-dog-stage-83-1-full.webp,portrait-dog-stage-83-1-thumb.webp,58706,8630
+84,"Finnish Spitz",84-1,portrait-dog-stage-84-1-full.webp,portrait-dog-stage-84-1-thumb.webp,61254,6388
+85,"Norwegian Elkhound",85-1,portrait-dog-stage-85-1-full.webp,portrait-dog-stage-85-1-thumb.webp,74794,7754
+86,"Greyhound",86-1,portrait-dog-stage-86-1-full.webp,portrait-dog-stage-86-1-thumb.webp,54978,7614
+87,"Irish Wolfhound",87-1,portrait-dog-stage-87-1-full.webp,portrait-dog-stage-87-1-thumb.webp,37828,6616
+88,"Scottish Deerhound",88-1,portrait-dog-stage-88-1-full.webp,portrait-dog-stage-88-1-thumb.webp,52498,9032
+89,"Border Terrier",89-1,portrait-dog-stage-89-1-full.webp,portrait-dog-stage-89-1-thumb.webp,76122,7900
+90,"Cairn Terrier",90-1,portrait-dog-stage-90-1-full.webp,portrait-dog-stage-90-1-thumb.webp,85816,9426
+91,"Norwich Terrier",91-1,portrait-dog-stage-91-1-full.webp,portrait-dog-stage-91-1-thumb.webp,90644,9168
+92,"Norfolk Terrier",92-1,portrait-dog-stage-92-1-full.webp,portrait-dog-stage-92-1-thumb.webp,82174,8608
+93,"Airedale Terrier",93-1,portrait-dog-stage-93-1-full.webp,portrait-dog-stage-93-1-thumb.webp,76458,8618
+94,"Welsh Terrier",94-1,portrait-dog-stage-94-1-full.webp,portrait-dog-stage-94-1-thumb.webp,68492,7860
+95,"Kerry Blue Terrier",95-1,portrait-dog-stage-95-1-full.webp,portrait-dog-stage-95-1-thumb.webp,77020,9224
+96,"Soft Coated Wheaten Terrier",96-1,portrait-dog-stage-96-1-full.webp,portrait-dog-stage-96-1-thumb.webp,54960,7222
+97,"Standard Schnauzer",97-1,portrait-dog-stage-97-1-full.webp,portrait-dog-stage-97-1-thumb.webp,83694,8696
+98,"Giant Schnauzer",98-1,portrait-dog-stage-98-1-full.webp,portrait-dog-stage-98-1-thumb.webp,69750,7792
+99,"Portuguese Water Dog",99-1,portrait-dog-stage-99-1-full.webp,portrait-dog-stage-99-1-thumb.webp,68746,9602

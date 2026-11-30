@@ -1,4 +1,4 @@
-# DOG PUZZLE WORLD 署名なしiOSプリフライト（貼り付け用）
+# PENTO DOGS 署名なしiOSプリフライト（貼り付け用）
 # ============================================================
 # macOS ランナーで scripts/ios-preflight.sh を回すだけの軽い確認ワークフロー。
 # GitHub 連携の権限では .github/workflows/ へ直接 push できないため、ここに置いています。
@@ -7,7 +7,7 @@
 # として作成してください（1行目は「# 」で始まるコメントのまま）。
 # ============================================================
 
-name: DOG PUZZLE WORLD unsigned iOS preflight
+name: PENTO DOGS unsigned iOS preflight
 on:
   workflow_dispatch:
 permissions:

@@ -184,7 +184,7 @@ function stats(parent,label,n,total) {
 function bookRepresentative(dog){
   return catalogStages.find(s=>s.dog===dog&&s.pose===1&&s.coat==='classic'&&portraitFor(s))||catalogStages.find(s=>s.dog===dog&&portraitFor(s));
 }
-function card(parent,stage,locked,title,sub,callback,bookPreview=false){
+function card(parent,stage,locked,title,sub,callback,bookPreview=false,illustration=false){
   const el=button('',callback,parent,'card');
   el.dataset.stageId=stage.id;
   el.innerHTML='<canvas aria-hidden="true"></canvas><span></span><small></small>';
@@ -192,7 +192,7 @@ function card(parent,stage,locked,title,sub,callback,bookPreview=false){
   el.querySelector('small').textContent=sub;
   const canvas=el.querySelector('canvas');
   art(canvas,stage,locked);
-  if(bookPreview||(!locked&&save.clears[stage.id]&&['book','collection','collection-dog','book-dog'].includes(page))){
+  if(!illustration&&(bookPreview||(!locked&&save.clears[stage.id]&&['book','collection','collection-dog','book-dog'].includes(page)))){
     const photo=portraitImage(stage,'thumb',()=>{canvas.hidden=false;});
     if(photo){
       if(bookPreview){canvas.hidden=true;canvas.after(photo);}
@@ -263,13 +263,13 @@ function show(next,dog=pageDog) {
     stages.filter(s=>s.dog===dog&&(!archivedStage(s)||(collecting?save.clears[s.id]:save.boards[s.id]))).forEach(s=>{
       const owned=Boolean(save.clears[s.id]);
       const sub=(s.coat==='classic'?'':coatName(s)+' · ')+levels[difficulty(s)]+' · '+s.solution.length+tr(' ピース',' pieces')+(owned?' ✓':'');
-      if(collecting)card(grid,s,!owned,stageTitle(s)+pose(s.pose),sub,()=>owned&&portraitFor(s)?showPortrait(s):start(s));
+      if(collecting)card(grid,s,!owned,stageTitle(s)+pose(s.pose),sub,()=>owned?showPortrait(s):start(s));
       else button(stageTitle(s)+pose(s.pose)+'　'+sub,()=>start(s),grid);
     });
   } else if(next==='book-dog') {
     header(name(dog),'book');const b=breeds[dog], owned=stages.filter(s=>s.dog===dog&&save.clears[s.id]);
     const sheet=document.createElement('section');sheet.className='sheet detail';app.append(sheet);
-    const photographed=owned.filter(portraitFor);
+    const photographed=[...new Map(owned.filter(portraitFor).map(s=>[s.pose,s])).values()];
     // The encyclopedia representative is public; collected poses still require clears.
     const featured=bookRepresentative(dog);
     if(!featured||!portraitFeature(sheet,featured,true)){
@@ -278,7 +278,9 @@ function show(next,dog=pageDog) {
     }
     if(photographed.some(s=>s!==featured)){
       const gallery=document.createElement('div');gallery.className='grid portrait-gallery';sheet.append(gallery);
-      for(const s of photographed)if(s!==featured)card(gallery,s,false,pose(s.pose),coatName(s),()=>showPortrait(s));
+      // One real photo per breed: the pose gallery shows the collected poses as icons
+      // so the representative photograph is not repeated for every pose.
+      for(const s of photographed)if(s!==featured)card(gallery,s,false,pose(s.pose),coatName(s),()=>showPortrait(s),false,true);
     }
     if(owned.length){
       const rows=[['犬種の英語名','English name',b.name[1]],['原産国・地域','Origin',b.flag+' '+l(b.country)],['大きさ','Size',l(b.size)],['毛色','Coat',l(b.coat)],['特徴','Features',l(b.trait)],['歴史','History',l(b.history)],['豆知識','Did you know?',l(b.fact)],['獲得ポーズ','Collected poses',[...new Set(owned.map(s=>pose(s.pose)))].join(save.settings.lang===0?'、':', ')],['獲得した毛色','Collected coats',[...new Set(owned.map(coatName))].join(save.settings.lang===0?'、':', ')],['犬の仕事','Traditional work',l(b.work)],['犬種グループ','Breed group','FCI '+breedGroups[dog]],['毛並み','Coat texture',l(b.hair)],['耳','Ears',l(b.ears)],['しっぽ','Tail',l(b.tail)]];
@@ -340,7 +342,7 @@ function renderQuiz(){
     button(tr('柴犬であそぶ','Play Shiba Inu'),()=>start(stageFor(0,0)),panel,'primary');return;
   }
   const tierBar=document.createElement('div');tierBar.className='row quiz-tiers';panel.append(tierBar);
-  const tiers=[['beginner',tr('入門','Beginner'),[0,1,3,4,5]],['advanced',tr('上級','Advanced'),[2,6,7,8,9,10]]];
+  const tiers=[['beginner',tr('入門','Beginner'),[0,1,3,5]],['advanced',tr('上級','Advanced'),[2,6,7,8,9,10]]];
   for(const [id,title] of tiers){
     const choice=button(title,()=>{quizTier=id;quizIndex=0;show('quiz');},tierBar,'secondary');
     choice.setAttribute('aria-pressed',String(id===quizTier));
@@ -349,7 +351,7 @@ function renderQuiz(){
   const dog=owned[Math.floor(quizIndex/types.length)%owned.length], variant=types[quizIndex%types.length];
   const b=breeds[dog], acquired=stages.find(s=>s.dog===dog&&save.clears[s.id]);
   const values=[i=>name(i),i=>l(breeds[i].country),i=>l(breeds[i].trait),i=>breeds[i].flag,i=>name(i),
-    i=>i===dog?coatName(acquired):l(classicCoats[i]),i=>l(breeds[i].work),i=>l(breeds[i].ears),i=>l(breeds[i].tail),i=>l(breeds[i].history),i=>l(breeds[i].size)];
+    i=>l(classicCoats[i]),i=>l(breeds[i].work),i=>l(breeds[i].ears),i=>l(breeds[i].tail),i=>l(breeds[i].history),i=>l(breeds[i].size)];
   const correct=values[variant](dog);
   const others=breeds.map((_,i)=>values[variant](i));
   const distractors=[...new Set(others.filter(value=>value!==correct))];
@@ -357,10 +359,16 @@ function renderQuiz(){
   const options=[correct,...distractors.slice(offset).concat(distractors.slice(0,offset)).slice(0,3)];
   for(let i=0;i<(quizIndex+dog+2)%4;i++)options.push(options.shift());
   const heading=document.createElement('h2');
-  heading.textContent=[tr('この犬の名前は？','What is the name of this breed?'),tr('この犬の原産国・地域は？','Where did this breed originate?'),tr('この犬の体の特徴は？','Which feature describes this dog?'),tr('この犬の国旗は？','Which flag belongs to this dog?'),tr('シルエットの犬は？','Which dog has this silhouette?'),tr('イラストの毛色は？','What coat is shown?'),tr('この犬がしてきた仕事は？','What work did this dog do?'),tr('耳の特徴は？','What shape are the ears?'),tr('しっぽの特徴は？','What shape is the tail?'),tr('この犬種の歴史は？','Which statement describes this breed’s history?'),tr('図鑑での体格区分は？','What is this breed’s size category?')][variant];
-  const illustration=document.createElement('canvas');illustration.setAttribute('aria-hidden','true');
-  panel.append(heading,illustration);art(illustration,acquired,variant===4);
-  if(variant!==0&&variant!==4){const p=document.createElement('p');p.textContent=name(dog);panel.append(p);}
+  heading.textContent=[tr('この犬の名前は？','What is the name of this breed?'),tr('この犬の原産国・地域は？','Where did this breed originate?'),tr('この犬の体の特徴は？','Which feature describes this dog?'),tr('この犬の国旗は？','Which flag belongs to this dog?'),tr('写真の犬の名前は？','Which breed is in the photo?'),tr('この写真の毛色は？','What coat is shown in the photo?'),tr('この犬がしてきた仕事は？','What work did this dog do?'),tr('耳の特徴は？','What shape are the ears?'),tr('しっぽの特徴は？','What shape is the tail?'),tr('この犬種の歴史は？','Which statement describes this breed’s history?'),tr('図鑑での体格区分は？','What is this breed’s size category?')][variant];
+  // Every question shows the breed's real representative photo; the icon art is only
+  // a fallback when the photo cannot be decoded.
+  const photo=portraitImage(acquired,'full',()=>{
+    const fallback=document.createElement('canvas');fallback.setAttribute('aria-hidden','true');art(fallback,acquired);
+    photo?.replaceWith(fallback);
+  },tr('犬の写真','Photo of the dog'));
+  if(photo){photo.classList.add('quiz-photo');panel.append(heading,photo);}
+  else{const fallback=document.createElement('canvas');fallback.setAttribute('aria-hidden','true');art(fallback,acquired);panel.append(heading,fallback);}
+  if(variant!==0){const p=document.createElement('p');p.textContent=name(dog);panel.append(p);}
   const list=document.createElement('div');list.className='quiz-options';panel.append(list);
   for(const option of options)button(option,()=>{
     for(const candidate of list.children){candidate.disabled=true;if(candidate.textContent===correct){candidate.classList.add('correct');candidate.textContent='✓ '+correct;}}

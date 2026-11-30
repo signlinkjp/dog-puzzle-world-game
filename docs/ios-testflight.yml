@@ -1,6 +1,6 @@
-# DOG PUZZLE WORLD iOS TestFlight（現行 Build 7 / Version 1.0.0）
+# PENTO DOGS iOS TestFlight（現行 Build 9 / Version 1.0.0）
 # ============================================================
-# DOG PUZZLE WORLD v1.0.0（現行 Build 7・No.019）を TestFlight へ配信するワークフロー。
+# PENTO DOGS v1.0.0（現行 Build 9・No.021）を TestFlight へ配信するワークフロー。
 # リポジトリ: https://github.com/signlinkjp/dog-puzzle-world-game
 #
 # 置き場所:
@@ -12,7 +12,7 @@
 #   1行目は必ず「# 」で始まる YAML コメントのままにしてください。
 #
 # 使い方:
-#   Actions →「DOG PUZZLE WORLD iOS TestFlight」→ Run workflow
+#   Actions →「PENTO DOGS iOS TestFlight」→ Run workflow
 #     - confirm_bundle_id に `jp.signlink.DogPuzzleWorld`
 #     - upload_to_testflight は true（TestFlight へ配信）
 #
@@ -28,7 +28,7 @@
 #   APPSTORE_CONNECT_PRIVATE_KEY    … AuthKey_*.p8 の中身
 # ============================================================
 
-name: DOG PUZZLE WORLD iOS TestFlight
+name: PENTO DOGS iOS TestFlight
 
 on:
   workflow_dispatch:
@@ -53,7 +53,7 @@ concurrency:
 
 env:
   BUNDLE_ID: jp.signlink.DogPuzzleWorld
-  APP_NAME: DOG PUZZLE WORLD
+  APP_NAME: PENTO DOGS
   PBXPROJ: ios/DogPuzzleWorld.xcodeproj/project.pbxproj
   XCODEPROJ: ios/DogPuzzleWorld.xcodeproj
   SCHEME: DogPuzzleWorld
@@ -107,6 +107,8 @@ jobs:
       - name: Run the unit tests
         run: node test.cjs
 
+      - name: Release contract tests (photos, quiz, share, tray, Pro boundary)
+        run: node --test tests/*.cjs
       - name: Locale audit (12 languages, strict)
         run: node scripts/locale-audit.cjs --strict
 
@@ -166,7 +168,7 @@ jobs:
           import plistlib
           from pathlib import Path
           plist = plistlib.loads(Path('ios/DogPuzzleWorld/Info.plist').read_bytes())
-          assert plist['CFBundleDisplayName'] == 'DOG PUZZLE WORLD', plist['CFBundleDisplayName']
+          assert plist['CFBundleDisplayName'] == 'PENTO DOGS', plist['CFBundleDisplayName']
           assert plist['CFBundleIdentifier'] == '$(PRODUCT_BUNDLE_IDENTIFIER)'
           assert plist['CFBundleShortVersionString'] == '$(MARKETING_VERSION)'
           assert plist['CFBundleVersion'] == '$(CURRENT_PROJECT_VERSION)'
@@ -180,7 +182,7 @@ jobs:
           set -euo pipefail
           python3 scripts/sync-ios.py
           python3 scripts/check-delivery.py
-          grep -q 'DOG PUZZLE WORLD' dist/index.html
+          grep -q 'PENTO DOGS' dist/index.html
           test -f ios/DogPuzzleWorld/Web/index.html
           test -f ios/DogPuzzleWorld/Web/game.js
           echo "web assets OK"

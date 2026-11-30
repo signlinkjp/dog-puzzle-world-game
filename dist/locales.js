@@ -3165,3 +3165,17 @@ Object.assign(translations, {
 });
 
 Object.assign(translations,{"Complete a puzzle to unlock breed details.":["完成拼图即可解锁犬种详情。","完成拼圖即可解鎖犬種詳情。","퍼즐을 완성하면 견종 상세 정보가 열립니다.","Terminez un puzzle pour débloquer les détails de la race.","Löse ein Puzzle, um die Rassedetails freizuschalten.","Completa un puzle para desbloquear los detalles de la raza.","Completa un puzzle per sbloccare i dettagli della razza.","Conclua um quebra-cabeça para desbloquear os detalhes da raça.","ต่อจิ๊กซอว์ให้เสร็จเพื่อปลดล็อกรายละเอียดสายพันธุ์","Selesaikan teka-teki untuk membuka detail ras."]});
+
+// PENTO DOGS No.021 — result sharing and the quiz photo label (12 languages).
+Object.assign(translations, {
+  'Photo of the dog':['狗狗照片','狗狗照片','강아지 사진','Photo du chien','Foto des Hundes','Foto del perro','Foto del cane','Foto do cão','รูปสุนัข','Foto anjing'],
+  'Share result':['分享结果','分享結果','결과 공유','Partager le résultat','Ergebnis teilen','Compartir resultado','Condividi risultato','Compartilhar resultado','แชร์ผลลัพธ์','Bagikan hasil']
+});
+Object.assign(translations, {
+  'Scroll piece list up':['向上滚动拼块列表','向上捲動拼塊列表','조각 목록 위로 스크롤','Faire défiler les pièces vers le haut','Teileliste nach oben scrollen','Desplazar la lista de piezas hacia arriba','Scorri l’elenco dei pezzi verso l’alto','Rolar a lista de peças para cima','เลื่อนรายการชิ้นส่วนขึ้น','Gulir daftar keping ke atas'],
+  'Scroll piece list down':['向下滚动拼块列表','向下捲動拼塊列表','조각 목록 아래로 스크롤','Faire défiler les pièces vers le bas','Teileliste nach unten scrollen','Desplazar la lista de piezas hacia abajo','Scorri l’elenco dei pezzi verso il basso','Rolar a lista de peças para baixo','เลื่อนรายการชิ้นส่วนลง','Gulir daftar keping ke bawah']
+});
+Object.assign(translations, {
+  'Which breed is in the photo?':['照片里是哪一种狗？','照片裡是哪一種狗？','사진 속 견종은?','Quelle race est sur la photo ?','Welche Rasse ist auf dem Foto?','¿Qué raza aparece en la foto?','Che razza c’è nella foto?','Qual raça está na foto?','ภาพนี้คือสายพันธุ์ไหน','Ras apa di foto ini?'],
+  'What coat is shown in the photo?':['照片中的毛色是？','照片中的毛色是？','사진 속 털색은?','Quelle robe voit-on sur la photo ?','Welche Fellfarbe zeigt das Foto?','¿Qué pelaje se ve en la foto?','Quale mantello si vede nella foto?','Qual pelagem aparece na foto?','สีขนในภาพคืออะไร','Warna bulu apa di foto ini?']
+});

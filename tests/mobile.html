@@ -105,7 +105,7 @@ frame.onload=async()=>{
     }
     run('start(stageFor(8,4));');
     must(run('game.pieces.length>=53'),'Master tray');
-    d.querySelector('.traybar button').click();
+    d.querySelector('#tray-expand').click();
     must(d.querySelector('.tray.expanded'),'Expand master tray');
     const shape=d.querySelector('[data-filter="shape"]');shape.selectedIndex=1;shape.dispatchEvent(new w.Event('change'));
     must(d.querySelectorAll('.piece').length<run('game.pieces.length'),'Shape filter');

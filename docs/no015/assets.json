@@ -2,23 +2,14 @@
   "definitions": 412,
   "active": 362,
   "representatives": 100,
-  "photoCount": 234,
-  "webpCount": 468,
-  "decodedRasters": 470,
+  "photoCount": 100,
+  "webpCount": 200,
+  "decodedRasters": 202,
   "proIcons": 243,
   "duplicatePhotos": [],
-  "similarPhotoPairs": [
-    [
-      "portrait-shiba-red-sit-full.webp",
-      "portrait-dog-stage-0-0-sesame-full.webp"
-    ],
-    [
-      "portrait-dog-15-classic-stand-full.webp",
-      "portrait-dog-stage-15-1-cream-full.webp"
-    ]
-  ],
-  "webPayloadBytes": 23493533,
-  "fullWebpBytes": 14464982,
-  "thumbWebpBytes": 1493924,
+  "similarPhotoPairs": [],
+  "webPayloadBytes": 14501085,
+  "fullWebpBytes": 5757308,
+  "thumbWebpBytes": 700278,
   "peakFullImageRgbaBytes": 4194304
 }

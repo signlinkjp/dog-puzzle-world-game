@@ -34,7 +34,7 @@ async function main(){
   const request=(path,mode)=>new Promise(resolve=>{
     handlers.fetch({request:{method:'GET',mode,url:scope+path},respondWith:promise=>resolve(promise)});
   });
-  assert.ok((await request('reopened','navigate')).includes(Buffer.from('<title>DOG PUZZLE WORLD</title>')));
+  assert.ok((await request('reopened','navigate')).includes(Buffer.from('<title>PENTO DOGS</title>')));
   for(const item of Object.values(sandbox.DOG_PORTRAITS))for(const key of ['thumb','full']){
     const response=await request(item[key],'same-origin');
     assert.ok(response&&response.subarray(8,12).toString()==='WEBP',item[key]);

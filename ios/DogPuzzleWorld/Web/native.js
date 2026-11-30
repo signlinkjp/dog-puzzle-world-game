@@ -24,19 +24,31 @@ window.dogNativeImport=encoded=>{
 };
 window.dogNativeTransferError=()=>alert(tr('セーブデータを読み書きできませんでした。','Could not read or write the save data.'));
 
+const appName='PENTO DOGS';
 const appShareURL='https://apps.apple.com/app/id6840310314';
-async function shareGame(){
-  const text='DOG PUZZLE WORLD\n'+tr('パズルで犬に会おう！','Meet dogs through puzzles!');
-  if(window.DOG_NATIVE){nativeMessage('shareApp',{text});return;}
-  if(navigator.share){try{await navigator.share({title:'DOG PUZZLE WORLD',text,url:appShareURL});return;}catch(error){if(error?.name==='AbortError')return;}}
-  // A manual copy remains available when Web Share and Clipboard are unavailable.
+function shareDialog(titleText,text){
   const dialog=document.createElement('dialog');dialog.className='share-dialog sheet';
-  const title=document.createElement('h2');title.textContent=tr('シェア','Share');
+  const title=document.createElement('h2');title.textContent=titleText;
   const field=document.createElement('textarea');field.readOnly=true;field.rows=4;field.value=text+'\n'+appShareURL;field.setAttribute('aria-label',tr('共有テキスト','Share text'));
   const row=document.createElement('div');row.className='row';const close=()=>{dialog.close();dialog.remove();};
   button(tr('コピー','Copy'),async()=>{field.select();try{await navigator.clipboard.writeText(field.value);close();}catch{field.focus();field.select();}},row,'primary');
   button(tr('閉じる','Close'),close,row,'secondary');dialog.append(title,field,row);document.body.append(dialog);
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();},{once:true});dialog.showModal();
+}
+// One sharing path for the home screen and the clear result: the native share sheet
+// in the app, Web Share in a browser, and a copy dialog where neither is available.
+function shareText(text){
+  const message=String(text).slice(0,1000);
+  if(window.DOG_NATIVE){nativeMessage('shareApp',{text:message});return;}
+  if(navigator.share){navigator.share({title:appName,text:message,url:appShareURL}).catch(error=>{if(error?.name!=='AbortError')shareDialog(tr('シェア','Share'),message);});return;}
+  shareDialog(tr('シェア','Share'),message);
+}
+function shareGame(){
+  shareText(appName+'\n'+tr('パズルで犬に会おう！','Meet dogs through puzzles!'));
+}
+function shareResult(stage){
+  const label=stage.challenge?(stage.dogChallenge?tr('犬型ペントミノ','Dog pentomino')+' · '+name(stage.dog):stage.challenge):name(stage.dog)+' · '+pose(stage.pose)+' · '+levels[difficulty(stage)];
+  shareText(appName+'\n'+tr('パズル完成！','Puzzle complete!')+' '+label+'\n'+tr('パズルで犬に会おう！','Meet dogs through puzzles!'));
 }
 
 
@@ -79,6 +91,6 @@ function renderReleaseInfo(parent){
   const policy=document.createElement('details'), heading=document.createElement('summary');heading.textContent=tr('プライバシーポリシー','Privacy policy');policy.append(heading);
   for(const text of [tr('ゲームの進捗と設定は端末内に保存されます。広告・トラッキング・独自サーバーは利用しません。','Game progress and settings stay on your device. No ads, tracking or private servers.'),tr('購入と復元はAppleが処理します。共有・外部リンクは利用者の操作で開きます。','Apple processes purchases and restores. Sharing and external links open only when requested.')]){const p=document.createElement('p');p.textContent=text;policy.append(p);}panel.append(policy);
   line(tr('開発元','Developer')+': T-maks');
-  line('Version '+(proState.version||'1.0.0')+' / Build '+(proState.build||'4 (candidate)'));
+  line('Version '+(proState.version||'1.0.0')+' / Build '+(proState.build||'9 (candidate)'));
   const contact=document.createElement('p');const link=document.createElement('a');link.href='mailto:signlink.support@gmail.com';link.textContent='signlink.support@gmail.com';contact.append(tr('お問い合わせ','Contact')+': ',link);panel.append(contact);
 }

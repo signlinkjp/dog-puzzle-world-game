@@ -1,6 +1,6 @@
 'use strict';
 const portraitWords = {
-  credit:['AI生成の写真風画像','AI-generated portrait','AI 生成的写实图像','AI 生成的寫實圖像','AI 생성 사진풍 이미지','Portrait généré par IA','KI-generiertes Porträt','Retrato generado con IA','Ritratto generato con IA','Retrato gerado por IA','ภาพเหมือนที่สร้างด้วย AI','Potret buatan AI'],
+  credit:['AI生成の写真風画像','AI-generated portrait','AI 生成的写实图像','AI 生成的寫實圖像','AI 생성 사진풍 이미지','Portrait généré par IA','KI-generiertes Porträt','Retrato generado con IA','Ritratto generato con IA','Retrato gerado com IA','ภาพเหมือนที่สร้างด้วย AI','Potret buatan AI'],
   close:['閉じる','Close','关闭','關閉','닫기','Fermer','Schließen','Cerrar','Chiudi','Fechar','ปิด','Tutup'],
   view:['全画面で鑑賞','View full screen','全屏查看','全螢幕查看','전체 화면 보기','Plein écran','Vollbild','Pantalla completa','Schermo intero','Tela cheia','ดูเต็มจอ','Layar penuh'],
   zoom:['拡大','Zoom in','放大','放大','확대','Agrandir','Vergrößern','Ampliar','Ingrandisci','Ampliar','ขยาย','Perbesar'],
@@ -8,22 +8,32 @@ const portraitWords = {
   reset:['縮小','Zoom out','缩小','縮小','축소','Réduire','Verkleinern','Reducir','Riduci','Reduzir','ย่อ','Perkecil']
 };
 const portraitWord=key=>portraitWords[key][save.settings.lang]??portraitWords[key][1];
+// One real representative photo per breed. Every stage of a breed shares that photo,
+// so the encyclopedia, clear reward and quiz always show the same verified picture.
+let portraitByDog=null;
+function dogPortrait(dog){
+  const all=globalThis.DOG_PORTRAITS;
+  if(!all)return null;
+  if(!portraitByDog){portraitByDog=new Map();for(const asset of Object.values(all))portraitByDog.set(asset.dog,asset);}
+  return portraitByDog.get(dog)??null;
+}
 function portraitFor(stage){
-  const asset=globalThis.DOG_PORTRAITS?.[stage?.id];
-  if(!asset||stage.challenge||asset.dog!==stage.dog||asset.pose!==stage.pose||asset.coat!==stage.coat)return null;
+  if(!stage||stage.challenge)return null;
+  const asset=globalThis.DOG_PORTRAITS?.[stage.id]||dogPortrait(stage.dog);
+  if(!asset||asset.dog!==stage.dog)return null;
   return asset;
 }
 function portraitCaption(stage){
-  const breed=breeds[stage.dog];
-  return [name(stage.dog),coatName(stage),pose(stage.pose),breed.flag+' '+l(breed.country)].join(' · ');
+  const asset=portraitFor(stage), breed=breeds[stage.dog];
+  return [name(stage.dog),coatName(asset||{dog:stage.dog,coat:stage.coat}),pose(asset?.pose??stage.pose),breed.flag+' '+l(breed.country)].join(' · ');
 }
-function portraitImage(stage,size,fallback){
+function portraitImage(stage,size,fallback,alt){
   const asset=portraitFor(stage);
   if(!asset)return null;
   const image=document.createElement('img');
   image.className='dog-portrait';
   image.width=image.height=size==='thumb'?320:1024;
-  image.alt=portraitCaption(stage);
+  image.alt=alt??portraitCaption(stage);
   image.decoding='async';
   if(size==='thumb')image.loading='lazy';
   image.addEventListener('error',()=>{image.remove();fallback?.();},{once:true});

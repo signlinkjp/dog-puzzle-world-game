@@ -12,8 +12,8 @@ html=re.sub(r'<link rel="stylesheet" href="[^"]+">',lambda m:'<style>'+(D/'style
 html=re.sub(r'<script defer src="([^"?]+)(?:\?[^" ]+)?"></script>',lambda m:'<script>'+(D/m[1]).read_text().replace('</script','<\\/script')+'</script>',html)
 head,body=html.split('</head>',1);scripts=re.findall(r'<script>.*?</script>',head,re.S);head=re.sub(r'<script>.*?</script>','',head,flags=re.S)
 icon='data:image/svg+xml;base64,'+base64.b64encode((D/'icon.svg').read_bytes()).decode()
-photo='data:image/webp;base64,'+base64.b64encode((D/'portrait-shiba-red-sit-thumb.webp').read_bytes()).decode()
-adapter='<script>const mem={"dog-puzzle-world-v1":JSON.stringify({clears:{},boards:{},settings:{lift:0,snap:0}})};Object.defineProperty(window,"localStorage",{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=String(v)}});const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{get:d.get,set(v){d.set.call(this,v==="icon.svg"?'+repr(icon)+':v==="portrait-shiba-red-sit-thumb.webp"?'+repr(photo)+':v)}});</script>'
+photo='data:image/webp;base64,'+base64.b64encode((D/'portrait-shiba-red-stand-thumb.webp').read_bytes()).decode()
+adapter='<script>const mem={"dog-puzzle-world-v1":JSON.stringify({clears:{},boards:{},settings:{lift:0,snap:0}})};Object.defineProperty(window,"localStorage",{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=String(v)}});const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{get:d.get,set(v){d.set.call(this,v==="icon.svg"?'+repr(icon)+':v==="portrait-shiba-red-stand-thumb.webp"?'+repr(photo)+':v)}});</script>'
 html=head+'</head>'+body.replace('src="icon.svg"','src="'+icon+'"').replace('</body>',adapter+''.join(scripts)+'</body>')
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'],timeout=12000)
@@ -35,7 +35,7 @@ with sync_playwright() as p:
   for expanded in [False,True]:
    for zone in ['#selection-preview','#tray']:
     page.evaluate(f'start(stages.find(s=>difficulty(s)==={level}))');page.evaluate('applyOrientation(game.stage,game.pieces[0],0,0);refresh()')
-    if expanded:page.locator('.traybar button').click()
+    if expanded:page.locator('#tray-expand').click()
     tile=page.locator('#tray [data-piece="0"]');tile.scroll_into_view_if_needed();a=center('#tray [data-piece="0"]')
     dest=page.evaluate('''()=>{const pts=game.stage.solution[0][1],p=game.pieces[0],g=game.geom,r=$('board').getBoundingClientRect();return [r.x+g.x0+Math.min(...pts.map(p=>p[0]))*g.cell+(Math.max(...p.cells.map(c=>c[0]))+1)*g.cell/2,r.y+g.y0+Math.min(...pts.map(p=>p[1]))*g.cell+(Math.max(...p.cells.map(c=>c[1]))+1)*g.cell+FIXED_LIFT]}''')
     send('touchStart',*a);move(a,dest);send('touchEnd');assert page.evaluate('!!game.pieces[0].at'),(level,expanded,zone,'placement')

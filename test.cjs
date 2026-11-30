@@ -270,10 +270,12 @@ assert.equal(run(`(()=>{
 assert.equal(run(`Object.values(portraitWords).every(words=>words.length===12&&words.every(Boolean))`),true);
 assert.equal(run(`Object.entries(globalThis.DOG_PORTRAITS).every(([id,entry])=>{
   const stage=stages.find(s=>s.id===id);
-  return portraitFor(stage)===entry && !portraitFor({...stage,pose:-1}) &&
-    !portraitFor({...stage,dog:-1}) && !portraitFor({...stage,coat:'invalid'});
+  return entry.pose===1&&entry.coat==='classic'&&portraitFor(stage)===entry&&
+    portraitFor({...stage,pose:0,coat:'black'})===entry&&
+    !portraitFor({...stage,dog:-1})&&!portraitFor({...stage,challenge:true});
 })`),true);
-assert.equal(run(`portraitFor({...stages[0],id:'missing-portrait-test'})`),null);
+assert.equal(run(`portraitFor({...stages.find(s=>!s.challenge&&s.dog===40),id:'missing-portrait-test'})===dogPortrait(40)`),true);
+assert.equal(run(`Object.values(globalThis.DOG_PORTRAITS).length===breeds.length&&new Set(Object.values(globalThis.DOG_PORTRAITS).map(a=>a.dog)).size===breeds.length`),true);
 
 // Legacy settings on load and export must always become strong.
 storage.set('dog-puzzle-world-v1',JSON.stringify({clears:{'0-0':true},boards:{},settings:{lift:0,snap:0,lang:1}}));

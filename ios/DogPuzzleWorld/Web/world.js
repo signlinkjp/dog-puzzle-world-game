@@ -43,8 +43,17 @@ function makeTrayTools(parent,tray){
     tray.classList.toggle('expanded',expanded);
     toggle.setAttribute('aria-expanded',expanded);
     toggle.textContent=expanded?tr('たたむ','Collapse tray'):tr('一覧を広げる','Expand tray');
+    if(scroll)scroll.hidden=!expanded;
   },bar,'secondary');
-  toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','tray');
+  toggle.id='tray-expand';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','tray');
+  // Explicit up/down controls guarantee the expanded tray scrolls even where a
+  // finger lands on a piece (pieces keep touch-action:none so dragging stays exact).
+  const scroll=document.createElement('div');scroll.className='trayscroll';scroll.hidden=true;
+  const step=direction=>()=>tray.scrollBy({top:direction*tray.clientHeight*.8,behavior:'smooth'});
+  const up=button('▲',step(-1),scroll,'flat'),down=button('▼',step(1),scroll,'flat');
+  up.setAttribute('aria-label',tr('ピース一覧を上へスクロール','Scroll piece list up'));
+  down.setAttribute('aria-label',tr('ピース一覧を下へスクロール','Scroll piece list down'));
+  scroll.append(up,down);bar.append(scroll);
   bar.prepend(swatch,summary);
   const filters=document.createElement('details');filters.className='trayfilters';
   filters.innerHTML='<summary>'+tr('ピースを絞り込む','Sort and filter pieces')+'</summary>';
@@ -148,6 +157,7 @@ function celebrate(stage,first,newPose,saved){
   if(!saved)info.append(tr('（保存できませんでした）',' (could not save)'));
   dialog.append(info);
   const buttons=document.createElement('div');buttons.className='row';dialog.append(buttons);
+  button(tr('結果をシェア','Share result'),()=>shareResult(stage),buttons,'secondary share-result');
   if(!stage.challenge)button(tr('犬図鑑を見る','Open Dog Book'),()=>{dialog.close();show('book-dog',stage.dog);},buttons,'primary');
   button(tr('ステージ選択','Choose a stage'),()=>{dialog.close();show(stage.challenge?'pent':'play-dog',stage.dog??0);},buttons,stage.challenge?'primary':'secondary');
   dialog.showModal();

@@ -1,18 +1,18 @@
 {
-  "browser": "141.0.7390.0",
+  "browser": "159.0.8154.6",
   "viewport": "390x844",
   "layoutSamples": 576,
   "overflow": [],
   "proStandingRewards": 81,
   "heapBytes": {
-    "usedSize": 20530640,
-    "totalSize": 34332672,
-    "embedderHeapUsedSize": 42624680,
-    "backingStorageSize": 8937190
+    "usedSize": 22229104,
+    "totalSize": 33832960,
+    "embedderHeapUsedSize": 91597040,
+    "backingStorageSize": 10010985
   },
   "offlineImageLoad": {
-    "decoded": 468,
-    "elapsedMs": 3496
+    "decoded": 200,
+    "elapsedMs": 1844
   },
   "pageErrors": []
 }

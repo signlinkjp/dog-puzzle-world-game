@@ -143,14 +143,14 @@ function opening(){
   openingShown=true;
   const reduced=save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const splash=document.createElement('dialog');splash.className='opening opening-v8'+(reduced?' still':'');
-  splash.setAttribute('aria-label','DOG PUZZLE WORLD');
+  splash.setAttribute('aria-label','PENTO DOGS');
   const mark=document.createElement('strong');mark.className='opening-brand';mark.textContent='T-maks';
   const icon=document.createElement('img');icon.className='opening-icon';icon.src='icon.svg';icon.alt='';
   const pup=document.createElement('canvas');pup.setAttribute('aria-hidden','true');art(pup,stageFor(0,0));
   const mosaic=document.createElement('div');mosaic.className='opening-mosaic';mosaic.append(pup);
   const photo=portraitImage(stageFor(0,0),'thumb');
   if(photo){photo.loading='eager';photo.classList.add('opening-photo');photo.hidden=true;photo.addEventListener('load',()=>{photo.hidden=false;},{once:true});mosaic.append(photo);if(photo.complete&&photo.naturalWidth)photo.hidden=false;}
-  const heading=document.createElement('h1');heading.className='opening-title';heading.textContent='DOG PUZZLE WORLD';
+  const heading=document.createElement('h1');heading.className='opening-title';heading.textContent='PENTO DOGS';
   const loading=document.createElement('div');loading.className='opening-progress';loading.setAttribute('aria-hidden','true');
   splash.append(mark,icon,mosaic,heading,loading);
   let timer,frame;const close=()=>{clearTimeout(timer);if(frame)cancelAnimationFrame(frame);if(splash.open)splash.close();splash.remove();};
