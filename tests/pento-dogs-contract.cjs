@@ -1,5 +1,5 @@
 'use strict';
-// PENTO DOGS Build 10 release contract: one real photo per breed, real-photo quiz,
+// PENTO DOGS Build 11 (1.0.1) release contract: one real photo per breed, real-photo quiz,
 // share on home and on the clear result, a collapsed tray that swipes sideways and an
 // expanded tray that scrolls down, and the Pro line.
 const assert = require('node:assert/strict');
@@ -21,7 +21,8 @@ assert.deepEqual(manifest.icons.map(icon => icon.src), ['icon-192.png', 'icon-51
 assert.match(read('ios/DogPuzzleWorld/Info.plist'), /<key>CFBundleDisplayName<\/key><string>PENTO DOGS<\/string>/);
 assert.match(read('dist/explore.js'), /textContent='PENTO DOGS'/);
 assert.match(read('dist/native.js'), /const appName='PENTO DOGS'/);
-assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 10;/);
+assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 11;/);
+assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /MARKETING_VERSION = 1\.0\.1;/);
 for (const size of [192, 512]) {
   const png = fs.readFileSync(path.join(root, `dist/icon-${size}.png`));
   assert.equal(png.readUInt32BE(16), size);
@@ -126,4 +127,39 @@ assert.equal(run('catalogStages.filter(s => s.dog < 19 && s.pose >= 2).every(req
 assert.equal(run('catalogStages.filter(s => s.dog >= 19).every(requiresPro)'), true);
 // The Pro screen's own arithmetic.
 assert.equal(run(`(() => { const free = catalogStages.filter(s => !requiresPro(s)).length + challenges.filter(s => !requiresPro(s)).length; const total = catalogStages.length + challenges.length; return free === 50 && total === 362 && freeBreedIds.size === 19 && breeds.length === 100; })()`), true);
-console.log('PASS: PENTO DOGS contract — name, icon, 100 photos/200 WebP, photo quiz, home+result share (12 languages), collapsed tray sideways swipe, scrollable expanded tray, free 50 / Pro 312 (362 active), archived 50.');
+
+// --- PENTO tier rule (1.0.1): Beginner -> Intermediate free, Advanced + book PRO ------
+assert.equal(run('beginnerStages.length'), 46, 'Beginner = the 19 free breeds at EASY / NORMAL');
+assert.equal(run('intermediateStages.length'), 38, 'Intermediate = breeds 19-37 at EASY / NORMAL');
+assert.equal(run('intermediateBreedIds.size'), 19);
+assert.equal(run('beginnerStages.every(s => freeBreedIds.has(s.dog) && difficulty(s) <= 1)'), true);
+assert.equal(run('intermediateStages.every(s => s.dog >= 19 && s.dog <= 37 && difficulty(s) <= 1)'), true);
+// Locked by default: no free board appears before its tier is earned.
+assert.equal(run('intermediateOpen()'), false);
+assert.equal(run('intermediateStages.every(requiresPro)'), true);
+assert.equal(run('catalogStages.filter(s => s.dog >= 38).every(requiresPro)'), true);
+assert.equal(run('catalogStages.filter(s => s.dog < 19 && difficulty(s) >= 2).every(requiresPro)'), true);
+assert.equal(run('catalogStages.filter(s => s.dog >= 19 && s.dog <= 37 && difficulty(s) >= 2).every(requiresPro)'), true);
+assert.equal(run('challenges.filter(requiresPro).every(s => s.dogChallenge)'), true);
+assert.equal(run('breedTag(0)'), '');
+assert.equal(run('breedTag(19)'), '中級 · ');
+assert.equal(run('breedTag(38)'), 'PRO · ');
+// A partial Beginner clear changes nothing.
+assert.equal(run(`(() => { beginnerStages.slice(1).forEach(s => save.clears[s.id] = true); return !intermediateOpen() && intermediateStages.every(requiresPro); })()`), true);
+// Every Beginner board cleared opens Intermediate without a purchase; nothing else opens.
+assert.equal(run('(() => { beginnerStages.forEach(s => save.clears[s.id] = true); return intermediateOpen(); })()'), true);
+assert.equal(run('intermediateStages.every(s => !requiresPro(s) && accessibleStage(s))'), true);
+assert.equal(run('breedTag(19)'), '');
+assert.equal(run('catalogStages.filter(s => s.dog < 19 && difficulty(s) >= 2).every(requiresPro)'), true);
+assert.equal(run('catalogStages.filter(s => s.dog >= 38).every(requiresPro)'), true);
+assert.equal(run('catalogStages.filter(s => s.dog >= 19 && s.dog <= 37 && difficulty(s) >= 2).every(requiresPro)'), true);
+assert.equal(run('challenges.every(s => !s.dogChallenge || requiresPro(s))'), true);
+// An owned Intermediate board cannot be started without Pro only if it is Advanced;
+// the Intermediate board itself starts with the saved Beginner progress and no entitlement.
+assert.equal(run('proState.entitled'), false);
+// The Pro screen arithmetic now quotes three tiers: 19 + 19 + 62 breeds = 100.
+assert.equal(run('freeBreedIds.size'), 19);
+assert.equal(run('intermediateBreedIds.size'), 19);
+assert.equal(run('breeds.filter((b, i) => i >= 38).length'), 62);
+assert.equal(run('freeBreedIds.size + intermediateBreedIds.size + breeds.filter((b, i) => i >= 38).length'), 100);
+console.log('PASS: PENTO DOGS contract — name, icon, 100 photos/200 WebP, photo quiz, home+result share (12 languages), collapsed tray sideways swipe, scrollable expanded tray, Beginner 46 / Intermediate 38 (free after every Beginner clear) / Pro 262 + 12 (362 active), archived 50.');

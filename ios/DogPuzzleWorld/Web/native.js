@@ -68,10 +68,10 @@ window.dogProState=state=>{
 function renderPro(){
   header('Pro');
   const panel=document.createElement('section');panel.className='sheet';app.append(panel);
-  const free=catalogStages.filter(s=>!requiresPro(s)).length+challenges.filter(s=>!requiresPro(s)).length;
   const total=catalogStages.length+challenges.length;
   const line=(text)=>{const p=document.createElement('p');p.textContent=text;panel.append(p);};
-  line(tr('無料','Free')+' · '+tr('犬種','Dogs')+' '+freeBreedIds.size+' · '+free+' / '+total+' · EASY / NORMAL');
+  line(tr('初級','Beginner')+' · '+tr('犬種','Dogs')+' '+freeBreedIds.size+' · '+(beginnerStages.length+challenges.filter(s=>!requiresPro(s)).length)+' / '+total+' · EASY / NORMAL');
+  line(tr('中級','Intermediate')+' · '+tr('犬種','Dogs')+' '+intermediateBreedIds.size+' · '+intermediateStages.length+' '+tr('盤面','boards')+' · '+(intermediateOpen()?tr('解放済み','unlocked'):tr('初級クリアで解放','unlocked by clearing every Beginner board')));
   line('Pro · '+tr('犬種','Dogs')+' '+breeds.length+' · '+total+' / '+total+' · EASY / NORMAL / HARD / EXPERT / MASTER');
   line(tr('買い切り。今後追加される犬種も対象。','One-time purchase. Future breeds included.'));
   line(tr('ヒント・図鑑・基本操作は無料。購入と復元には通信が必要です。','Hints, Dog Book and basic controls are free. Purchases and restores require a connection.'));
@@ -91,6 +91,6 @@ function renderReleaseInfo(parent){
   const policy=document.createElement('details'), heading=document.createElement('summary');heading.textContent=tr('プライバシーポリシー','Privacy policy');policy.append(heading);
   for(const text of [tr('ゲームの進捗と設定は端末内に保存されます。広告・トラッキング・独自サーバーは利用しません。','Game progress and settings stay on your device. No ads, tracking or private servers.'),tr('購入と復元はAppleが処理します。共有・外部リンクは利用者の操作で開きます。','Apple processes purchases and restores. Sharing and external links open only when requested.')]){const p=document.createElement('p');p.textContent=text;policy.append(p);}panel.append(policy);
   line(tr('開発元','Developer')+': T-maks');
-  line('Version '+(proState.version||'1.0.0')+' / Build '+(proState.build||'9 (candidate)'));
+  line('Version '+(proState.version||'1.0.1')+' / Build '+(proState.build||'11'));
   const contact=document.createElement('p');const link=document.createElement('a');link.href='mailto:signlink.support@gmail.com';link.textContent='signlink.support@gmail.com';contact.append(tr('お問い合わせ','Contact')+': ',link);panel.append(contact);
 }

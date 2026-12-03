@@ -7,9 +7,8 @@ const challenges=window.STAGES.filter(s=>s.challenge);
 const catalogStages=stages.filter(s=>s.pose>=0&&s.pose<5);
 const freeBreedIds=new Set(Array.from({length:19},(_,i)=>i));
 const archivedStage=s=>!s.training&&!s.challenge&&!catalogStages.some(a=>a.id===s.id);
-const requiresPro=s=>!s.training&&(s.challenge?Boolean(s.dogChallenge):!freeBreedIds.has(s.dog)||difficulty(s)>=2);
 const accessibleStage=s=>!!s&&(!requiresPro(s)||proState.entitled===true)&&(!archivedStage(s)||!!save.boards[s.id]);
-const stageTitle=s=> (requiresPro(s)?'PRO · ':'')+(archivedStage(s)?tr('旧ステージ','Legacy stage')+' · ':'');
+const stageTitle=s=> (requiresPro(s)?(intermediateStage(s)?tr('中級','Intermediate'):'PRO')+' · ':'')+(archivedStage(s)?tr('旧ステージ','Legacy stage')+' · ':'');
 function colorMatches(stage,p,x,y,mask){
   if(stage.challenge||stage.training||neutralDifficulty(stage))return true;
   return p.cells.every(([a,b],j)=>{
@@ -23,6 +22,17 @@ const breeds = window.BREEDS;
 const poseNames = [['おすわり','Sit'],['立つ','Stand'],['伏せる','Lie down'],['歩く','Walk'],['走る','Run'],['寝る','Sleep'],['ジャンプ','Jump'],['遊ぼうのポーズ','Play bow'],['振り返る','Look back'],['伸びる','Stretch']];
 const levels = ['EASY','NORMAL','HARD','EXPERT','MASTER'];
 const difficulty=s=>s.difficulty??s.pose;
+// PENTO tiers (v1.0.1): Beginner is the 19 free breeds at EASY / NORMAL. Clearing every
+// Beginner board opens Intermediate — the next 19 breeds (19–37) at EASY / NORMAL.
+// HARD and above, the rest of the book and the dog pentominoes stay PRO.
+const intermediateBreedIds=new Set(Array.from({length:19},(_,i)=>i+19));
+const beginnerStages=catalogStages.filter(s=>freeBreedIds.has(s.dog)&&difficulty(s)<=1);
+const intermediateStages=catalogStages.filter(s=>intermediateBreedIds.has(s.dog)&&difficulty(s)<=1);
+const beginnerCleared=()=>beginnerStages.every(s=>Boolean(save.clears[s.id]));
+const intermediateOpen=()=>beginnerCleared();
+const intermediateStage=s=>!!s&&!s.training&&!s.challenge&&intermediateBreedIds.has(s.dog)&&difficulty(s)<=1;
+const requiresPro=s=>{if(s.training)return false;if(s.challenge)return Boolean(s.dogChallenge);if(freeBreedIds.has(s.dog))return difficulty(s)>=2;if(intermediateStage(s))return !intermediateOpen();return true;};
+const breedTag=i=>freeBreedIds.has(i)?'':intermediateBreedIds.has(i)?(intermediateOpen()?'':tr('中級','Intermediate')+' · '):'PRO · ';
 // EASY and NORMAL dog puzzles use uniform neutral blocks; pure pentomino challenges are unchanged.
 const neutralDifficulty=stage=>!stage.challenge&&difficulty(stage)<=1;
 const neutralPieceColor='#d9d9d5';
@@ -207,7 +217,7 @@ function show(next,dog=pageDog) {
   game=null; page=next; pageDog=dog;
   document.body.classList.toggle('playing',next==='game');
   app.replaceChildren();setNav();settingsStyle();window.scrollTo(0,0);
-  if(next==='pro'){renderPro();if(enteringPro&&window.DOG_NATIVE&&!proState.busy&&!proState.entitled&&!proState.price)nativeMessage('proStatus');} else if(next==='map-country'){renderCountry(dog);} else if(next==='pent-album'){solutionAlbum(challenges[dog]);} else if(next==='map'||next==='map-region'){renderMap(next==='map-region'?dog:null);} else if(next==='badges'){renderBadges();} else if(next==='challenge'){renderNoHint();} else if(next==='park'){ renderPark(); } else if(next==='pent'){renderChallenge();} else if(next==='home') {
+  if(next==='pro'){renderPro();if(enteringPro&&window.DOG_NATIVE&&!proState.busy&&!proState.entitled&&!proState.price)nativeMessage('proStatus');} else if(next==='intermediate'){renderIntermediate();} else if(next==='map-country'){renderCountry(dog);} else if(next==='pent-album'){solutionAlbum(challenges[dog]);} else if(next==='map'||next==='map-region'){renderMap(next==='map-region'?dog:null);} else if(next==='badges'){renderBadges();} else if(next==='challenge'){renderNoHint();} else if(next==='park'){ renderPark(); } else if(next==='pent'){renderChallenge();} else if(next==='home') {
     app.innerHTML='<section class="hero"><div><h1>'+tr('パズルで<br>犬に会おう！','Piece by piece,<br>meet the dogs!')+'</h1><p>'+(tr('犬種','Dogs')+' '+breeds.length+' · '+tr('犬パズル','Dog puzzles')+' '+catalogStages.length)+'</p></div><div class="hero-art"><canvas aria-hidden="true"></canvas></div></section><div class="grid tiles section"></div>';
     const latestPhotoStage=stages.find(s=>s.id===save.lastStage&&save.clears[s.id]);
     const heroStage=latestPhotoStage&&accessibleStage(latestPhotoStage)
@@ -233,6 +243,7 @@ function show(next,dog=pageDog) {
     const [, ,ja,en]=sections.find(s=>s[0]===next);
     header(tr(ja,en));
     if(next==='book')stats(app,tr('発見した犬種','Breeds discovered'),breeds.filter((_,i)=>unlocked(i)).length,breeds.length);
+    if(next==='play'){const tier=document.createElement('p');tier.className='guide';tier.dataset.tier='free-intermediate';tier.textContent=intermediateOpen()?tr('中級解放','Intermediate unlocked')+' · '+tr('19〜37番の犬種のEASY / NORMALが遊べます。','EASY / NORMAL for breeds 19–37 is open.'):tr('初級クリアで中級解放','Clear every Beginner board to unlock Intermediate')+' · '+beginnerStages.filter(s=>save.clears[s.id]).length+' / '+beginnerStages.length;app.append(tier);}
     if(next==='collection'){
       const owned=stages.filter(s=>save.clears[s.id]);
       const currentOwned=owned.filter(s=>!archivedStage(s));
@@ -252,7 +263,7 @@ function show(next,dog=pageDog) {
       const bookPreview=next==='book';
       const locked=next!=='play'&&!owned.length;
       const picture=bookPreview?bookRepresentative(i)||stageFor(i,0):(next==='play'?null:owned.find(portraitFor))||owned[0]||stageFor(i,0);
-      card(grid,picture,locked,(b.proOnly?'PRO · ':'')+name(i),next==='play'?b.flag+' '+l(b.country):owned.filter(s=>!archivedStage(s)).length+' / '+catalogStages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i),bookPreview);
+      card(grid,picture,locked,breedTag(i)+name(i),next==='play'?b.flag+' '+l(b.country):owned.filter(s=>!archivedStage(s)).length+' / '+catalogStages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i),bookPreview);
       grid.lastElementChild.dataset.breed=i;
     });
   } else if(next==='play-dog'||next==='collection-dog') {
@@ -435,9 +446,19 @@ function encodeBoard(stage,pieces){
   const placements=pieces.map(({cells,at,orientation})=>({cells,at,orientation}));
   return stage.revision===undefined?placements:{revision:stage.revision,pieces:placements};
 }
+function renderIntermediate(){
+  header(tr('中級','Intermediate'),'play');
+  const panel=document.createElement('section');panel.className='sheet';app.append(panel);
+  const line=text=>{const p=document.createElement('p');p.textContent=text;panel.append(p);};
+  stats(panel,tr('初級クリア','Beginner cleared'),beginnerStages.filter(s=>save.clears[s.id]).length,beginnerStages.length);
+  line(tr('初級をすべてクリアすると、19〜37番の犬種のEASY / NORMALが無料で遊べます。','Clear every Beginner board to play EASY / NORMAL for breeds 19–37 for free.'));
+  line(tr('HARD以上と図鑑全解放はProで遊べます。','HARD and above, and the whole book, open with Pro.'));
+  button(tr('初級を遊ぶ','Play Beginner'),()=>show('play'),panel,'primary');
+  button('Pro',()=>show('pro'),panel,'secondary');
+}
 function start(stage, mode='normal') {
   if(!stage)return;
-  if(requiresPro(stage)&&!proState.entitled){show('pro');return;}
+  if(requiresPro(stage)&&!proState.entitled){show(intermediateStage(stage)?'intermediate':'pro');return;}
   if(archivedStage(stage)&&!save.boards[stage.id]){show('play-dog',stage.dog);return;}
   show('game',stage.dog??0);
   const mask=new Map(stage.pixels.map(([x,y,data])=>[key(x,y),data]));

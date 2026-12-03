@@ -1,6 +1,6 @@
-# PENTO DOGS — 現行 Build 10（No.021）
+# PENTO DOGS — 現行 Build 11（1.0.1 中級解放）
 
-出荷対象は Version `1.0.0` / Build `10`（`CURRENT_PROJECT_VERSION = 10`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
+出荷対象は Version `1.0.1` / Build `11`（`CURRENT_PROJECT_VERSION = 11`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
 
 ## 内容（No.014〜No.021 の積み上げ）
 
@@ -26,6 +26,17 @@
 | 履歴盤面（復元用） | 20 | 30 | 50（無料/Proに不算入） |
 
 無料犬種は5ポーズを持ち、EASY/NORMAL（pose 0・1と毛色違い）だけ無料、HARD以上（pose 2〜4）はPro。Pro犬種は3ポーズすべてPro。無料側にPro犬種・HARD以上・犬型ペントミノは1件も混ざらず、Pro側は「Pro犬種 or HARD以上 or 犬型ペントミノ」のいずれかで説明できます。この不変条件は `tests/pento-dogs-contract.cjs` で固定しています。
+
+## 1.0.1 のPENTO三段階（初級クリアで中級解放）
+
+| 区分 | 無料 | 条件 | Pro |
+|---|---|---|---|
+| 犬種 | 19（0〜18） | 最初から | 62（38〜99）+ 図鑑全解放 |
+| 初級 | 46盤面 | 最初から | — |
+| 中級 | 38盤面（19〜37番のEASY / NORMAL） | **初級46盤面をすべてクリア** | 中級犬種のHARD以上はProのまま |
+| 上級 | — | — | 無料犬種のHARD / EXPERT / MASTER、犬型ペントミノ |
+
+初級を全クリアすると、Pro購入なしで中級（19〜37番の犬種のEASY / NORMAL）が開きます。HARD以上（上級）・38番以降の犬種・図鑑全解放・犬型ペントミノは従来どおりPro特典です。既存の無料盤面（50）は減らず、増えるだけです。`tests/pento-dogs-contract.cjs` がこの境界を固定しています。
 
 ## StoreKit 2（TestFlight購入テスト）
 
