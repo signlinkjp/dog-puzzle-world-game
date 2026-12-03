@@ -191,6 +191,21 @@ function stats(parent,label,n,total) {
   el.innerHTML='<strong>'+label+'　'+n+' / '+total+' · '+percent(n,total)+'%</strong><progress max="'+total+'" value="'+n+'" aria-label="'+label+'"></progress>';
   parent.append(el);
 }
+function breedFilters(host,onChange){
+  const input=document.createElement('input');input.type='search';input.placeholder=tr('犬種または原産国を検索','Search breed or origin');input.setAttribute('aria-label',input.placeholder);input.dataset.filter='query';
+  const size=document.createElement('select');size.setAttribute('aria-label',tr('大きさ','Size'));size.dataset.filter='size';size.add(new Option(tr('すべて','All'),''));
+  [...new Set(breeds.map(b=>l(b.size)))].forEach(val=>size.add(new Option(val,val)));
+  const acquired=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.dataset.filter='acquired';acquired.append(check,tr('獲得済みのみ','Discovered only'));
+  host.append(input,size,acquired);
+  function predicate(i){
+    const b=breeds[i],query=input.value.trim().toLocaleLowerCase();
+    const terms=[name(i),...b.name,...b.country].join(' ').toLocaleLowerCase();
+    return terms.includes(query)&&(!size.value||l(b.size)===size.value)&&(!check.checked||unlocked(i));
+  }
+  function update(){onChange(predicate);}
+  input.addEventListener('input',update);size.addEventListener('change',update);check.addEventListener('change',update);
+  onChange(predicate);
+}
 function bookRepresentative(dog){
   return catalogStages.find(s=>s.dog===dog&&s.pose===1&&s.coat==='classic'&&portraitFor(s))||catalogStages.find(s=>s.dog===dog&&portraitFor(s));
 }
@@ -256,16 +271,39 @@ function show(next,dog=pageDog) {
       const block=document.createElement('div');block.className='sheet';app.append(block);
       levels.forEach((level,i)=>{const list=catalogStages.filter(s=>difficulty(s)===i);const p=document.createElement('p');p.textContent=level+'　'+list.filter(s=>save.clears[s.id]).length+' / '+list.length;block.append(p);});
     }
+    /* One page of breeds at a time (24 cards), like PENTO CATS and PENTO VEHICLES,
+       instead of one long scroll. Search and the size filter still look at all 100. */
     const grid=document.createElement('div');grid.className='grid';app.append(grid);
-    if(next==='book')bookSearch(grid);
-    breeds.forEach((b,i)=>{
-      const owned=stages.filter(s=>s.dog===i && save.clears[s.id]);
-      const bookPreview=next==='book';
-      const locked=next!=='play'&&!owned.length;
-      const picture=bookPreview?bookRepresentative(i)||stageFor(i,0):(next==='play'?null:owned.find(portraitFor))||owned[0]||stageFor(i,0);
-      card(grid,picture,locked,breedTag(i)+name(i),next==='play'?b.flag+' '+l(b.country):owned.filter(s=>!archivedStage(s)).length+' / '+catalogStages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i),bookPreview);
-      grid.lastElementChild.dataset.breed=i;
-    });
+    const pager=document.createElement('div');pager.className='row pager';app.append(pager);
+    const bookPreview=next==='book';
+    let page=typeof matchMedia==='function'&&matchMedia('(max-width:480px)').matches?12:24;
+    let current=0, matches=()=>true;
+    function drawBreeds(){
+      const all=breeds.map((_,i)=>i).filter(matches);
+      const pages=Math.max(1,Math.ceil(all.length/page));
+      current=Math.max(0,Math.min(current,pages-1));
+      grid.replaceChildren();
+      for(const i of all.slice(current*page,current*page+page)){
+        const b=breeds[i];
+        const owned=stages.filter(s=>s.dog===i && save.clears[s.id]);
+        const locked=next!=='play'&&!owned.length;
+        const picture=bookPreview?bookRepresentative(i)||stageFor(i,0):(next==='play'?null:owned.find(portraitFor))||owned[0]||stageFor(i,0);
+        card(grid,picture,locked,breedTag(i)+name(i),next==='play'?b.flag+' '+l(b.country):owned.filter(s=>!archivedStage(s)).length+' / '+catalogStages.filter(s=>s.dog===i).length,()=>show(next+'-dog',i),bookPreview);
+        grid.lastElementChild.dataset.breed=i;
+      }
+      pager.replaceChildren();
+      if(pages>1){
+        const prev=button('‹ '+tr('前へ','Previous'),()=>{current-=1;drawBreeds();window.scrollTo(0,0);},pager,'secondary');
+        prev.dataset.pager='prev';prev.disabled=current===0;
+        const label=document.createElement('strong');label.textContent=(current+1)+' / '+pages;label.dataset.pager='label';pager.append(label);
+        const nextButton=button(tr('次へ','Next')+' ›',()=>{current+=1;drawBreeds();window.scrollTo(0,0);},pager,'secondary');
+        nextButton.dataset.pager='next';nextButton.disabled=current===pages-1;
+        const range=document.createElement('small');range.className='pager-count';range.textContent=all.length+' '+tr('犬種','Dogs');pager.append(range);
+      }
+      return all.length;
+    }
+    if(next==='book'){const bar=document.createElement('div');bar.className='sheet book-search';app.insertBefore(bar,grid);breedFilters(bar,(predicate)=>{matches=predicate;current=0;drawBreeds();});}
+    drawBreeds();
   } else if(next==='play-dog'||next==='collection-dog') {
     const collecting=next==='collection-dog';
     header(name(dog),collecting?'collection':'play');

@@ -125,3 +125,4 @@
 .trayscroll{margin-left:auto}
 /* The result card can exceed a short phone screen; keep its buttons reachable. */
 #celebrate{max-height:calc(100dvh - 24px);overflow-y:auto}
+.pager{justify-content:center;gap:10px;margin:12px 0;flex-wrap:nowrap}.pager strong{font-variant-numeric:tabular-nums}.pager-count{color:var(--muted)}

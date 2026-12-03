@@ -24,8 +24,8 @@ assert pbx.count('PRODUCT_BUNDLE_IDENTIFIER = jp.signlink.DogPuzzleWorld;')==2,p
 assert pbx.count('DEVELOPMENT_TEAM = TGBNH8WJV6;')==2
 assert pbx.count('CODE_SIGN_STYLE = Automatic;')==2
 assert pbx.count('MARKETING_VERSION = 1.0.1;')==2
-assert pbx.count('CURRENT_PROJECT_VERSION = 11;')==2
+assert pbx.count('CURRENT_PROJECT_VERSION = 12;')==2
 assert 'local.preview.dogpuzzleworld' not in pbx
 assert 'com.tmaks.dogpuzzleworld' not in pbx
 assert 'CODE_SIGNING_ALLOWED = NO;' not in pbx
-print('PASS: byte-identical Web assets, PENTO DOGS display name, privacy manifest, launch XML, opaque 8-bit 1024 PNG, 100 breed photos (200 WebP), and jp.signlink.DogPuzzleWorld / TGBNH8WJV6 / 1.0.1 (11) automatic signing.')
+print('PASS: byte-identical Web assets, PENTO DOGS display name, privacy manifest, launch XML, opaque 8-bit 1024 PNG, 100 breed photos (200 WebP), and jp.signlink.DogPuzzleWorld / TGBNH8WJV6 / 1.0.1 (12) automatic signing.')

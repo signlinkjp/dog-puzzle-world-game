@@ -21,7 +21,7 @@ assert.deepEqual(manifest.icons.map(icon => icon.src), ['icon-192.png', 'icon-51
 assert.match(read('ios/DogPuzzleWorld/Info.plist'), /<key>CFBundleDisplayName<\/key><string>PENTO DOGS<\/string>/);
 assert.match(read('dist/explore.js'), /textContent='PENTO DOGS'/);
 assert.match(read('dist/native.js'), /const appName='PENTO DOGS'/);
-assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 11;/);
+assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 12;/);
 assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /MARKETING_VERSION = 1\.0\.1;/);
 for (const size of [192, 512]) {
   const png = fs.readFileSync(path.join(root, `dist/icon-${size}.png`));
@@ -157,6 +157,15 @@ assert.equal(run('challenges.every(s => !s.dogChallenge || requiresPro(s))'), tr
 // An owned Intermediate board cannot be started without Pro only if it is Advanced;
 // the Intermediate board itself starts with the saved Beginner progress and no entitlement.
 assert.equal(run('proState.entitled'), false);
+// --- Breed lists are paged, not one long scroll (Build 12) --------------------
+assert.match(game, /breedFilters\(bar,/);
+assert.match(game, /let page=typeof matchMedia==='function'&&matchMedia\('\(max-width:480px\)'\)\.matches\?12:24;/);
+assert.match(game, /dataset\.pager='prev'/);
+assert.match(game, /dataset\.pager='label'/);
+assert.match(game, /dataset\.pager='next'/);
+assert.doesNotMatch(game, /bookSearch\(grid\)/);
+assert.match(css, /\.pager\{/);
+
 // The Pro screen arithmetic now quotes three tiers: 19 + 19 + 62 breeds = 100.
 assert.equal(run('freeBreedIds.size'), 19);
 assert.equal(run('intermediateBreedIds.size'), 19);
