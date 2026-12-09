@@ -34,7 +34,7 @@ Pro（買い切り ¥300・非消耗型）の購入と復元は Apple の App �
 
 ### 8. お問い合わせ
 - 提供者: T-maks Games（個人開発）
-- 連絡先: アプリの設定画面に記載の窓口、または signlink.support@gmail.com
+- 連絡先: アプリの設定画面に記載の窓口、または t.maks.ts@gmail.com
 
 ---
 
@@ -70,4 +70,4 @@ If this policy changes, this page is updated and the change is noted in the app'
 
 ### 8. Contact
 - Provider: T-maks Games (independent developer)
-- Contact: the address shown in the app's settings screen, or signlink.support@gmail.com
+- Contact: the address shown in the app's settings screen, or t.maks.ts@gmail.com
