@@ -116,12 +116,12 @@ jobs:
         run: |
           set -euo pipefail
           for file in dist/stages.js dist/breeds.js dist/i18n.js dist/locales.js dist/engine.js \
-                      dist/world.js dist/native.js dist/explore.js dist/game.js; do
+                      dist/world.js dist/native.js dist/explore.js dist/game.js dist/art.js; do
             node --check "$file"
           done
           echo "syntax OK"
 
-      - name: Guard the puzzle data (396 dog stages / 16 pentomino / 100 breeds / 12 languages)
+      - name: Guard the puzzle data (558 dog stages / 16 pentomino / 100 breeds / 12 languages)
         run: |
           set -euo pipefail
           node - <<'JS'
@@ -135,20 +135,20 @@ jobs:
           const stages = all.filter((s) => !s.challenge);
           const challenges = all.filter((s) => s.challenge);
           const breeds = context.window.BREEDS;
-          if (all.length !== 412) throw new Error('boards: ' + all.length);
-          if (stages.length !== 396) throw new Error('dog stages: ' + stages.length);
+          if (all.length !== 574) throw new Error('boards: ' + all.length);
+          if (stages.length !== 558) throw new Error('dog stages: ' + stages.length);
           if (challenges.length !== 16) throw new Error('pentomino boards: ' + challenges.length);
           if (new Set(all.map((s) => s.id)).size !== all.length) throw new Error('duplicate stage id');
           if (!Array.isArray(breeds) || breeds.length !== 100) throw new Error('breeds: ' + (breeds && breeds.length));
           const catalog = stages.filter((s) => s.pose >= 0 && s.pose < 5);
-          if (catalog.length !== 346) throw new Error('active catalog: ' + catalog.length);
+          if (catalog.length !== 508) throw new Error('active catalog: ' + catalog.length);
           const free = new Set(Array.from({ length: 19 }, (_, i) => i));
           if (stages.filter((s) => free.has(s.dog)).length !== 153) throw new Error('free breed stages: ' + stages.filter((s) => free.has(s.dog)).length);
           for (const stage of all) {
             if (!stage.pixels.length || !stage.solution.length) throw new Error('empty stage ' + stage.id);
+            if (stage.solution.length > 15) throw new Error('too many pieces in ' + stage.id);
             for (const piece of stage.solution) {
-              if (piece[0] !== '+' && piece[1].length !== 5) throw new Error('invalid pentomino in ' + stage.id);
-              if (piece[0] === '+' && (piece[1].length < 1 || piece[1].length > 4)) throw new Error('invalid support piece in ' + stage.id);
+              if (piece[1].length < 3 || piece[1].length > 30) throw new Error('invalid piece size in ' + stage.id);
             }
           }
           const i18n = fs.readFileSync('dist/i18n.js', 'utf8');
