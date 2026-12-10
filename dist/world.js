@@ -162,127 +162,272 @@ function celebrate(stage,first,newPose,saved){
   button(tr('ステージ選択','Choose a stage'),()=>{dialog.close();show(stage.challenge?'pent':'play-dog',stage.dog??0);},buttons,stage.challenge?'primary':'secondary');
   dialog.showModal();
 }
+const PARK_ACTIVITIES=[[0,'おすわり','Sit'],[3,'おさんぽ','Walking'],[4,'走る','Run'],[2,'おひるね','Napping']];
+const PARK_MAX=8;
 function parkName(id){const value=save.park['name-'+id];return typeof value==='string'&&value.trim()?value.trim().slice(0,28):name(id);}
-function renderPark(){
-  header(tr('わんこパーク','My Dog Park'));
-  const dogs=breeds.map((_,i)=>i).filter(unlocked);
-  if(!dogs.length){
-    const box=document.createElement('div');box.className='sheet park-empty';
-    const info=document.createElement('p');info.textContent=tr('クリアした犬がここに遊びにきます。','Dogs you discover come here to play.');
-    box.append(info);app.append(box);
-    button(tr('柴犬であそぶ','Play Shiba Inu'),()=>start(stageFor(0,0)),box,'primary');return;
-  }
-  const parkBar=document.createElement('div');parkBar.className='row park-bar';app.append(parkBar);
-  const lawn=document.createElement('div');lawn.className='lawn';app.append(lawn);
-  let favoritesOnly=false;
-  const favoriteFilter=button(tr('お気に入りのみ','Favorites only'),()=>{
-    favoritesOnly=!favoritesOnly;favoriteFilter.setAttribute('aria-pressed',String(favoritesOnly));redraw();
-  },parkBar,'secondary');
-  favoriteFilter.setAttribute('aria-pressed','false');
-  const runTogether=button(tr('一緒に走る','Run together'),()=>{
-    for(const tile of lawn.querySelectorAll('.park-dog')){const id=Number(tile.dataset.park);clearPreview(id);state.set(id,2);}
-    redraw();
-    interaction.textContent=tr('みんなで走ろう！','Let’s run together!');
-  },parkBar,'secondary');
-  const decorations=[
-    ['flower','✿',['花壇','Flower bed'],unlocked(0)],
-    ['tree','🌳',['木','Tree'],dogs.length>=2],
-    ['bench','▰',['ベンチ','Bench'],dogs.length>=4],
-    ['pond','◉',['池','Pond'],Object.values(save.solutions).some(list=>Array.isArray(list)&&list.length)],
-    ['house','⌂',['ドッグハウス','Doghouse'],dogs.length>=6],
-    ['fence','▤',['フェンス','Fence'],dogs.length>=2],
-    ['playset','⛛',['遊具','Play equipment'],dogs.length>=3]
-  ];
-  const picks=document.createElement('details');picks.className='sheet';app.append(picks);
-  const summary=document.createElement('summary');summary.textContent=tr('公園に出す犬を選ぶ','Choose dogs to show');picks.append(summary);
-  const interaction=document.createElement('div');interaction.className='sheet park-interaction';interaction.setAttribute('aria-live','polite');app.append(interaction);
-  const state=new Map();
-  const featuredPose=new Map();
-  const posePickers=new Map();
-  function clearPreview(id){featuredPose.delete(id);posePickers.get(id).value='';}
-  const activities=[[0,['おすわり','Sitting']],[3,['おさんぽ','Walking']],[4,['走る','Run']],[2,['おひるね','Napping']]];
-  function redraw(){
-    lawn.replaceChildren();
-    const shown=dogs.filter(i=>save.park[i]!==false&&(!favoritesOnly||save.park['fav-'+i])).sort((a,b)=>Number(Boolean(save.park['fav-'+b]))-Number(Boolean(save.park['fav-'+a]))).slice(0,8);
-    runTogether.disabled=shown.length<2;
-    const scenery=document.createElement('div');scenery.className='park-scenery';lawn.append(scenery);
-    for(const [id,icon,title,earned] of decorations){
-      const position=save.park['decor-'+id]??(id==='flower'?'right':'off');
-      if(!earned||!['left','right','center'].includes(position))continue;
-      const mark=document.createElement('span');mark.className='park-'+position;mark.title=l(title);mark.setAttribute('aria-label',l(title));mark.textContent=icon;scenery.append(mark);
-    }
-    for(const i of shown){
-      const index=state.get(i)||0;
-      const [activityId,action]=activities[index];
-      const preview=featuredPose.get(i);
-      const poseId=preview??activityId;
-      const tile=button('',()=>{
-        clearPreview(i);state.set(i,(index+1)%activities.length);redraw();
-        const updated=activities[state.get(i)][1];
-        interaction.replaceChildren(document.createTextNode(parkName(i)+' · '+l(updated)+' '));
-        button(tr('図鑑で見る','View in Dog Book'),()=>show('book-dog',i),interaction,'secondary');
-        button(tr('獲得ポーズを鑑賞','View collected poses'),()=>show('collection-dog',i),interaction,'secondary');
-        lawn.querySelector('[data-park="'+i+'"]')?.focus({preventScroll:true});
-      },lawn,'park-dog park-'+poseId);
-      tile.dataset.park=i;
-      tile.style.setProperty('--delay',String(i*.35)+'s');
-      const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
-      const caption=document.createElement('span');caption.textContent=(save.park['fav-'+i]?'★ ':'')+parkName(i)+' · '+(preview!==undefined?pose(preview):l(action));
-      const available=stages.filter(s=>s.dog===i&&save.clears[s.id]);
-      const picked=available.find(s=>s.coat===save.park['coat-'+i])||available[0];
-      const display=stageFor(i,poseId);
-      const tinted=picked.coat!=='classic'?{...display,imagePalette:display.imagePalette.map(color=>{
-        const canonical=stages.find(s=>s.dog===i&&s.pose===picked.pose&&s.coat==='classic');
-        const mapped=canonical?.imagePalette.indexOf(color);
-        return mapped>=0?(picked.imagePalette[mapped]||color):color;
-      })}:display;
-      const size=breeds[i].size[1];
-      canvas.className=size==='Toy'?'park-small':size==='Large'||size==='Medium to large'?'park-large':'';
-      art(canvas,tinted);tile.append(canvas,caption);
-    }
-    if(!shown.length)lawn.textContent=favoritesOnly?tr('わんこパークからお気に入りを登録できます。','Mark favorites in My Dog Park.'):tr('表示する犬を選んでね。','Choose a dog to show in the park.');
-  }
-  for(const i of dogs){
-    const label=document.createElement('label'), box=document.createElement('input');
-    box.type='checkbox';box.checked=save.park[i]!==false;
-    box.onchange=()=>{save.park[i]=box.checked;persist();redraw();};
-    label.append(name(i),box);picks.append(label);
-    const details=document.createElement('div');details.className='pet-controls';picks.append(details);
-    const nickname=document.createElement('input');nickname.type='text';nickname.maxLength=28;
-    nickname.placeholder=tr('名前をつける','Name your dog');nickname.setAttribute('aria-label',name(i)+' · '+nickname.placeholder);
-    nickname.value=typeof save.park['name-'+i]==='string'?save.park['name-'+i]:'';
-    nickname.onchange=()=>{save.park['name-'+i]=nickname.value.trim();persist();redraw();};
-    const favorite=button('',()=>{save.park['fav-'+i]=!save.park['fav-'+i];writeFavorite();persist();redraw();},details,'secondary');
-    function writeFavorite(){const marked=Boolean(save.park['fav-'+i]);favorite.setAttribute('aria-pressed',String(marked));favorite.textContent=(marked?'★ ':'☆ ')+tr('お気に入り','Favorite');}
-    writeFavorite();details.prepend(nickname);
-    const posePicker=document.createElement('select');
-    posePicker.setAttribute('aria-label',name(i)+' '+tr('獲得ポーズを鑑賞','View collected poses'));
-    posePicker.add(new Option(tr('いつもの動き','Park activities'),''));
-    const collected=new Set(stages.filter(s=>s.dog===i&&save.clears[s.id]).map(s=>s.pose));
-    for(const id of collected)posePicker.add(new Option(pose(id),String(id)));
-    posePicker.onchange=()=>{if(posePicker.value==='')featuredPose.delete(i);else featuredPose.set(i,Number(posePicker.value));redraw();};
-    posePickers.set(i,posePicker);details.append(posePicker);
-    const coats=[...new Map(stages.filter(s=>s.dog===i&&save.clears[s.id]).map(s=>[s.coat,coatName(s)]))];
-    if(coats.length>1){
-      const select=document.createElement('select');select.setAttribute('aria-label',name(i)+' '+tr('毛色','Coat'));
-      coats.forEach(([value,title])=>select.add(new Option(title,value)));
-      select.value=save.park['coat-'+i]||coats[0][0];
-      select.onchange=()=>{save.park['coat-'+i]=select.value;persist();redraw();};details.append(select);
-    }
-  }
-  const decorPanel=document.createElement('details');decorPanel.className='sheet';app.append(decorPanel);
-  const decorSummary=document.createElement('summary');decorSummary.textContent=tr('パークの装飾','Park decorations');decorPanel.append(decorSummary);
-  for(const [id,icon,title,earned] of decorations){
-    const row=document.createElement('label');row.textContent=icon+' '+l(title);
-    const select=document.createElement('select');select.setAttribute('aria-label',l(title));
-    const values=earned?[['off',tr('しまう','Store away')],['left',tr('左','Left')],['center',tr('中央','Center')],['right',tr('右','Right')]]:[['off',tr('未獲得','Locked')]];
-    values.forEach(([value,label])=>select.add(new Option(label,value)));
-    select.disabled=!earned;select.value=earned?(save.park['decor-'+id]??(id==='flower'?'right':'off')):'off';
-    select.onchange=()=>{save.park['decor-'+id]=select.value;persist();redraw();};row.append(select);decorPanel.append(row);
-  }
-  interaction.textContent=tr('犬をタップすると動きが変わります。','Tap a dog to change its activity.');
-  redraw();
+function parkZoneList(){return window.DogPark3D?DogPark3D.zones():[];}
+/* The park draws each dog from a collected stage of that breed, so the mosaic in
+   the run is the same art as the puzzle and the book. The chosen coat wins. */
+function parkArtFor(breedId,poseId){
+  const coat=save.park['coat-'+breedId];
+  return (coat?stages.find(s=>s.dog===breedId&&s.pose===poseId&&s.coat===coat&&save.clears[s.id]):null)
+    ||stageFor(breedId,poseId)||stageFor(breedId,0);
 }
+function renderPark(){
+  const all=breeds.map((_,i)=>i).filter(unlocked);
+  const zones=parkZoneList();
+  const activity=new Map();
+  const featuredPose=new Map();
+  let favoritesOnly=false;
+  let parkApi=null;
+
+  const section=document.createElement('section');
+  section.className='park';
+  section.id='parkRoot';
+  section.innerHTML=
+    '<div class="park3d" id="parkStage"></div>'+
+    '<div class="park-top"><button class="park-back" id="parkBack" type="button">‹</button>'+
+      '<div class="park-title"><strong id="parkTitle"></strong><span id="parkCount"></span></div>'+
+      '<div class="park-zoom"><button id="parkFit" type="button">⤢</button><button id="parkOut" type="button">−</button><button id="parkIn" type="button">＋</button></div></div>'+
+    '<div class="park-bottom"><div class="park-status" id="parkStatus" aria-live="polite"></div>'+
+      '<div class="park-chips" id="parkChips" role="group"></div>'+
+      '<div class="park-tools"><button id="parkFav" type="button" aria-pressed="false"></button><button id="parkRun" type="button"></button><button id="parkPick" type="button"></button></div></div>'+
+    '<div class="park-hint" id="parkHint"></div>'+
+    (all.length?'':'<div class="park-empty-card"><strong></strong><span></span><button type="button" class="primary"></button></div>')+
+    '<div class="park-sheet" id="parkSheet" hidden></div>';
+  app.append(section);
+
+  const status=$('parkStatus'), chips=$('parkChips'), hint=$('parkHint'), sheet=$('parkSheet');
+  $('parkTitle').textContent=tr('わんこパーク','My Dog Park');
+  $('parkBack').setAttribute('aria-label',tr('戻る','Back'));
+  $('parkBack').onclick=()=>show('home');
+  $('parkFit').setAttribute('aria-label',tr('全体を見る','See the whole park'));
+  $('parkOut').setAttribute('aria-label',tr('縮小','Zoom out'));
+  $('parkIn').setAttribute('aria-label',tr('拡大','Zoom in'));
+  chips.setAttribute('aria-label',tr('エリアへ移動','Jump to an area'));
+  hint.textContent=tr('1本指で回転 ・ 2本指で移動とズーム ・ 犬をタップ','One finger to orbit · two to pan and zoom · tap a dog');
+  if(!save.settings.motion)setTimeout(()=>hint.classList.add('fade'),7000);
+  status.textContent=all.length?tr('犬をタップすると名前と図鑑が出ます','Tap a dog for its name and book') : tr('クリアした犬がここに遊びに来ます。','Dogs you discover come here to play.');
+
+  for(const zone of zones){
+    const chip=button(tr(zone.ja,zone.en),()=>{
+      hint.classList.add('fade');
+      for(const other of chips.children)other.setAttribute('aria-pressed',String(other===chip));
+      if(parkApi)parkApi.flyTo(zone.key);
+    },chips);
+    chip.dataset.zone=zone.key;
+    chip.setAttribute('aria-pressed','false');
+  }
+  const favoriteFilter=$('parkFav');
+  favoriteFilter.textContent='★ '+tr('お気に入りのみ','Favorites only');
+  favoriteFilter.onclick=()=>{
+    favoritesOnly=!favoritesOnly;
+    favoriteFilter.setAttribute('aria-pressed',String(favoritesOnly));
+    refresh();
+  };
+  const runTogether=$('parkRun');
+  runTogether.textContent='▶ '+tr('一緒に走る','Run together');
+  runTogether.onclick=()=>{
+    for(const i of shownIds())activity.set(i,2);
+    refresh();
+    status.textContent=tr('みんなで走ろう！','Let’s run together!');
+  };
+  $('parkPick').textContent=tr('犬を選ぶ','Choose dogs')+' ▴';
+  $('parkPick').onclick=()=>{
+    const open=sheet.hidden;
+    sheet.hidden=!open;
+    $('parkPick').textContent=(open?tr('選ぶのをやめる','Done'):tr('犬を選ぶ','Choose dogs')+' ▴');
+    if(open)sheet.scrollTop=0;
+  };
+  $('parkFit').onclick=()=>{
+    for(const chip of chips.children)chip.setAttribute('aria-pressed','false');
+    if(parkApi)parkApi.resetView();
+  };
+  $('parkOut').onclick=()=>{if(parkApi)parkApi.zoom(1.18);};
+  $('parkIn').onclick=()=>{if(parkApi)parkApi.zoom(0.85);};
+
+  function activityOf(i){return PARK_ACTIVITIES[activity.get(i)||0];}
+  const activityLabel=a=>tr(a[1],a[2]);
+  function shownIds(){
+    return all.filter(i=>save.park[i]!==false&&(!favoritesOnly||save.park['fav-'+i]))
+      .sort((a,b)=>Number(Boolean(save.park['fav-'+b]))-Number(Boolean(save.park['fav-'+a])))
+      .slice(0,PARK_MAX);
+  }
+  function entryFor(i){
+    const active=activityOf(i);
+    const preview=featuredPose.get(i);
+    const stage=parkArtFor(i,preview!==undefined?preview:active[0]);
+    const breed=breeds[i];
+    const asset=(portraitFor(stage)||portraitFor(stageFor(i,1))||null);
+    return {
+      id:i,
+      name:parkName(i),
+      breed:name(i)+' · '+l(breed.size),
+      place:breed.flag+' '+l(breed.country),
+      mood:activityLabel(active),
+      hint:pose(stage.pose)+' · '+coatName(stage),
+      size:breed.size[1],
+      fav:Boolean(save.park['fav-'+i]),
+      activity:preview!==undefined?active[0]:active[0],
+      art:{image:stage.image,palette:stage.imagePalette},
+      photo:asset?asset.thumb:''
+    };
+  }
+  function head(){
+    $('parkCount').textContent=shownIds().length+' / '+all.length+' '+tr('ひき','dogs');
+    runTogether.disabled=shownIds().length<2;
+  }
+  function refresh(){
+    head();
+    if(parkApi){
+      try{parkApi.setDogs(shownIds().map(entryFor));}catch(error){}
+      try{parkApi.setDecor(decorMap());}catch(error){}
+    }
+  }
+  function decorMap(){
+    const map={};
+    for(const [id] of decorationsList())map[id]=save.park['decor-'+id]||(id==='flower'?'right':'off');
+    return map;
+  }
+
+  /* --- the dog-and-decoration sheet ---------------------------------- */
+  function buildSheet(){
+    const bar=document.createElement('div');bar.className='park-sheet-bar';
+    const title=document.createElement('strong');title.textContent=tr('公園に出す犬を選ぶ','Choose dogs to show');
+    const close=button(tr('閉じる','Close'),()=>{
+      sheet.hidden=true;
+      $('parkPick').textContent=tr('犬を選ぶ','Choose dogs')+' ▴';
+    },bar,'secondary');
+    close.classList.add('park-sheet-close');
+    bar.prepend(title);
+    sheet.append(bar);
+    const body=document.createElement('div');body.className='park-sheet-body';sheet.append(body);
+    const note=document.createElement('p');note.className='park-note';
+    note.textContent=tr('パークに出せるのは8ひきまで。お気に入りが先に並びます。','Up to 8 dogs at a time. Favorites come first.');
+    body.append(note);
+    for(const i of all){
+      const row=document.createElement('div');row.className='park-pet';
+      const label=document.createElement('label');label.className='park-pet-name';
+      const box=document.createElement('input');box.type='checkbox';box.checked=save.park[i]!==false;
+      box.onchange=()=>{save.park[i]=box.checked;persist();refresh();};
+      label.append(box,document.createTextNode(' '+name(i)));
+      const nickname=document.createElement('input');nickname.type='text';nickname.maxLength=28;
+      nickname.placeholder=tr('名前をつける','Name your dog');nickname.setAttribute('aria-label',name(i)+' · '+nickname.placeholder);
+      nickname.value=typeof save.park['name-'+i]==='string'?save.park['name-'+i]:'';
+      nickname.onchange=()=>{save.park['name-'+i]=nickname.value.trim();persist();refresh();};
+      const favorite=document.createElement('button');
+      favorite.type='button';favorite.className='secondary';
+      favorite.onclick=()=>{
+        save.park['fav-'+i]=!save.park['fav-'+i];
+        persist();
+        writeFavorite();
+        refresh();
+      };
+      function writeFavorite(){
+        const marked=Boolean(save.park['fav-'+i]);
+        favorite.setAttribute('aria-pressed',String(marked));
+        favorite.textContent=(marked?'★ ':'☆ ')+tr('お気に入り','Favorite');
+      }
+      writeFavorite();
+      const posePicker=document.createElement('select');
+      posePicker.setAttribute('aria-label',name(i)+' '+tr('獲得ポーズを鑑賞','View collected poses'));
+      posePicker.add(new Option(tr('いつもの動き','Park activities'),''));
+      const collected=[...new Set(stages.filter(s=>s.dog===i&&save.clears[s.id]).map(s=>s.pose))];
+      for(const id of collected)posePicker.add(new Option(pose(id),String(id)));
+      posePicker.onchange=()=>{
+        if(posePicker.value==='')featuredPose.delete(i);else featuredPose.set(i,Number(posePicker.value));
+        refresh();
+      };
+      const activitySelect=document.createElement('select');
+      activitySelect.setAttribute('aria-label',name(i)+' '+tr('パークでの動き','Activity in the park'));
+      PARK_ACTIVITIES.forEach((a,index)=>activitySelect.add(new Option(l(a.slice(1)),String(index))));
+      activitySelect.value=String(activity.get(i)||0);
+      activitySelect.onchange=()=>{
+        activity.set(i,Number(activitySelect.value));
+        refresh();
+        status.textContent=parkName(i)+' · '+activityLabel(activityOf(i));
+      };
+      row.append(label,nickname);
+      const tools=document.createElement('div');tools.className='park-pet-tools';
+      tools.append(favorite,activitySelect,posePicker);
+      const coats=[...new Map(stages.filter(s=>s.dog===i&&save.clears[s.id]).map(s=>[s.coat,coatName(s)]))];
+      if(coats.length>1){
+        const select=document.createElement('select');
+        select.setAttribute('aria-label',name(i)+' '+tr('毛色','Coat'));
+        coats.forEach(([value,title2])=>select.add(new Option(title2,value)));
+        select.value=save.park['coat-'+i]||coats[0][0];
+        select.onchange=()=>{save.park['coat-'+i]=select.value;persist();refresh();};
+        tools.append(select);
+      }
+      row.append(tools);
+      body.append(row);
+    }
+    const decorPanel=document.createElement('details');decorPanel.className='park-decor';
+    const decorSummary=document.createElement('summary');decorSummary.textContent=tr('パークの装飾','Park decorations');
+    decorPanel.append(decorSummary);
+    for(const [id,icon,ja,en,earned] of decorationsList()){
+      const row=document.createElement('label');row.className='park-decor-row';
+      row.append(document.createTextNode(icon+' '+tr(ja,en)));
+      const select=document.createElement('select');select.setAttribute('aria-label',tr(ja,en));
+      const values=earned?[['off',tr('しまう','Store away')],['left',tr('左','Left')],['center',tr('中央','Center')],['right',tr('右','Right')]]:[['off',tr('未獲得','Locked')]];
+      values.forEach(([value,label2])=>select.add(new Option(label2,value)));
+      select.disabled=!earned;
+      select.value=earned?(save.park['decor-'+id]||(id==='flower'?'right':'off')):'off';
+      select.onchange=()=>{save.park['decor-'+id]=select.value;persist();refresh();};
+      row.append(select);
+      decorPanel.append(row);
+    }
+    body.append(decorPanel);
+  }
+  function decorationsList(){
+    return [
+      ['flower','✿','花壇','Flower bed',unlocked(0)],
+      ['tree','🌳','木','Tree',all.length>=2],
+      ['bench','▰','ベンチ','Bench',all.length>=4],
+      ['pond','◉','池','Pond',Object.values(save.solutions).some(list=>Array.isArray(list)&&list.length)],
+      ['house','⌂','ドッグハウス','Doghouse',all.length>=6],
+      ['fence','▤','フェンス','Fence',all.length>=2],
+      ['playset','⛛','遊具','Play equipment',all.length>=3]
+    ];
+  }
+  buildSheet();
+  head();
+
+  if(!all.length){
+    const card=section.querySelector('.park-empty-card');
+    card.querySelector('strong').textContent=tr('まだ犬がいません','No dogs yet');
+    card.querySelector('span').textContent=tr('クリアした犬がここに遊びに来ます。','Dogs you discover come here to play.');
+    const play=card.querySelector('button');
+    play.textContent=tr('柴犬であそぶ','Play Shiba Inu');
+    play.onclick=()=>start(stageFor(0,0));
+  }
+
+  const host=$('parkStage');
+  if(window.DogPark3D&&host){
+    try{
+      parkApi=DogPark3D.mount(host,{
+        tr:tr,
+        reduceMotion:Boolean(save.settings.motion),
+        dogs:shownIds().map(entryFor),
+        decor:decorMap(),
+        onSelect:id=>{
+          const i=Number(id);
+          status.textContent=parkName(i)+' · '+activityLabel(activityOf(i));
+        },
+        onOpenBook:id=>show('book-dog',Number(id)),
+        onOpenPoses:id=>show('collection-dog',Number(id))
+      });
+    }catch(error){
+      parkApi=null;
+      window.__parkError=String(error&&error.stack||error);
+    }
+    if(!parkApi)host.innerHTML='<div class="park-fallback">'+tr('この端末では3Dパークを表示できません。','This device cannot show the 3D park.')+'</div>';
+  }else if(host){
+    host.innerHTML='<div class="park-fallback">'+tr('この端末では3Dパークを表示できません。','This device cannot show the 3D park.')+'</div>';
+  }
+  head();
+}
+
 function renderTransfer(parent){
   const panel=document.createElement('details');panel.className='sheet';
   const summary=document.createElement('summary');summary.textContent=tr('セーブデータの移行','Move saved progress');panel.append(summary);

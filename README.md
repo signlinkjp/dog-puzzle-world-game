@@ -1,6 +1,6 @@
-# PENTO DOGS — 現行 Build 12（1.0.1 中級解放＋ページ化）
+# PENTO DOGS — 現行 Build 13（1.0.2 わんこパーク3D化）
 
-出荷対象は Version `1.0.1` / Build `12`（`CURRENT_PROJECT_VERSION = 12`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.0`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
+出荷対象は Version `1.0.2` / Build `13`（`CURRENT_PROJECT_VERSION = 13`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.2`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
 
 ## 内容（No.014〜No.021 の積み上げ）
 
@@ -13,7 +13,7 @@
 - Proは買い切り（`jp.signlink.DogPuzzleWorld.pro`）。権限はStoreKit 2の検証済み非消耗型取引だけを根拠にし、セーブデータからの付与はできません。起動時は同期せず、購入・復元・更新はPro画面から実行します。
 - 起動オープニングは T-maks / 犬 / ロゴ（No.008）に柴犬の写真を重ねる形（No.017）。1ドキュメント1回・3.8秒・スキップ可、視差効果を減らす設定では静止。
 - アイコンは No.021 のコーギー×カラフルピース（`downloads/dog-puzzle-icon-2.png`）から、iOS `AppIcon` 1024×1024 不透明RGB、PWA `icon-192.png` / `icon-512.png`、ヘッダー用 `icon.svg`（192px PNG埋め込み）、起動画面 `LaunchMark`（角丸240px）を生成。
-- サムネイルは遅延読み込みで、読み込みに失敗したときだけ従来のイラストへ戻ります。キャッシュ世代は `fix021`。
+- サムネイルは遅延読み込みで、読み込みに失敗したときだけ従来のイラストへ戻ります。キャッシュ世代は `fix023`（3Dパークの `three.min.js` / `park3d.js` を含む）。
 
 ## Pro境目の監査（Build 9）
 
@@ -26,6 +26,10 @@
 | 履歴盤面（復元用） | 20 | 30 | 50（無料/Proに不算入） |
 
 無料犬種は5ポーズを持ち、EASY/NORMAL（pose 0・1と毛色違い）だけ無料、HARD以上（pose 2〜4）はPro。Pro犬種は3ポーズすべてPro。無料側にPro犬種・HARD以上・犬型ペントミノは1件も混ざらず、Pro側は「Pro犬種 or HARD以上 or 犬型ペントミノ」のいずれかで説明できます。この不変条件は `tests/pento-dogs-contract.cjs` で固定しています。
+
+## 1.0.2 の3Dわんこパーク（Build 13）
+
+下部ナビの「わんこパーク」を、2Dのタイル一覧から **Three.js の立体ドッグラン**へ置き換えました（PENTO BIRDS の島と同じ作り）。柵と門のある芝生、小道、池と水飲み場、ベンチの木陰、ドッグハウス、アジリティ、丘と林、遠景の山並みを一枚の地形として持ち、犬はアプリのピクセルモザイクをそのまま板ポリで立たせています（接地影・切り抜き影・輪郭つき）。最初の4匹はランで、残りは各エリアに1匹ずつ暮らし、おすわり／おさんぽ／走る／おひるねで動きます。タップで吹き出しとカード（代表写真・図鑑・獲得ポーズ）、エリアチップ6つでカメラが飛び、1本指で旋回・2本指で移動とズーム。従来の「犬を選ぶ」（出す/出さない・名前・お気に入り・毛色・獲得ポーズ）と装飾の配置はそのまま、パークでの動きも選べるようになりました。詳細は [docs/no023-3d-park.md](docs/no023-3d-park.md)。**公開中が `1.0.1` のため、次の TestFlight は `1.0.2`（Build 13）** です。
 
 ## 1.0.1 の一覧ページ化（Build 12）
 
@@ -54,6 +58,7 @@ node --test tests/*.cjs                          # 6件（guide-render / easy-ne
 node scripts/locale-audit.cjs --strict           # 711キー・12言語
 python3 tests/no015-assets.py                    # 412定義 / 200 WebP / 100写真 / 243アイコン
 python3 scripts/sync-ios.py && python3 scripts/check-delivery.py
+python3 tests/park3d-browser.py                 # 3Dパーク：往復・犬タップ・図鑑連動・12言語×3サイズ
 python3 tests/no015-browser.py                   # 576画面・オフライン200枚
 python3 tests/release-browser.py                 # 468画面・Pro購入/復元・色判定
 python3 tests/no019-browser.py                   # ヒント切替・576画面

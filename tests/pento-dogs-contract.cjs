@@ -1,5 +1,5 @@
 'use strict';
-// PENTO DOGS Build 11 (1.0.1) release contract: one real photo per breed, real-photo quiz,
+// PENTO DOGS Build 13 (1.0.2) release contract: one real photo per breed, real-photo quiz,
 // share on home and on the clear result, a collapsed tray that swipes sideways and an
 // expanded tray that scrolls down, and the Pro line.
 const assert = require('node:assert/strict');
@@ -21,8 +21,8 @@ assert.deepEqual(manifest.icons.map(icon => icon.src), ['icon-192.png', 'icon-51
 assert.match(read('ios/DogPuzzleWorld/Info.plist'), /<key>CFBundleDisplayName<\/key><string>PENTO DOGS<\/string>/);
 assert.match(read('dist/explore.js'), /textContent='PENTO DOGS'/);
 assert.match(read('dist/native.js'), /const appName='PENTO DOGS'/);
-assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 12;/);
-assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /MARKETING_VERSION = 1\.0\.1;/);
+assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 13;/);
+assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /MARKETING_VERSION = 1\.0\.2;/);
 for (const size of [192, 512]) {
   const png = fs.readFileSync(path.join(root, `dist/icon-${size}.png`));
   assert.equal(png.readUInt32BE(16), size);

@@ -226,11 +226,13 @@ function card(parent,stage,locked,title,sub,callback,bookPreview=false,illustrat
   }
 }
 function show(next,dog=pageDog) {
+  if(window.DogPark3D)DogPark3D.unmount();
   if(observer) observer.disconnect();
   if(game?.drag){if(game.drag.frame)cancelAnimationFrame(game.drag.frame);game.drag.ghost?.remove();}
   const enteringPro=next==='pro'&&page!=='pro';
   game=null; page=next; pageDog=dog;
   document.body.classList.toggle('playing',next==='game');
+  document.body.classList.toggle('park-mode',next==='park');
   app.replaceChildren();setNav();settingsStyle();window.scrollTo(0,0);
   if(next==='pro'){renderPro();if(enteringPro&&window.DOG_NATIVE&&!proState.busy&&!proState.entitled&&!proState.price)nativeMessage('proStatus');} else if(next==='intermediate'){renderIntermediate();} else if(next==='map-country'){renderCountry(dog);} else if(next==='pent-album'){solutionAlbum(challenges[dog]);} else if(next==='map'||next==='map-region'){renderMap(next==='map-region'?dog:null);} else if(next==='badges'){renderBadges();} else if(next==='challenge'){renderNoHint();} else if(next==='park'){ renderPark(); } else if(next==='pent'){renderChallenge();} else if(next==='home') {
     app.innerHTML='<section class="hero"><div><h1>'+tr('パズルで<br>犬に会おう！','Piece by piece,<br>meet the dogs!')+'</h1><p>'+(tr('犬種','Dogs')+' '+breeds.length+' · '+tr('犬パズル','Dog puzzles')+' '+catalogStages.length)+'</p></div><div class="hero-art"><canvas aria-hidden="true"></canvas></div></section><div class="grid tiles section"></div>';

@@ -126,3 +126,86 @@
 /* The result card can exceed a short phone screen; keep its buttons reachable. */
 #celebrate{max-height:calc(100dvh - 24px);overflow-y:auto}
 .pager{justify-content:center;gap:10px;margin:12px 0;flex-wrap:nowrap}.pager strong{font-variant-numeric:tabular-nums}.pager-count{color:var(--muted)}
+
+/* ============================================================
+   No.023 — the 3D dog run (Three.js). The park takes the whole
+   screen like PENTO BIRDS' island: header and bottom nav step
+   aside, the HUD floats over the canvas, and the dog sheet
+   slides up from the bottom when it is needed.
+   ============================================================ */
+body.park-mode{overflow:hidden;background:#8ec96a;overscroll-behavior:none}
+body.park-mode .top,body.park-mode #nav{display:none}
+body.park-mode main{max-width:none;margin:0;padding:0}
+.park{position:fixed;inset:0;z-index:30;overflow:hidden;background:#8ec96a;-webkit-user-select:none;user-select:none}
+.park3d{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#a9d7ee,#dff0d6 58%,#79b45c)}
+.park3d-canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
+.park-fallback{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;color:#2c4a35;background:#e7f0da}
+.park-top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:flex-start;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 11px 24px;background:linear-gradient(#22402ccc,#22402c00);color:#fff;pointer-events:none}
+.park-top button{pointer-events:auto}
+.park-back,.park-zoom button{background:#ffffff2e;border:1.5px solid #ffffff70;color:#fff;border-radius:14px;min-width:46px;min-height:46px;padding:0 12px;font-size:1.05rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 3px 10px #0a2416aa}
+.park-title{flex:1;min-width:0;display:grid;gap:1px;padding-top:3px;text-shadow:0 2px 8px #102415cc}
+.park-title strong{font-size:1.05rem;line-height:1.2}
+.park-title span{font-size:.74rem;opacity:.92}
+.park-zoom{display:flex;gap:6px}
+.park-bottom{position:absolute;left:0;right:0;bottom:0;z-index:10;display:grid;gap:7px;padding:24px 11px calc(env(safe-area-inset-bottom,0px) + 9px);background:linear-gradient(#22402c00,#22402cdb 44%)}
+.park-status{justify-self:center;max-width:100%;padding:6px 12px;border-radius:12px;background:#21402fd9;color:#f2f8e8;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.park-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.park-chips::-webkit-scrollbar{display:none}
+.park-chips button{flex:0 0 auto;padding:7px 12px;min-height:38px;border-radius:999px;border:1.5px solid #ffffff59;background:#21402fb8;color:#e8f2d9;font-size:.76rem;font-weight:700;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.park-chips button[aria-pressed=true]{background:#ffe27c;color:#5b4310;border-color:#fff8dc}
+.park-tools{display:flex;flex-wrap:wrap;gap:6px}
+.park-tools button{flex:1 1 auto;min-height:40px;padding:6px 10px;border-radius:13px;border:1.5px solid #ffffff59;background:#21402fcc;color:#eaf4dc;font-size:.76rem;font-weight:700}
+.park-tools button[aria-pressed=true]{background:#ffe27c;color:#5b4310;border-color:#fff8dc}
+.park-tools button:disabled{opacity:.45}
+.park-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 148px);transform:translateX(-50%);z-index:11;max-width:88%;padding:9px 14px;border-radius:14px;background:#21402fd9;color:#f4f9ea;font-size:.76rem;text-align:center;transition:opacity .6s ease;pointer-events:none;box-shadow:0 8px 22px #0a241699}
+.park-hint.fade{opacity:0}
+.park-empty-card{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:12;display:grid;gap:9px;justify-items:center;width:min(92%,340px);padding:20px;border-radius:20px;background:#fffdf4f2;color:#2c4a35;text-align:center;box-shadow:0 14px 34px #0a241666}
+.park-empty-card strong{font-size:.95rem;line-height:1.35}
+.park-empty-card span{font-size:.8rem;color:#4c6b58;line-height:1.5}
+.park-empty-card button{background:#326d60;color:#fff;padding:10px 18px}
+
+/* the bottom sheet that chooses dogs and decorations */
+.park-sheet{position:absolute;left:0;right:0;bottom:0;z-index:16;display:flex;flex-direction:column;max-height:min(72dvh,560px);border-radius:22px 22px 0 0;background:#fffdf6f7;color:#2c4a35;box-shadow:0 -12px 34px #0a241666;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:park-sheet-in .24s cubic-bezier(.2,.9,.3,1)}
+.park-sheet[hidden]{display:none}
+@keyframes park-sheet-in{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.park-sheet-bar{display:flex;align-items:center;gap:8px;padding:12px 13px 6px}
+.park-sheet-bar strong{margin-right:auto;font-size:.95rem}
+.park-sheet-bar button{min-height:38px;padding:6px 14px;background:#e4eed7;border:1px solid #cadcbb;border-radius:12px;font-size:.78rem}
+.park-sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 13px calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;gap:9px}
+.park-note{font-size:.74rem;color:#5d6f60}
+.park-pet{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:9px 10px;border-radius:14px;background:#f3f7ea;border:1px solid #e0e9d3}
+.park-pet-name{display:flex;align-items:center;gap:7px;font-weight:700;font-size:.84rem;min-width:0}
+.park-pet-name input{width:22px;height:22px;flex:none;accent-color:#326d60}
+.park-pet input[type=text]{width:100%;min-height:38px;padding:6px 10px;border-radius:11px;border:1px solid #cfdcc2;background:#fff;font:inherit;font-size:.8rem;color:inherit}
+.park-pet-tools{display:flex;flex-wrap:wrap;gap:6px}
+.park-pet-tools button{min-height:38px;padding:5px 12px;border-radius:11px;border:1px solid #cfdcc2;background:#fff;font-size:.76rem}
+.park-pet-tools button[aria-pressed=true]{background:#ffe27c;border-color:#e2c65c}
+.park-pet-tools select{min-height:38px;padding:4px 8px;border-radius:11px;border:1px solid #cfdcc2;background:#fff;font:inherit;font-size:.76rem;color:inherit;max-width:100%}
+.park-decor{padding:8px 10px;border-radius:14px;background:#f3f7ea;border:1px solid #e0e9d3}
+.park-decor summary{cursor:pointer;font-weight:700;font-size:.84rem}
+.park-decor-row{display:flex;align-items:center;gap:8px;font-size:.8rem;margin-top:8px;flex-wrap:wrap}
+.park-decor-row select{margin-left:auto;min-height:36px;padding:4px 8px;border-radius:10px;border:1px solid #cfdcc2;background:#fff;font:inherit;font-size:.76rem;color:inherit}
+
+/* 3D labels, bubbles and the dog card */
+.p3-pin{position:absolute;z-index:11;transform:translate(-50%,-50%);min-height:0;display:inline-flex;align-items:baseline;gap:5px;padding:4px 10px;border-radius:999px;border:2px solid #fff;background:#ffffffd9;color:#2c4a35;font-weight:700;font-size:.7rem;line-height:1.15;white-space:nowrap;box-shadow:0 6px 16px #0a24164d;transition:opacity .25s ease;cursor:pointer}
+.d3-label{position:absolute;z-index:12;transform:translate(-50%,0);min-height:0;padding:1px 7px;border-radius:999px;border:1px solid #ffffffcc;background:#fffdf3f0;color:#2c4a35;font-size:.58rem;font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 2px 8px #0a24162e;transition:opacity .2s ease;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.p3-bubble{position:absolute;z-index:13;transform:translate(-50%,-100%);pointer-events:none;display:grid;gap:1px;max-width:min(74vw,260px);padding:7px 12px;border-radius:14px;background:#fffdf3f5;color:#2c4a35;text-align:center;box-shadow:0 10px 24px #0a241659;transition:opacity .18s ease}
+.p3-bubble[hidden]{display:none}
+.p3-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#fffdf3f5;border-bottom:0}
+.p3-bubble b{font-size:.8rem;line-height:1.25}
+.p3-bubble em{font-style:normal;font-size:.7rem;line-height:1.3;color:#5d7a63}
+.p3-card{position:absolute;left:9px;right:9px;bottom:calc(env(safe-area-inset-bottom,0px) + 146px);z-index:15;display:block;padding:10px 9px 11px;border-radius:20px;background:#fffdf6f7;color:#2c4a35;box-shadow:0 18px 40px #0a2416b0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:park-sheet-in .24s cubic-bezier(.2,.9,.3,1)}
+.p3-card[hidden]{display:none}
+.p3-card-close{position:absolute;top:5px;right:5px;width:34px;height:34px;min-height:34px;border:0;border-radius:50%;background:#e9efdd;color:#3b5a42;font-size:1.05rem;line-height:1}
+.p3-card-body{display:flex;gap:10px;align-items:center}
+.p3-card-photo{width:74px;height:74px;flex:0 0 74px;object-fit:cover;border-radius:13px;background:#e2ebd5}
+.p3-card-text{display:grid;gap:2px;min-width:0;flex:1}
+.p3-card-text small{font-size:.62rem;letter-spacing:.04em;color:#69806c}
+.p3-card-text strong{font-size:.95rem;line-height:1.2}
+.p3-card-text p{margin:0;font-size:.74rem;line-height:1.35;color:#456449}
+.p3-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.p3-card-text button{padding:6px 12px;min-height:36px;border:1.5px solid #326d60;border-radius:999px;background:#326d60;color:#fff;font-size:.72rem;font-weight:700;white-space:nowrap}
+.p3-card-text button.p3-card-poses{background:#fff;color:#326d60}
+.p3-card-hint{font-size:.62rem;color:#83988a}
+@media(min-width:820px){.p3-card{left:auto;right:16px;width:330px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}.park-sheet{left:50%;right:auto;transform:translateX(-50%);width:min(520px,92vw);border-radius:22px}}
+@media(prefers-reduced-motion:reduce){.park-sheet,.p3-card{animation:none}}

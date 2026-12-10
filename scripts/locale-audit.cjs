@@ -7,7 +7,7 @@ const catalog=vm.runInContext('translations',context);
 const keys=new Set();
 const fields=['name','country','size','coat','trait','history','fact','work','ears','tail','hair'];
 for(const breed of context.window.BREEDS)for(const field of fields)keys.add(breed[field][1]);
-for(const path of ['dist/game.js','dist/world.js','dist/explore.js','dist/native.js']){
+for(const path of ['dist/game.js','dist/world.js','dist/explore.js','dist/native.js','dist/park3d.js']){
   const code=fs.readFileSync(path,'utf8');
   for(const matches of code.matchAll(/'([^'\n]*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}][^'\n]*)'\s*,\s*'([^'\n]+)'/gu))keys.add(matches[2]);
 }
