@@ -5,14 +5,14 @@
   "overflow": [],
   "proStandingRewards": 81,
   "heapBytes": {
-    "usedSize": 23382980,
-    "totalSize": 34357248,
-    "embedderHeapUsedSize": 81292600,
-    "backingStorageSize": 9715239
+    "usedSize": 32458548,
+    "totalSize": 96747520,
+    "embedderHeapUsedSize": 49440800,
+    "backingStorageSize": 18094099
   },
   "offlineImageLoad": {
     "decoded": 200,
-    "elapsedMs": 1131
+    "elapsedMs": 983
   },
   "pageErrors": []
 }

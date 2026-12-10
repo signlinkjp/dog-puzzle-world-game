@@ -1,10 +1,10 @@
-# PENTO DOGS — 現行 Build 13（1.0.2 わんこパーク3D化）
+# PENTO DOGS — 現行 Build 14（1.0.2 5段階15ピース＋わんこパーク3D）
 
-出荷対象は Version `1.0.2` / Build `13`（`CURRENT_PROJECT_VERSION = 13`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.2`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
+出荷対象は Version `1.0.2` / Build `14`（`CURRENT_PROJECT_VERSION = 14`）。Bundle ID `jp.signlink.DogPuzzleWorld`、Team `TGBNH8WJV6`、`CODE_SIGN_STYLE = Automatic`、`MARKETING_VERSION = 1.0.2`、`ITSAppUsesNonExemptEncryption = false` は本番設定のまま維持し、`AppIcon`・`Info.plist`・`PrivacyInfo.xcprivacy`・`LaunchScreen.storyboard` も本番版を使います。アプリ表示名・UIタイトル・共有文言・PWA名はすべて **PENTO DOGS**（12言語共通のブランド名、サブタイトルと説明で犬パズルの意味を補います）。
 
 ## 内容（No.014〜No.021 の積み上げ）
 
-- 犬種100（無料19＋Pro 81）。犬ステージ定義396（現行カタログ346＋履歴50）と純ペントミノ16で、盤面定義は合計412。現行カタログの内訳は **無料50盤面**（無料19犬種のEASY/NORMAL 46＋毛色違い8を含む・純ペントミノ長方形4）と **Pro 312盤面**（Pro犬種300＋犬型ペントミノ12）。履歴50盤面はセーブ復元用に保持し、無料/Proのどちらにも数えません。
+- 犬種100（無料19＋Pro 81）。犬ステージ定義558（現行カタログ508＝100犬種×5段階＋毛色違い8、履歴50）と純ペントミノ16で、盤面定義は合計574。現行カタログの内訳は **無料107盤面**（無料19犬種の5段階95＋毛色違い8＋純ペントミノ長方形4）と **Pro 417盤面**（Pro犬種81×5＋犬型ペントミノ12）。履歴50盤面はセーブ復元用に保持し、無料/Proのどちらにも数えません。
 - **写真は100犬種 × 1枚（代表写真）だけ**。クラシック立ち姿（pose 1）を代表とし、WebPはフル1024px＋サムネイル320pxの計200ファイル。旧ポーズ別・毛色別の重複134枚（268ファイル・9.50MB）を削除し、図鑑一覧・図鑑詳細・クリア演出・クイズはすべて同じ代表写真を使います。対応表は `docs/no021/representative-photos.csv`。
 - **クイズはリアル写真出題**。シルエット問題を廃止し、全問で犬種の代表写真を表示（正解が名前の問題では写真のaltを「犬の写真」にして答えを隠す）。出題は名前・原産国・国旗・毛色・特徴・仕事・耳・しっぽ・歴史・体格区分の10種類で、回答後に図鑑の豆知識と「図鑑で見る」を表示します。
 - **シェア**：ホームのシェアタイルとクリア結果画面の「結果をシェア」。iOSは `shareApp`（ネイティブ共有シート）、Webは `navigator.share`、非対応環境はクリップボード／手動コピーのダイアログへフォールバック。文言は `PENTO DOGS`＋結果（犬種・ポーズ・難易度）で、12言語のUIラベルに対応。
@@ -26,6 +26,12 @@
 | 履歴盤面（復元用） | 20 | 30 | 50（無料/Proに不算入） |
 
 無料犬種は5ポーズを持ち、EASY/NORMAL（pose 0・1と毛色違い）だけ無料、HARD以上（pose 2〜4）はPro。Pro犬種は3ポーズすべてPro。無料側にPro犬種・HARD以上・犬型ペントミノは1件も混ざらず、Pro側は「Pro犬種 or HARD以上 or 犬型ペントミノ」のいずれかで説明できます。この不変条件は `tests/pento-dogs-contract.cjs` で固定しています。
+
+## 1.0.2 の5段階（Build 14）
+
+全100犬種を **EASY 4 / NORMAL 7 / HARD 10 / EXPERT 12 / MASTER 15** ピースの5段階に揃えました（500面＋毛色違い8＋履歴50＋純ペンタ16）。ピースは盤面を過不足なく覆う連結ポリオミノで、解は生成した分割そのものです。**EXPERT（12ピース）をクリアすると、その犬がわんこパークに遊びに来ます**（1.0.1以前に獲得済みの犬はそのまま残ります）。生成は `scripts/build-five-tiers.cjs`、検証は `scripts/verify-five-tiers.cjs` と `tests/five-tiers-browser.py`。
+
+容量は、犬のピクセル画を `dist/art.js` にRLEでまとめて必要時にだけ展開し（`stage.image` は遅延デコード）、iOS側に残っていた旧ポーズ写真268枚（9.5MB）を削除しました。表示は変えていません。
 
 ## 1.0.2 の3Dわんこパーク（Build 13）
 
@@ -53,14 +59,15 @@
 ## 検証
 
 ```sh
-node test.cjs                                   # 412盤面・改訂0/1/2/3・旧セーブ復元
+node test.cjs                                   # 574盤面（5段階・最大15ピース）・改訂0/1/2/3・旧セーブ復元
 node --test tests/*.cjs                          # 6件（guide-render / easy-neutral / portrait-offline / portrait-release-gate / release-gates / pento-dogs-contract）
-node scripts/locale-audit.cjs --strict           # 711キー・12言語
-python3 tests/no015-assets.py                    # 412定義 / 200 WebP / 100写真 / 243アイコン
+node scripts/locale-audit.cjs --strict           # 733キー・12言語
+python3 tests/no015-assets.py                    # 574定義 / 200 WebP / 100写真 / 405段階（243絵柄）
 python3 scripts/sync-ios.py && python3 scripts/check-delivery.py
 python3 tests/park3d-browser.py                 # 3Dパーク：往復・犬タップ・図鑑連動・12言語×3サイズ
 python3 tests/no015-browser.py                   # 576画面・オフライン200枚
 python3 tests/release-browser.py                 # 468画面・Pro購入/復元・色判定
+python3 tests/five-tiers-browser.py               # 5段階（4/7/10/12/15）・EXPERTでパーク解放・3Dパーク
 python3 tests/no019-browser.py                   # ヒント切替・576画面
 python3 tests/no019-inline.py                    # 同じ検査のインライン版（模擬storage）
 python3 tests/no020-book-browser.py              # 図鑑代表写真100枚・未購入状態・72レイアウト

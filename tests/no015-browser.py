@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     results['proStandingRewards']=page.evaluate("""()=>{
         save.settings.motion=true;proState.entitled=true;
         let count=0;
-        for(const s of catalogStages.filter(s=>s.dog>=19&&s.pose===1)){
+        for(const s of catalogStages.filter(s=>s.dog>=19&&s.difficulty===1)){
           start(s);
           for(let i=0;i<s.solution.length;i++){
             const pts=s.solution[i][1];

@@ -1,14 +1,14 @@
 {
-  "definitions": 412,
-  "active": 362,
+  "definitions": 574,
+  "active": 524,
   "representatives": 100,
   "photoCount": 100,
   "webpCount": 200,
   "decodedRasters": 202,
-  "proIcons": 243,
+  "proIcons": 405,
   "duplicatePhotos": [],
   "similarPhotoPairs": [],
-  "webPayloadBytes": 14502762,
+  "webPayloadBytes": 12982349,
   "fullWebpBytes": 5757308,
   "thumbWebpBytes": 700278,
   "peakFullImageRgbaBytes": 4194304

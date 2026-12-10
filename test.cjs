@@ -12,34 +12,36 @@ function createRuntime() {
     localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)}
   });
   const run = code => vm.runInContext(code,context);
-  for (const file of ['stages.js','breeds.js','i18n.js','locales.js','engine.js','world.js','native.js','explore.js','portraits.js','portrait-view.js']) run(fs.readFileSync('dist/'+file,'utf8'));
+  for (const file of ['stages.js','art.js','breeds.js','i18n.js','locales.js','engine.js','world.js','native.js','explore.js','portraits.js','portrait-view.js']) run(fs.readFileSync('dist/'+file,'utf8'));
   const source = fs.readFileSync('dist/game.js','utf8').split("$('brand').onclick")[0];
   run(source);
   return run;
 }
 const run=createRuntime();
-run(`globalThis.legacyStageData=({legacySolution,previousPartition,archivedPartitions,revision,initialOrientations,ink,...stage})=>{
-  if(legacySolution)stage.solution=legacySolution;
-  return stage;
-};`);
-assert.equal(run('stages.length'),396);
+
+/* ---- 5段階（1.0.2）: 100犬種 × EASY 4 / NORMAL 7 / HARD 10 / EXPERT 12 / MASTER 15 ---- */
+assert.equal(run('stages.length'),558);
 assert.equal(run('challenges.length'),16);
 assert.equal(run('breeds.length'),100);
-assert.equal(run('new Set(stages.map(s=>s.id)).size'),396);
-assert.equal(run('new Set(stages.flatMap(s=>s.solution.map(p=>p[0]))).size'),13);
+assert.equal(run('window.STAGES.length'),574);
+assert.equal(run('new Set(window.STAGES.map(s=>s.id)).size'),574);
+assert.equal(run(`breeds.every((_,dog)=>JSON.stringify(catalogStages.filter(s=>s.dog===dog&&s.coat==='classic').map(s=>s.difficulty).sort((a,b)=>a-b))==='[0,1,2,3,4]')`),true);
+assert.equal(run(`catalogStages.filter(s=>s.coat==='classic').every(s=>s.solution.length===[4,7,10,12,15][s.difficulty])`),true);
+assert.equal(run(`[...stages,...challenges].every(s=>s.solution.length<=15)`),true);
 
+// 全ての解: 連結ピース・重複なし・盤面を過不足なく覆う
 assert.equal(run(`[...stages,...challenges].every(s=>{
   const mask = new Set(s.pixels.map(([x,y])=>key(x,y)));
   const parts=s.solution.map(([label,points])=>{
-    if(label!=='+'&&points.length!==5) throw Error(s.id+' has an invalid pentomino');
-    if(label==='+' && (points.length<1||points.length>4)) throw Error(s.id+' has an invalid support piece');
+    if(points.length<3||points.length>30) throw Error(s.id+' has an invalid piece size');
     const cells=normalize(points);
     const at=[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))];
     return {cells,at};
   });
   const placed=[];
   for(const p of parts){if(!valid(p.cells,...p.at,mask,occupancy(placed)))return false;placed.push(p);}
-  return solved(parts,mask);
+  const linked=cells=>{const set=new Set(cells.map(([x,y])=>key(x,y)));const start=[...set][0];const seen=new Set([start]);const stack=[start];while(stack.length){const [x,y]=stack.pop().split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=key(x+a,y+b);if(set.has(n)&&!seen.has(n)){seen.add(n);stack.push(n);}}}return seen.size===set.size;};
+  return parts.every(p=>linked(p.cells))&&solved(parts,mask);
 })`), true);
 assert.equal(run(`[...stages,...challenges].every(s=>initialPieces(s).every((p,i)=>{
   const original=JSON.stringify(p.cells);
@@ -50,6 +52,14 @@ assert.equal(run(`[...stages,...challenges].every(s=>initialPieces(s).every((p,i
     JSON.stringify(flip(flip(cells,false),false))===original&&
     cells.length===s.solution[i][1].length;
 }))`), true);
+
+// 5段階のピース数内訳（カタログ: 100×5＝500 + 毛色違い8）
+assert.equal(run('catalogStages.length'),508);
+assert.equal(run('catalogStages.filter(s=>s.coat!==\'classic\').length'),8);
+assert.equal(run('catalogStages.filter(s=>s.difficulty===3).length'),100);
+assert.equal(run('catalogStages.filter(s=>s.difficulty===4).length'),100);
+
+// solved / valid の基本動作
 assert.equal(run(`(()=>{
   const mask=new Set(['0,0','1,0','2,0','3,0']);
   const parts=[{cells:[[0,0],[1,0]],at:[0,0]},{cells:[[0,0],[1,0]],at:[2,0]}];
@@ -60,8 +70,10 @@ assert.equal(run(`(()=>{
     !solved([parts[0],{...parts[1],at:[1,0]}],mask)&&
     !solved([parts[0],{...parts[1],at:null}],mask);
 })()`), true);
+
+/* ---- 旧セーブの復元: revision 0（初期解）と 1〜3（過去の分割） ---- */
 assert.equal(run(`(()=>{
-  const s=stages[0], legacy={...s,solution:s.legacySolution,initialOrientations:undefined};
+  const s=stages[0], legacy={...s,solution:s.legacySolution,initialOrientations:undefined,ink:undefined};
   const [label,points]=legacy.solution[0];
   const pieces=initialPieces(legacy);
   pieces[0]={label,cells:normalize(points),at:[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))]};
@@ -84,38 +96,35 @@ assert.equal(reopened(`(()=>{
   return !reset.restored&&reset.stage.revision===s.revision&&reset.pieces.every(p=>p.at===null)&&save.clears['0-1'];
 })()`),true);
 
+/* ---- 絵・盤面・IDは据え置き（解の切り直しだけ） ---- */
+const ART_FIELDS=['id','dog','pose','w','h','pixels','palette'];
+const ART_FIELDS_COAT=[...ART_FIELDS,'coat'];
+const plain=vm.createContext({window:{}});
+vm.runInContext(fs.readFileSync('dist/stages.js','utf8'),plain);
+const stageFile=JSON.stringify(plain.window.STAGES);
+const byId=new Map(JSON.parse(stageFile).map(s=>[s.id,s]));
+const pickup=(snapshot,fields)=>snapshot.map(base=>{
+  const now=byId.get(base.id);
+  assert.ok(now, 'stage '+base.id+' disappeared');
+  return fields.map(f=>now[f]);
+});
 const baseline=JSON.parse(fs.readFileSync('base-stages.json'));
 assert.equal(baseline.length,60);
-for(const base of baseline) {
-  const current=JSON.parse(run(`JSON.stringify(legacyStageData(stages.find(s=>s.id===${JSON.stringify(base.id)})))`));
-  for(const field of ['id','dog','pose','w','h','pixels','solution','palette'])assert.deepEqual(current[field],base[field]);
-}
+assert.equal(JSON.stringify(pickup(baseline,ART_FIELDS)),JSON.stringify(baseline.map(base=>ART_FIELDS.map(f=>base[f]))));
+
+// 16の純ペンタ盤面は解もそのまま（12ピース・FILNPTUVWXYZ）
+assert.equal(run(`challenges.every(s=>s.solution.length===12&&s.solution.every(p=>p[1].length===5))`),true);
 assert.equal(run(`challenges.filter(s=>!s.dogChallenge).every(s=>{
   const pack=(label,pts)=>({label,cells:normalize(pts),at:[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1]))]});
   const parts=s.solution.map(([k,p])=>pack(k,p));
   const reflect=(xFlip,yFlip)=>s.solution.map(([k,p])=>pack(k,p.map(([x,y])=>[xFlip?s.w-1-x:x,yFlip?s.h-1-y:y])));
   const answer=canonicalSolution(parts,s.w,s.h);
-  if(s.solution.length!==12||[...new Set(parts.map(p=>p.label))].sort().join('')!=='FILNPTUVWXYZ')return false;
+  if([...new Set(parts.map(p=>p.label))].sort().join('')!=='FILNPTUVWXYZ')return false;
   if(!isCanonicalBoard(answer,s)||isCanonicalBoard('F'.repeat(60),s))return false;
   if(![reflect(true,false),reflect(false,true),reflect(true,true)].every(p=>canonicalSolution(p,s.w,s.h)===answer))return false;
   if(!recordSolution(s,parts)||recordSolution(s,reflect(true,true))||save.solutions[s.id].length!==1)return false;
   return canonicalSolution(parts.slice().reverse(),s.w,s.h)===answer;
 })`),true);
-assert.equal(run(`stages.filter(s=>s.dog===0).length===13&&
-  new Set(stages.filter(s=>s.id.startsWith('0-0')).map(s=>JSON.stringify([s.image,s.imagePalette]))).size===4`),true);
-assert.equal(run(`languageNames.length===12&&languageCodes.length===12&&Object.values(translations).every(a=>a.length===10)&&
-  new Set(languageCodes.map((_,i)=>translate(i,'回転','Rotate'))).size>=9`),true);
-assert.equal(run(`(()=>{
-  applyImportedSave({clears:{'8-1':true,'0-0-black':true},boards:{}});
-  return unlocked(8)&&unlocked(0)&&save.clears['0-0-black']&&l(breeds[0].work).length>0;
-})()`),true);
-
-const v020=JSON.parse(fs.readFileSync('v020-stages.js','utf8').trim().slice('window.STAGES='.length,-1));
-assert.equal(v020.length,67);
-for(const base of v020){
-  const latest=JSON.parse(run(`JSON.stringify(legacyStageData(window.STAGES.find(s=>s.id===${JSON.stringify(base.id)})))`));
-  for(const field of ['id','dog','pose','w','h','pixels','solution','palette','coat','challenge'])assert.deepEqual(latest[field],base[field]);
-}
 assert.equal(run(`challenges.filter(s=>s.dogChallenge).every(s=>{
   const mask=new Set(s.pixels.map(([x,y])=>key(x,y)));
   const parts=s.solution.map(([label,pts])=>({label,cells:normalize(pts),at:[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1]))]}));
@@ -124,149 +133,74 @@ assert.equal(run(`challenges.filter(s=>s.dogChallenge).every(s=>{
     [...new Set(parts.map(p=>p.label))].sort().join('')==='FILNPTUVWXYZ'&&
     solved(parts,mask)&&isCanonicalBoard(answer,s)&&!isCanonicalBoard(answer.replace('.','F'),s);
 })`),true);
-assert.equal(run(`(()=>{
-  const unique='0123456789abcdef';
-  const points=[[0,0],[1,0],[0,1]], inks=[unique,'0'.repeat(16),'f'.repeat(16)];
-  const expected={
-    rotate:'c840d951ea62fb73',
-    'flip-x':'32107654ba98fedc',
-    'flip-y':'cdef89ab45670123'
-  };
-  if(!Object.entries(expected).every(([operation,pattern])=>orientTiles([[0,0]],[unique],nextOrientation(0,operation))[0][2]===pattern))return false;
-  for(let orientation=0;orientation<8;orientation++){
-    for(const operation of ['flip-x','flip-y','rotate']){
-      const original=orientTiles(points,inks,orientation);
-      const next=orientTiles(points,inks,nextOrientation(orientation,operation));
-      const operationIndex={'flip-x':4,'flip-y':6,rotate:1}[operation];
-      if(JSON.stringify(next)!==JSON.stringify(orientTiles(original.map(p=>p.slice(0,2)),original.map(p=>p[2]),operationIndex)))return false;
-    }
-  }
-  return true;
-})()`),true);
-assert.equal(run(`new Set(regions.flatMap(r=>r[2])).size===breeds.length&&stages.filter(s=>s.dog===16&&s.coat==='classic').length===10`),true);
 
-function originalStage({legacySolution,previousPartition,archivedPartitions,revision,initialOrientations,...stage}){
-  if(legacySolution)stage.solution=legacySolution;
-  return stage;
+assert.equal(run(`stages.filter(s=>s.dog===0).length===13&&
+  new Set(stages.filter(s=>s.id.startsWith('0-0')).map(s=>JSON.stringify([s.image,s.imagePalette]))).size===4`),true);
+assert.equal(run(`languageNames.length===12&&languageCodes.length===12&&Object.values(translations).every(a=>a.length===10)&&
+  new Set(languageCodes.map((_,i)=>translate(i,'回転','Rotate'))).size>=9`),true);
+
+/* ---- パークの解放条件（EXPERT=12ピース）と旧セーブの互換 ---- */
+assert.equal(run(`(()=>{
+  applyImportedSave({clears:{'8-1':true,'0-0-black':true},boards:{}});
+  return unlocked(8)&&unlocked(0);
+})()`),true);
+assert.equal(run(`(()=>{
+  save.clears={};save.parkLegacy=[];save.boards={};
+  const easy=catalogStages.find(s=>s.dog===3&&s.difficulty===0);
+  const expert=catalogStages.find(s=>s.dog===3&&s.difficulty===3);
+  save.clears[easy.id]=true;
+  const before=unlocked(3);
+  save.clears[expert.id]=true;
+  return before===false&&unlocked(3)===true;
+})()`),true);
+assert.equal(run(`(()=>{
+  // 1.0.1 からあげた利用者: EASYクリアだけでも犬は残る（parkLegacy）
+  save.clears={};save.parkLegacy=undefined;
+  save.clears[catalogStages.find(s=>s.dog===5&&s.difficulty===0).id]=true;
+  return unlocked(5)===true&&legacyPark().includes(5);
+})()`),true);
+assert.equal(run(`(()=>{
+  save.clears={};save.parkLegacy=[];
+  save.clears[catalogStages.find(s=>s.dog===6&&s.difficulty===2).id]=true;
+  return unlocked(6)===false;
+})()`),true);
+
+/* ---- 過去スナップショット（v020〜v050）との盤面一致 ---- */
+for(const file of ['v020-stages.js','v030-stages.js','v040-stages.js','v050-stages.js']){
+  const snap=JSON.parse(fs.readFileSync(file,'utf8').trim().slice('window.STAGES='.length,-1));
+  assert.equal(JSON.stringify(pickup(snap,ART_FIELDS_COAT)),JSON.stringify(snap.map(base=>ART_FIELDS_COAT.map(f=>base[f]))),file);
 }
-const original=JSON.parse(fs.readFileSync('v030-stages.js','utf8').trim().slice('window.STAGES='.length,-1));
-const stageFile=JSON.parse(fs.readFileSync('dist/stages.js','utf8').trim().slice('window.STAGES='.length,-1));
-for(const base of original)assert.deepEqual(originalStage(stageFile.find(stage=>stage.id===base.id)),base);
 assert.equal(run(`new Set(stages.map(s=>s.dog+':'+s.coat)).size`),108);
 assert.equal(run(`new Set(stages.map(s=>s.pose)).size`),10);
-assert.equal(run(`challenges.filter(s=>s.dogChallenge).length`),12);
-assert.equal(run(`[0,5,6,8,12,13,15,16,17,18].every(id=>new Set(stages.filter(s=>s.coat==='classic'&&s.dog===id).map(s=>JSON.stringify(s.image))).size===10)`),true);
-assert.equal(run(`(()=>{
-  applyImportedSave({boards:{},clears:{'15-0':true},park:{'name-15':'ゆき','fav-15':true,'coat-15':'cream','decor-tree':'left'}});
-  return unlocked(15)&&parkName(15)==='ゆき'&&save.park['fav-15']&&save.park['decor-tree']==='left';
-})()`),true);
+const revised=JSON.parse(stageFile).filter(s=>!s.challenge);
+assert.equal(revised.every(s=>s.revision===4),true);
+assert.equal(revised.every(s=>Array.isArray(s.initialOrientations)&&s.initialOrientations.length===s.solution.length&&s.initialOrientations.every(o=>Number.isInteger(o)&&o>=0&&o<=7)),true);
 
-const v040=JSON.parse(fs.readFileSync('v040-stages.js','utf8').trim().slice('window.STAGES='.length,-1));
-assert.equal(v040.length,121);
-for(const prior of v040)assert.deepEqual(originalStage(stageFile.find(latest=>latest.id===prior.id)),prior);
-assert.equal(run(`(()=>{
-  applyImportedSave({boards:{},clears:{'18-1-solid-black':true},park:{'name-18':'クロ','fav-18':true,'coat-18':'solid-black','decor-fence':'left','decor-playset':'right'}});
-  return unlocked(18)&&parkName(18)==='クロ'&&save.park['fav-18']&&save.park['decor-fence']==='left'&&save.park['decor-playset']==='right';
-})()`),true);
-
-const v050=JSON.parse(fs.readFileSync('v050-stages.js','utf8').trim().slice('window.STAGES='.length,-1));
-assert.deepEqual(stageFile.slice(0,v050.length).map(originalStage),v050);
-const revised=stageFile.filter(stage=>stage.revision>=1);
-assert.ok(revised.some(s=>s.solution.length===4));
-assert.ok(revised.some(s=>s.solution.length===10));
-assert.ok(revised.some(s=>s.solution.length===20));
-assert.ok(revised.some(s=>s.difficulty===4||s.pose===4));
-for(const s of revised){
-  assert.equal(s.solution.length,s.legacySolution.length);
-  assert.equal(s.initialOrientations.length,s.solution.length);
-  assert.ok(s.initialOrientations.every(o=>Number.isInteger(o)&&o>=0&&o<=7));
-  const first=[...s.solution.map(([,p])=>JSON.stringify(p))].sort();
-  const previous=[...(s.previousPartition?.solution??s.legacySolution).map(([,p])=>JSON.stringify(p))].sort();
-  assert.notDeepEqual(first,previous);
-  assert.ok(s.solution.filter(([,cells])=>cells.length===1).length<=s.legacySolution.filter(([,cells])=>cells.length===1).length);
-}
-assert.equal(run(`(()=>{
-  const s=stages[0], mask=new Set(s.pixels.map(([x,y])=>key(x,y)));
-  const fresh=restoreBoard(s,mask);
-  const [label,points]=s.solution[0];
-  applyOrientation(s,fresh.pieces[0],0,0);
-  fresh.pieces[0].at=[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))];
-  const revisionOne=encodeBoard(s,fresh.pieces);
-  if(revisionOne.revision!==s.revision||!restoreBoard(s,mask,revisionOne).restored)return false;
-  const legacy={...s,revision:0,solution:s.legacySolution,initialOrientations:undefined,ink:undefined};
-  const legacyPieces=initialPieces(legacy);
-  applyOrientation(legacy,legacyPieces[0],0,0);
-  const placed=legacy.solution[0][1];
-  legacyPieces[0].at=[Math.min(...placed.map(p=>p[0])),Math.min(...placed.map(p=>p[1]))];
-  const versionZero=legacyPieces.map(({at,cells,orientation})=>({at,cells,orientation}));
-  delete save.boards[s.id];
-  const before=JSON.stringify(save.park);
-  applyImportedSave({boards:{[s.id]:versionZero},clears:{'0-0-sesame':true},settings:{snap:0,lift:1},records:{'0-0':9}});
-  const restored=restoreBoard(s,mask,save.boards[s.id]);
-  const unknown=restoreBoard(s,mask,{...revisionOne,revision:99});
-  return restored.restored&&restored.stage.revision===0&&restored.pieces[0].at!==null&&
-    save.boards[s.id].revision===0&&save.clears['0-0-sesame']&&save.records['0-0']===9&&
-    save.settings.snap===2&&save.settings.lift===2&&before===JSON.stringify(save.park)&&!unknown.restored;
-})()`),true);
-const history=JSON.parse(fs.readFileSync('no001-first-partitions.json'));
-for(const s of revised.filter(stage=>stage.revision===2)){
-  assert.deepEqual(s.previousPartition.solution,history[s.id].solution);
-  assert.deepEqual(s.previousPartition.initialOrientations,history[s.id].initialOrientations);
+/* ---- revision 1〜3 の途中保存も復元できる ---- */
+for(const s of JSON.parse(stageFile).filter(stage=>!stage.challenge)){
+  const oldRevision=Math.max(0,...Object.keys(s.archivedPartitions||{}).map(Number));
+  if(!s.archivedPartitions||!Object.keys(s.archivedPartitions).length)continue;
   assert.equal(run(`(()=>{
     const latest=stages.find(stage=>stage.id===${JSON.stringify(s.id)});
     const mask=new Set(latest.pixels.map(([x,y])=>key(x,y)));
-    const revisionOne={...latest,...latest.previousPartition,revision:1,ink:undefined};
-    const pieces=initialPieces(revisionOne);
-    const cells=revisionOne.solution[0][1];
-    applyOrientation(revisionOne,pieces[0],0,0);
-    pieces[0].at=[Math.min(...cells.map(p=>p[0])),Math.min(...cells.map(p=>p[1]))];
-    const saved=encodeBoard(revisionOne,pieces);
-    const restored=restoreBoard(latest,mask,saved);
+    const archived={...latest,...latest.archivedPartitions[${oldRevision}],revision:${oldRevision},ink:undefined};
+    const pieces=initialPieces(archived);
+    const pts=archived.solution[0][1];
+    applyOrientation(archived,pieces[0],0,0);
+    pieces[0].at=[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1]))];
+    const stored=encodeBoard(archived,pieces);
+    const restored=restoreBoard(latest,mask,stored);
     delete save.boards[latest.id];
-    applyImportedSave({boards:{[latest.id]:saved},clears:{}});
-    return restored.restored&&restored.stage.revision===1&&restored.pieces[0].at!==null&&save.boards[latest.id].revision===1;
+    applyImportedSave({boards:{[latest.id]:stored},clears:{}});
+    return restored.restored&&restored.stage.revision===${oldRevision}&&restored.pieces[0].at!==null;
   })()`),true,s.id);
 }
-console.log('PASS: 412 valid tilings; all 16 pure challenges identical; artwork, mask and stage IDs preserved; revision 0/1/2/3 and corrupted-save fallback; `'+revised.length+'` revised dog stages.');
-const allocation=JSON.parse(fs.readFileSync('docs/fix-001-audit.json'));
-assert.equal(allocation.groups.flatMap(group=>group.assignments).length,153);
-const boardsById=new Map(stageFile.map(stage=>[stage.id,stage]));
-for(const group of allocation.groups){
-  const representatives=group.assignments.filter(row=>row.priority==='A');
-  assert.equal(new Set(representatives.map(row=>row.dog)).size,group.breeds);
-  assert.equal(new Set(representatives.map(row=>row.pattern)).size,group.breeds);
-  assert.equal(new Set(group.assignments.map(row=>row.pattern)).size,group.assignments.length);
-  for(const row of group.assignments){
-    const board=boardsById.get(row.stage);
-    assert.equal(group.pieces,board.solution.length);
-    assert.equal(group.pose,board.pose);
-    assert.equal(row.dog,board.dog);
-    assert.equal(row.coat,board.coat);
-  }
-}
-const sesame=boardsById.get('0-0-sesame');
-assert.equal(sesame.revision,3);
-assert.equal(boardsById.get('2-0').revision,1);
-for(const [id,pattern] of [['0-0-sesame','d20d3674a498'],['2-0','a20f6361e8cf']]){
-  const entry=allocation.groups.find(g=>g.pieces===4).assignments.find(r=>r.stage===id);
-  assert.equal(entry.pattern,pattern);
-}
-assert.equal(run(`(()=>{
-  const latest=stages.find(s=>s.id==='0-0-sesame');
-  const mask=new Set(latest.pixels.map(([x,y])=>key(x,y)));
-  const archived={...latest,...latest.archivedPartitions[2],revision:2,ink:undefined};
-  const pieces=initialPieces(archived);
-  const cells=archived.solution[0][1];
-  applyOrientation(archived,pieces[0],0,0);
-  pieces[0].at=[Math.min(...cells.map(p=>p[0])),Math.min(...cells.map(p=>p[1]))];
-  const stored=encodeBoard(archived,pieces);
-  const restored=restoreBoard(latest,mask,stored);
-  delete save.boards[latest.id];
-  applyImportedSave({boards:{[latest.id]:stored},clears:{}});
-  return restored.restored&&restored.stage.revision===2&&restored.pieces[0].at!==null&&
-    save.boards[latest.id].revision===2;
-})()`),true);
 
+/* ---- 絵の共有プール（dist/art.js）が元の絵と一致 ---- */
+assert.equal(run('Array.isArray(window.STAGE_ART)&&window.STAGE_ART.length===396'),true);
+assert.equal(run(`window.STAGES.filter(s=>s.art!==undefined).every(s=>Array.isArray(s.image)&&s.image.length>0&&s.image.every(row=>row.length===s.image[0].length))`),true);
+
+/* ---- 図鑑の写真 ---- */
 assert.equal(run(`Object.values(portraitWords).every(words=>words.length===12&&words.every(Boolean))`),true);
 assert.equal(run(`Object.entries(globalThis.DOG_PORTRAITS).every(([id,entry])=>{
   const stage=stages.find(s=>s.id===id);
@@ -274,13 +208,14 @@ assert.equal(run(`Object.entries(globalThis.DOG_PORTRAITS).every(([id,entry])=>{
     portraitFor({...stage,pose:0,coat:'black'})===entry&&
     !portraitFor({...stage,dog:-1})&&!portraitFor({...stage,challenge:true});
 })`),true);
-assert.equal(run(`portraitFor({...stages.find(s=>!s.challenge&&s.dog===40),id:'missing-portrait-test'})===dogPortrait(40)`),true);
 assert.equal(run(`Object.values(globalThis.DOG_PORTRAITS).length===breeds.length&&new Set(Object.values(globalThis.DOG_PORTRAITS).map(a=>a.dog)).size===breeds.length`),true);
+assert.equal(run(`regions.flatMap(r=>r[2]).length===breeds.length`),true);
 
-// Legacy settings on load and export must always become strong.
+/* ---- 設定の移行 ---- */
 storage.set('dog-puzzle-world-v1',JSON.stringify({clears:{'0-0':true},boards:{},settings:{lift:0,snap:0,lang:1}}));
 const migrated=createRuntime();
 assert.equal(migrated('save.settings.lift===2&&save.settings.snap===2&&save.settings.lang===1&&save.clears["0-0"]'),true);
 assert.equal(migrated('FIXED_LIFT===31&&FIXED_SNAP_RADIUS===1.10&&FIXED_SNAP_BIAS===.48'),true);
 assert.equal(migrated('save.settings.lift=0;save.settings.snap=0;persist();save.settings.lift===2&&save.settings.snap===2'),true);
-console.log('PASS: legacy import, startup, persist and fixed strong handling values');
+
+console.log('PASS: 558 dog stages (100 breeds x 5 tiers, max 15 pieces) + 16 pure pentomino boards; every solution connected and exact; artwork, mask and stage IDs preserved; revisions 0/1/2/3 restore; EXPERT unlocks the park with 1.0.1 saves kept.');

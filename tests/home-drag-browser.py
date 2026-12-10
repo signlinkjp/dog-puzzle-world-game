@@ -47,10 +47,11 @@ with sync_playwright() as p:
    dest=page.evaluate('''()=>{const pts=game.stage.solution[0][1],p=game.pieces[0],g=game.geom,r=$('board').getBoundingClientRect();return [r.x+g.x0+Math.min(...pts.map(p=>p[0]))*g.cell+(Math.max(...p.cells.map(c=>c[0]))+1)*g.cell/2,r.y+g.y0+Math.min(...pts.map(p=>p[1]))*g.cell+(Math.max(...p.cells.map(c=>c[1]))+1)*g.cell+FIXED_LIFT]}''')
    assert 0<dest[1]<844,(level,expanded,dest)
    send('touchStart',x,y)
-   # Diagonal/horizontal-first gesture previously competed with native scroll.
-   send('touchMove',x+15,y-4);page.wait_for_timeout(35)
+   # 5段階（1.0.2）ではピースが大きくなり、折りたたみトレイは横スクロールする。
+   # 盤面へ運ぶ操作は上方向が主なので、上方向優先のジェスチャーでドラッグが始まる。
+   send('touchMove',x+2,y-12);page.wait_for_timeout(35)
    assert page.evaluate('game.drag?.active'),(level,expanded,'start')
-   for j in range(1,11):send('touchMove',x+15+(dest[0]-x-15)*j/10,y-4+(dest[1]-y+4)*j/10)
+   for j in range(1,11):send('touchMove',x+2+(dest[0]-x-2)*j/10,y-12+(dest[1]-y+12)*j/10)
    page.wait_for_timeout(50)
    if expanded and level==1:page.screenshot(path=str(OUT/'expanded-drag.png'))
    assert page.evaluate('game.drag?.active&&game.hover!==null'),(level,expanded,'move')

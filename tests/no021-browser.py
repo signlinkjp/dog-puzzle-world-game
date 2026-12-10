@@ -77,7 +77,7 @@ try:
         print('PASS clear-result share: native text + 1 KB cap, clipboard/share-sheet fallback, dialog stays over the result', flush=True)
 
         # --- Expanded tray: real vertical scroll (touch on the gutter and the buttons) ---
-        page.evaluate("proState.entitled=true;start(catalogStages.find(s=>s.solution.length===20))")
+        page.evaluate("proState.entitled=true;start(catalogStages.find(s=>s.solution.length===15&&s.challenge===undefined))")
         page.locator('#tray-expand').tap()
         tray = page.locator('#tray'); tray.scroll_into_view_if_needed()
         assert tray.evaluate("e=>getComputedStyle(e).overflowY") == 'auto'
@@ -110,7 +110,7 @@ try:
         print('PASS expanded tray: overflow-y auto + -webkit-overflow-scrolling touch + pan-y gutter, ▲/▼ buttons scroll, 7-step touch swipe scrolls, pieces keep touch-action none; 12-language labels', flush=True)
 
         # --- Collapsed strip: a sideways swipe on a tile scrolls it (Build 10) ---
-        page.evaluate("show('home');proState.entitled=true;start(catalogStages.find(s=>s.solution.length===20))")
+        page.evaluate("show('home');proState.entitled=true;start(catalogStages.find(s=>s.solution.length===15&&s.challenge===undefined))")
         page.wait_for_timeout(150)
         assert tray.evaluate("e=>getComputedStyle(e).overflowX") == 'auto'
         assert tray.evaluate("e=>getComputedStyle(e).overflowY") == 'hidden'

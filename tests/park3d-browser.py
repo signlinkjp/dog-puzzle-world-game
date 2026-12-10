@@ -66,7 +66,7 @@ def main():
 
         # nine breeds discovered, eight of them allowed into the park
         page.evaluate("""() => {
-          for (const s of stages.filter(s => s.dog < 9 && s.pose <= 1)) save.clears[s.id] = true;
+          for (const s of stages.filter(s => s.dog < 9 && s.difficulty === 3)) save.clears[s.id] = true;
           persist();
         }""")
         page.evaluate("save.settings.lang = 0; save.settings.size = 0; show('park')")
@@ -198,7 +198,7 @@ def main():
 
         # ---- outside the run: the empty park still explains itself ---------
         page.evaluate("""() => {
-          save.clears = {}; persist(); show('park');
+          save.clears = {}; save.parkLegacy = []; persist(); show('park');
         }""")
         page.wait_for_timeout(600)
         check('an empty park shows the invitation card', page.locator('.park-empty-card').count() == 1)
@@ -207,7 +207,7 @@ def main():
 
         # ---- budget and frame rate -----------------------------------------
         page.evaluate("""() => {
-          for (const s of stages.filter(s => s.dog < 9 && s.pose <= 1)) save.clears[s.id] = true;
+          for (const s of stages.filter(s => s.dog < 9 && s.difficulty === 3)) save.clears[s.id] = true;
           persist(); show('park');
         }""")
         page.wait_for_function('!!window.__dogPark')

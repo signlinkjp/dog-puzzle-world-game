@@ -1,4 +1,27 @@
 'use strict';
+// 犬のピクセル画は dist/art.js にRLEで圧縮してある。必要なときにだけ解いて
+// stage.image として返す（見た目はそのまま、読み込みと容量だけ軽い）。
+function decodeArt(code){
+  const cut=code.indexOf('|'), width=Number(code.slice(0,cut));
+  return code.slice(cut+1).split('/').map(row=>{
+    let line='', i=0;
+    while(i<row.length){
+      if(row[i]==='*'){
+        let j=i+1, n=0;
+        while(j<row.length&&row[j]>='A'&&row[j]<='Z'){n=n*26+(row.charCodeAt(j)-64);j++;}
+        line+=row[j].repeat(n);
+        i=j+1;
+      } else line+=row[i++];
+    }
+    return line.length<width?line+'.'.repeat(width-line.length):line;
+  });
+}
+const artPool=window.STAGE_ART||[];
+for(const stage of window.STAGES||[]){
+  if(!Number.isInteger(stage.art)||stage.image!==undefined)continue;
+  let rows=null;
+  Object.defineProperty(stage,'image',{enumerable:true,configurable:true,get(){rows??=decodeArt(artPool[stage.art]);return rows;}});
+}
 const $ = id => document.getElementById(id);
 const app = $('app');
 const stages = window.STAGES.filter(s=>!s.challenge);
@@ -63,7 +86,17 @@ function hintToggle(parent){
 }
 const pose = index => l(poseNames[index]);
 const stageFor = (dog,poseId) => catalogStages.find(s=>s.dog===dog && s.pose===poseId);
-const unlocked = dog => stages.some(s=>s.dog===dog && save.clears[s.id]);
+// 1.0.2: パークに来る犬は EXPERT（12ピース）のクリアで解放。1.0.1 以前に
+// 獲得済みの犬は save.parkLegacy に一度だけ記録して、そのまま残す（互換維持）。
+const parkTier=3;
+const legacyPark=()=>{
+  if(!Array.isArray(save.parkLegacy))save.parkLegacy=[...new Set(stages.filter(s=>save.clears[s.id]).map(s=>s.dog))];
+  return save.parkLegacy;
+};
+const parkStage=s=>!s.challenge&&!s.training&&difficulty(s)>=parkTier;
+const unlocked = dog => legacyPark().includes(dog) || stages.some(s=>s.dog===dog && save.clears[s.id] && parkStage(s));
+// 図鑑の「発見済み」・クイズの出題は、どの段階でも1面クリアすれば発見済み（従来どおり）。
+const discovered = dog => stages.some(s=>s.dog===dog && save.clears[s.id]);
 const percent = (n,total) => total?Math.floor(100*n/total):0;
 save.solutions ||= {};
 save.park ||= {};
@@ -200,7 +233,7 @@ function breedFilters(host,onChange){
   function predicate(i){
     const b=breeds[i],query=input.value.trim().toLocaleLowerCase();
     const terms=[name(i),...b.name,...b.country].join(' ').toLocaleLowerCase();
-    return terms.includes(query)&&(!size.value||l(b.size)===size.value)&&(!check.checked||unlocked(i));
+    return terms.includes(query)&&(!size.value||l(b.size)===size.value)&&(!check.checked||discovered(i));
   }
   function update(){onChange(predicate);}
   input.addEventListener('input',update);size.addEventListener('change',update);check.addEventListener('change',update);
@@ -259,7 +292,7 @@ function show(next,dog=pageDog) {
   } else if(['play','book','collection'].includes(next)) {
     const [, ,ja,en]=sections.find(s=>s[0]===next);
     header(tr(ja,en));
-    if(next==='book')stats(app,tr('発見した犬種','Breeds discovered'),breeds.filter((_,i)=>unlocked(i)).length,breeds.length);
+    if(next==='book')stats(app,tr('発見した犬種','Breeds discovered'),breeds.filter((_,i)=>discovered(i)).length,breeds.length);
     if(next==='play'){const tier=document.createElement('p');tier.className='guide';tier.dataset.tier='free-intermediate';tier.textContent=intermediateOpen()?tr('中級解放','Intermediate unlocked')+' · '+tr('19〜37番の犬種のEASY / NORMALが遊べます。','EASY / NORMAL for breeds 19–37 is open.'):tr('初級クリアで中級解放','Clear every Beginner board to unlock Intermediate')+' · '+beginnerStages.filter(s=>save.clears[s.id]).length+' / '+beginnerStages.length;app.append(tier);}
     if(next==='collection'){
       const owned=stages.filter(s=>save.clears[s.id]);
@@ -313,7 +346,7 @@ function show(next,dog=pageDog) {
     const grid=document.createElement('div');grid.className=collecting?'grid':'list';app.append(grid);
     stages.filter(s=>s.dog===dog&&(!archivedStage(s)||(collecting?save.clears[s.id]:save.boards[s.id]))).forEach(s=>{
       const owned=Boolean(save.clears[s.id]);
-      const sub=(s.coat==='classic'?'':coatName(s)+' · ')+levels[difficulty(s)]+' · '+s.solution.length+tr(' ピース',' pieces')+(owned?' ✓':'');
+      const sub=(s.coat==='classic'?'':coatName(s)+' · ')+levels[difficulty(s)]+' · '+s.solution.length+tr(' ピース',' pieces')+(parkStage(s)?' · ★ '+tr('パーク解放','Park unlock'):'')+(owned?' ✓':'');
       if(collecting)card(grid,s,!owned,stageTitle(s)+pose(s.pose),sub,()=>owned?showPortrait(s):start(s));
       else button(stageTitle(s)+pose(s.pose)+'　'+sub,()=>start(s),grid);
     });
@@ -386,7 +419,7 @@ function show(next,dog=pageDog) {
 }
 let quizTier='beginner';
 function renderQuiz(){
-  const owned=breeds.map((_,i)=>i).filter(unlocked);
+  const owned=breeds.map((_,i)=>i).filter(discovered);
   const panel=document.createElement('section');panel.className='sheet detail';app.append(panel);
   if(!owned.length){
     const p=document.createElement('p');p.textContent=tr('最初のパズルをクリアするとクイズが開きます。','Complete your first puzzle to unlock quizzes.');panel.append(p);
@@ -493,6 +526,7 @@ function renderIntermediate(){
   stats(panel,tr('初級クリア','Beginner cleared'),beginnerStages.filter(s=>save.clears[s.id]).length,beginnerStages.length);
   line(tr('初級をすべてクリアすると、19〜37番の犬種のEASY / NORMALが無料で遊べます。','Clear every Beginner board to play EASY / NORMAL for breeds 19–37 for free.'));
   line(tr('HARD以上と図鑑全解放はProで遊べます。','HARD and above, and the whole book, open with Pro.'));
+  line(tr('EXPERT（12ピース）をクリアすると、その犬がわんこパークに遊びに来ます。','Clear EXPERT (12 pieces) to bring that dog into My Dog Park.'));
   button(tr('初級を遊ぶ','Play Beginner'),()=>show('play'),panel,'primary');
   button('Pro',()=>show('pro'),panel,'secondary');
 }

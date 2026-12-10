@@ -16,6 +16,7 @@ with sync_playwright() as p:
  result=page.evaluate('''async()=>{const failures=[];let n=0;for(const w of [0,1,2])for(let lang=0;lang<12;lang++){save.settings.size=w;save.settings.lang=lang;for(const s of ['home','play','map','book','collection','park','pent','challenge','badges','daily','quiz','settings','pro']){try{show(s);n++;const sw=document.documentElement.scrollWidth,cw=document.documentElement.clientWidth;if(sw>cw+2)failures.push([w,lang,s,sw,cw]);}catch(e){failures.push([w,lang,s,e.message]);}}await new Promise(r=>setTimeout(r,0));}return {n,failures}}''');print('Screens:',result,flush=True);assert not result['failures'],result
  page.evaluate("save.settings.lang=0;save.settings.size=0;show('play-dog',19)")
  assert page.locator('button').filter(has_text='PRO ·').count()==3
+ assert page.locator('button').filter(has_text='中級 ·').count()==2
  page.locator('button').filter(has_text='PRO ·').first.click();assert page.evaluate("page==='pro'&&game===null")
  page.evaluate("show('play-dog',0)")
  assert page.locator('button').filter(has_text='PRO ·').count()==3

@@ -207,7 +207,7 @@ function renderPark(){
   chips.setAttribute('aria-label',tr('エリアへ移動','Jump to an area'));
   hint.textContent=tr('1本指で回転 ・ 2本指で移動とズーム ・ 犬をタップ','One finger to orbit · two to pan and zoom · tap a dog');
   if(!save.settings.motion)setTimeout(()=>hint.classList.add('fade'),7000);
-  status.textContent=all.length?tr('犬をタップすると名前と図鑑が出ます','Tap a dog for its name and book') : tr('クリアした犬がここに遊びに来ます。','Dogs you discover come here to play.');
+  status.textContent=all.length?tr('犬をタップすると名前と図鑑が出ます','Tap a dog for its name and book') : tr('EXPERT（12ピース）をクリアした犬がここに遊びに来ます。','A dog comes here once you clear its EXPERT (12-piece) board.');
 
   for(const zone of zones){
     const chip=button(tr(zone.ja,zone.en),()=>{
@@ -396,7 +396,7 @@ function renderPark(){
   if(!all.length){
     const card=section.querySelector('.park-empty-card');
     card.querySelector('strong').textContent=tr('まだ犬がいません','No dogs yet');
-    card.querySelector('span').textContent=tr('クリアした犬がここに遊びに来ます。','Dogs you discover come here to play.');
+    card.querySelector('span').textContent=tr('EXPERT（12ピース）をクリアした犬がここに遊びに来ます。','A dog comes here once you clear its EXPERT (12-piece) board.');
     const play=card.querySelector('button');
     play.textContent=tr('柴犬であそぶ','Play Shiba Inu');
     play.onclick=()=>start(stageFor(0,0));
@@ -451,6 +451,7 @@ function renderTransfer(parent){
   const note=document.createElement('p');note.setAttribute('role','status');panel.append(note);parent.append(panel);
 }
 function applyImportedSave(data){
+  save.parkLegacy=undefined;
   if(data.park&&typeof data.park==='object'){
     for(let i=0;i<breeds.length;i++){
       for(const key of ['fav-'+i,String(i)])if(typeof data.park[key]==='boolean')save.park[key]=data.park[key];

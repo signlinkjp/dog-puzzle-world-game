@@ -21,7 +21,7 @@ assert.deepEqual(manifest.icons.map(icon => icon.src), ['icon-192.png', 'icon-51
 assert.match(read('ios/DogPuzzleWorld/Info.plist'), /<key>CFBundleDisplayName<\/key><string>PENTO DOGS<\/string>/);
 assert.match(read('dist/explore.js'), /textContent='PENTO DOGS'/);
 assert.match(read('dist/native.js'), /const appName='PENTO DOGS'/);
-assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 13;/);
+assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /CURRENT_PROJECT_VERSION = 14;/);
 assert.match(read('ios/DogPuzzleWorld.xcodeproj/project.pbxproj'), /MARKETING_VERSION = 1\.0\.2;/);
 for (const size of [192, 512]) {
   const png = fs.readFileSync(path.join(root, `dist/icon-${size}.png`));
@@ -110,23 +110,23 @@ assert.match(game, /d\.swipeCandidate=false;selectPiece\(i\);tile\.classList\.ad
 assert.equal(run('freeBreedIds.size'), 19);
 assert.equal(run('breeds.filter(b => b.proOnly).length'), 81);
 assert.equal(run('breeds.every((b, i) => Boolean(b.proOnly) === (i >= 19))'), true);
-assert.equal(run('window.STAGES.length'), 412);
-assert.equal(run('catalogStages.length'), 346);
+assert.equal(run('window.STAGES.length'), 574);
+assert.equal(run('catalogStages.length'), 508);
 assert.equal(run('challenges.length'), 16);
 assert.equal(run('stages.filter(archivedStage).length'), 50);
 assert.equal(run('catalogStages.filter(s => !requiresPro(s)).length'), 46);
 assert.equal(run('challenges.filter(s => !requiresPro(s)).length'), 4);
-assert.equal(run('catalogStages.filter(requiresPro).length'), 300);
+assert.equal(run('catalogStages.filter(requiresPro).length'), 462);
 assert.equal(run('challenges.filter(requiresPro).length'), 12);
 assert.equal(run('catalogStages.filter(s => !requiresPro(s) && !freeBreedIds.has(s.dog)).length'), 0);
 assert.equal(run('catalogStages.filter(s => !requiresPro(s) && (difficulty(s) >= 2 || s.dogChallenge)).length'), 0);
 assert.equal(run('catalogStages.filter(requiresPro).every(s => s.dog >= 19 || difficulty(s) >= 2)'), true);
 assert.equal(run('challenges.filter(requiresPro).every(s => s.dogChallenge)'), true);
 assert.equal(run('challenges.filter(s => !requiresPro(s)).every(s => !s.dogChallenge)'), true);
-assert.equal(run('catalogStages.filter(s => s.dog < 19 && s.pose >= 2).every(requiresPro)'), true);
+assert.equal(run('catalogStages.filter(s => s.dog < 19 && difficulty(s) >= 2).every(requiresPro)'), true);
 assert.equal(run('catalogStages.filter(s => s.dog >= 19).every(requiresPro)'), true);
 // The Pro screen's own arithmetic.
-assert.equal(run(`(() => { const free = catalogStages.filter(s => !requiresPro(s)).length + challenges.filter(s => !requiresPro(s)).length; const total = catalogStages.length + challenges.length; return free === 50 && total === 362 && freeBreedIds.size === 19 && breeds.length === 100; })()`), true);
+assert.equal(run(`(() => { const free = catalogStages.filter(s => !requiresPro(s)).length + challenges.filter(s => !requiresPro(s)).length; const total = catalogStages.length + challenges.length; return free === 50 && total === 524 && freeBreedIds.size === 19 && breeds.length === 100; })()`), true);
 
 // --- PENTO tier rule (1.0.1): Beginner -> Intermediate free, Advanced + book PRO ------
 assert.equal(run('beginnerStages.length'), 46, 'Beginner = the 19 free breeds at EASY / NORMAL');
@@ -157,6 +157,15 @@ assert.equal(run('challenges.every(s => !s.dogChallenge || requiresPro(s))'), tr
 // An owned Intermediate board cannot be started without Pro only if it is Advanced;
 // the Intermediate board itself starts with the saved Beginner progress and no entitlement.
 assert.equal(run('proState.entitled'), false);
+// --- 5 tiers (1.0.2): 100 breeds x EASY 4 / NORMAL 7 / HARD 10 / EXPERT 12 / MASTER 15 ------
+assert.equal(run('catalogStages.filter(s => s.coat === "classic").length'), 500);
+assert.equal(run('catalogStages.filter(s => s.difficulty === 3).length'), 100);
+assert.equal(run('[...stages,...challenges].every(s => s.solution.length <= 15)'), true);
+assert.equal(run('breeds.every((_, dog) => JSON.stringify(catalogStages.filter(s => s.dog === dog && s.coat === "classic").map(s => s.solution.length).sort((a,b)=>a-b)) === "[4,7,10,12,15]")'), true);
+assert.equal(run('parkTier'), 3);
+assert.equal(run('(() => { save.clears = {}; save.parkLegacy = []; const easy = catalogStages.find(s => s.dog === 2 && s.difficulty === 0); save.clears[easy.id] = true; const locked = unlocked(2); save.clears[catalogStages.find(s => s.dog === 2 && s.difficulty === 3).id] = true; return locked === false && unlocked(2) === true; })()'), true);
+assert.equal(run(`translations['Park unlock'].length === 10 && translations['Clear EXPERT (12 pieces) to bring that dog into My Dog Park.'].length === 10`), true);
+
 // --- Breed lists are paged, not one long scroll (Build 12) --------------------
 assert.match(game, /breedFilters\(bar,/);
 assert.match(game, /let page=typeof matchMedia==='function'&&matchMedia\('\(max-width:480px\)'\)\.matches\?12:24;/);
@@ -171,4 +180,4 @@ assert.equal(run('freeBreedIds.size'), 19);
 assert.equal(run('intermediateBreedIds.size'), 19);
 assert.equal(run('breeds.filter((b, i) => i >= 38).length'), 62);
 assert.equal(run('freeBreedIds.size + intermediateBreedIds.size + breeds.filter((b, i) => i >= 38).length'), 100);
-console.log('PASS: PENTO DOGS contract — name, icon, 100 photos/200 WebP, photo quiz, home+result share (12 languages), collapsed tray sideways swipe, scrollable expanded tray, Beginner 46 / Intermediate 38 (free after every Beginner clear) / Pro 262 + 12 (362 active), archived 50.');
+console.log('PASS: PENTO DOGS contract — name, icon, 100 photos/200 WebP, photo quiz, home+result share (12 languages), collapsed tray sideways swipe, scrollable expanded tray, Beginner 46 / Intermediate 38 (free after every Beginner clear) / Pro 462 + 12 (524 active), archived 50.');

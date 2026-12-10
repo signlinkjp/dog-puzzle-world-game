@@ -18,14 +18,22 @@ def fixture(seed):
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage']); c=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block'); page=c.new_page();page.set_default_timeout(10000);errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
  page.set_content(fixture({}),wait_until='domcontentloaded',timeout=60000);page.locator('.opening-skip').click()
- page.evaluate("save.settings.lang=0;show('book');document.querySelectorAll('.card img').forEach(i=>i.loading='eager')")
- page.wait_for_function("document.querySelectorAll('.card img').length===100&&[...document.querySelectorAll('.card img')].every(i=>i.complete&&i.naturalWidth>0)",timeout=30000)
- assert page.evaluate("[...document.querySelectorAll('.card')].every((el,i)=>el.dataset.breed==i&&el.querySelector('img').src===assets[portraitFor(bookRepresentative(i)).thumb]&&el.querySelector('canvas').hidden)")
- assert page.evaluate("!proState.entitled&&Object.keys(save.clears).length===0&&[...document.querySelectorAll('.card small')].every(e=>e.textContent.startsWith('0 /'))")
+ page.evaluate("save.settings.lang=0;show('book')")
+ # 図鑑は1ページ12枚（1.0.1以降）。全9ページをめくって100枚すべてを確認する。
+ seen={}
+ for _ in range(12):
+  page.evaluate("document.querySelectorAll('.card img').forEach(i=>i.loading='eager')")
+  page.wait_for_function("document.querySelectorAll('.card img').length>0&&[...document.querySelectorAll('.card img')].every(i=>i.complete&&i.naturalWidth>0)",timeout=30000)
+  assert page.evaluate("[...document.querySelectorAll('.card')].every(el=>el.querySelector('img').src===assets[portraitFor(bookRepresentative(Number(el.dataset.breed))).thumb]&&el.querySelector('canvas').hidden)")
+  assert page.evaluate("!proState.entitled&&Object.keys(save.clears).length===0&&[...document.querySelectorAll('.card small')].every(e=>e.textContent.startsWith('0 /'))")
+  for breed,src in page.evaluate("Array.from(document.querySelectorAll('.card')).map(el=>[Number(el.dataset.breed),el.querySelector('img').src])"):seen[breed]=src
+  if not page.evaluate("!!document.querySelector('[data-pager=next]:not([disabled])')"):break
+  page.locator('[data-pager=next]').click()
+ assert len(seen)==100,seen.keys()
  page.screenshot(path=O/'book-all.png');print('PASS 100/100 actual thumbnails decoded and correctly mapped with zero clears / no Pro',flush=True)
  page.evaluate("show('book-dog',40)");page.wait_for_function("document.querySelector('.portrait-feature img')?.naturalWidth>0&&!document.querySelector('.portrait-open').disabled");page.screenshot(path=O/'book-detail.png');page.locator('.portrait-open').click();assert page.locator('dialog.portrait-viewer').is_visible();page.locator('dialog.portrait-viewer button').first.click();assert page.evaluate("!proState.entitled&&Object.keys(save.clears).length===0")
  page.evaluate("start(bookRepresentative(40))");assert page.evaluate("page==='pro'&&!proState.entitled")
- page.evaluate("show('play')");assert page.locator('.card canvas').count()==100 and page.locator('.card img').count()==0;page.screenshot(path=O/'play.png')
+ page.evaluate("show('play')");assert page.locator('.card canvas').count()>=12 and page.locator('.card img').count()==0;page.screenshot(path=O/'play.png')
  page.evaluate("show('collection')");assert page.locator('.card img').count()==0
  page.evaluate("save.clears[stageFor(0,0).id]=true;show('book');document.querySelector('.book-search input[type=checkbox]').click()")
  assert page.evaluate("[...document.querySelectorAll('.card')].filter(e=>!e.hidden).length===1")

@@ -43,7 +43,7 @@ try:
             send('touchEnd')
 
         # A 20-piece stage overflows the collapsed strip even on a wide phone.
-        page.evaluate("proState.entitled=true;start(catalogStages.find(s=>s.solution.length===20))")
+        page.evaluate("proState.entitled=true;start(catalogStages.find(s=>s.solution.length===15&&!s.challenge))")
         tray = page.locator('#tray'); tray.scroll_into_view_if_needed()
         assert page.evaluate("$('tray').scrollWidth>$('tray').clientWidth")
         assert page.evaluate("getComputedStyle($('tray')).overflowX") == 'auto'

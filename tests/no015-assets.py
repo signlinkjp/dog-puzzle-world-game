@@ -26,7 +26,7 @@ assert {f for f in data if f.endswith('.webp')}=={p[k] for p in manifest.values(
 same=[(a,b) for a,b in itertools.combinations(pixels,2) if pixels[a]==pixels[b]]
 near=[(a,b) for a,b in itertools.combinations(hashes,2) if (hashes[a]^hashes[b]).bit_count()<=4]
 new=[s for s in stages if not s.get('challenge') and s['dog']>=19]
-art={s['id']:hashlib.sha256(json.dumps([s['image'],s['imagePalette']]).encode()).hexdigest() for s in new}
+art={s['id']:hashlib.sha256(json.dumps([s.get('art'),s['imagePalette']]).encode()).hexdigest() for s in new}
 assert len(set(art.values()))==243
 cover={p['dog'] for p in manifest.values() if p['pose']==1}
 active=[s for s in stages if s.get('challenge') or s['pose']<5]

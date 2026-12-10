@@ -42,4 +42,4 @@ for(let i=0;i<run("window.STAGES.length");i++){
   }
  }
 }
-assert(easy===103&&normal>=60&&colored>=60&&pure===16&&easy+normal+colored===396);console.log(`PASS: ${easy} EASY and ${normal} NORMAL stages neutral in tray, reveal destination coat on board; ${colored} HARD+ stages keep coat colors; ${pure} pure unchanged; all 412 hints show target, never place; EASY/NORMAL keep orientation, rotations keep target, nohint stays disabled.`);
+assert(easy===108&&normal===100&&colored===350&&pure===16&&easy+normal+colored===558);console.log(`PASS: ${easy} EASY and ${normal} NORMAL stages neutral in tray, reveal destination coat on board; ${colored} HARD+ stages keep coat colors; ${pure} pure unchanged; all 574 hints show target, never place; EASY/NORMAL keep orientation, rotations keep target, nohint stays disabled.`);
